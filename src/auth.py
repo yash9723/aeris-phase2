@@ -38,7 +38,7 @@ POLICY = [
     ({"POST"}, r"/api/vision/(update|frame/[\w-]+)", INTERNAL),
 
     # live video: control room only (R4.3 "video feeds are protected")
-    ({"GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"}, r"/(hls|webrtc|stream)/.*", STAFF),
+    ({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}, r"/(hls|webrtc|stream)/.*", STAFF),
     ({"GET"}, r"/abr/.*", STAFF),
     ({"GET"}, r"/(Videos|recordings)/.*", ("supervisor", "admin")),
     ({"GET"}, r"/api/feeds(/[\w-]+/(mjpeg|frame\.jpg))?", STAFF),

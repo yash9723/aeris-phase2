@@ -314,6 +314,11 @@ async def task_done(task_id: str, request: Request):
 
 
 # ----------------------------------------------------------------- report (R3.3)
+def _csv_safe(v):
+    """Spreadsheet apps execute cells starting with = + - @ (CSV injection); prefix them with a quote."""
+    return "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+
+
 def _ts(t):
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t)) if t else ""
 
@@ -327,16 +332,15 @@ def report(request: Request):
 def report_csv(request: Request):
     r = OPS.alerts.report()
     buf = io.StringIO()
-    w = csv.writer(buf)
-    safe = lambda v: "'" + v if isinstance(v, str) and v[:1] in "=+-@\t\r" else v  # CSV formula injection
-    w.writerow = (lambda row, _w=w.writerow: _w([safe(c) for c in row]))
-    w.writerow(["section", "feed", "zone", "peak_count", "peak_density_p_m2", "peak_time"])
+    out = csv.writer(buf)
+    row = lambda cells: out.writerow([_csv_safe(c) for c in cells])  # noqa: E731
+    row(["section", "feed", "zone", "peak_count", "peak_density_p_m2", "peak_time"])
     for p in r["zone_peaks"]:
-        w.writerow(["zone_peak", p["camera_id"], p["zone"], round(p["peak_count"]), round(p["peak_density"], 2), _ts(p["peak_at"])])
-    w.writerow([])
-    w.writerow(["section", "feed", "zone", "level", "kind", "raised", "acknowledged", "by", "note", "resolved", "notifications"])
+        row(["zone_peak", p["camera_id"], p["zone"], round(p["peak_count"]), round(p["peak_density"], 2), _ts(p["peak_at"])])
+    row([])
+    row(["section", "feed", "zone", "level", "kind", "raised", "acknowledged", "by", "note", "resolved", "notifications"])
     for a in r["alerts"]:
-        w.writerow(["alert", a["camera_id"], a["zone"], a["level"], a["kind"], _ts(a["raised_at"]), _ts(a["acked_at"]),
+        row(["alert", a["camera_id"], a["zone"], a["level"], a["kind"], _ts(a["raised_at"]), _ts(a["acked_at"]),
                     a["acked_by"] or "", a["note"] or "", _ts(a["resolved_at"]), a["notify_count"]])
     OPS.audit.record(_user(request), "report.export", "csv", {}, _ip(request))
     return Response(buf.getvalue(), media_type="text/csv",

@@ -1,4 +1,5 @@
 import os
+from urllib.parse import quote
 import sys
 import asyncio
 import json
@@ -1048,6 +1049,8 @@ def cleanup_and_start_mediamtx():
     # docker-compose) already serves every stream. Starting a second copy here
     # downloaded a binary at import time, rewrote mediamtx.yml and ran a
     # process nobody connects to.
+    if os.getenv("AERIS_NO_MEDIAMTX") == "1":   # tests / worker-only setups: never download or start it
+        return
     if MEDIAMTX_HOST not in ("127.0.0.1", "localhost", "::1", ""):
         print(f"[LITE SERVER] Using external MediaMTX at {MEDIAMTX_HOST}; not starting a local one.")
         return
@@ -1363,8 +1366,8 @@ async def auth_middleware(request: Request, call_next):
 
     verdict = decide(method, path, user, client, request.headers.get("x-worker-token", ""), WORKER_TOKEN)
     if verdict == "login":
-        if method == "GET" and "text/html" in request.headers.get("accept", ""):
-            return RedirectResponse(url=f"/login?redirect={path}", status_code=307)
+        if method == "GET" and ("text/html" in request.headers.get("accept", "") or path in ("/", "/ops", "/admin", "/commercial")):
+            return RedirectResponse(url=f"/login?redirect={quote(path)}", status_code=307)
         return JSONResponse(status_code=401, content={"detail": "Unauthenticated. Please log in."})
     if verdict == "forbid":
         if path.startswith("/api/") or (user is not None and method != "GET"):
@@ -1398,8 +1401,8 @@ async def login_submit(request: Request):
         data = await request.json()
         username = str(data.get("username", "")).strip()
         password = str(data.get("password", "")).strip()
-        if "redirect" in data:
-            redirect_target = sanitize_redirect_target(str(data.get("redirect")))
+        if data.get("redirect"):
+            redirect_target = str(data.get("redirect"))
     except Exception:
         try:
             body = await request.body()
@@ -1408,7 +1411,7 @@ async def login_submit(request: Request):
             username = parsed.get("username", [""])[0].strip()
             password = parsed.get("password", [""])[0].strip()
             if "redirect" in parsed:
-                redirect_target = sanitize_redirect_target(parsed.get("redirect", [""])[0])
+                redirect_target = parsed.get("redirect", [""])[0]
         except Exception:
             pass
 
@@ -2349,9 +2352,8 @@ def update_stats(data: StatsUpdate):
         if now_ts - last_n_time > 30.0:  # 30-second cooldown per device
             _last_notification_time[drone_id] = now_ts
             conf_val = matched_camera.get("confidence", 0.9)
+            # Phase 2: report the model's real confidence (the Phase-1 85% floor overstated certainty).
             conf_pct = round(conf_val * 100.0, 1) if conf_val <= 1.0 else round(conf_val, 1)
-            if conf_pct < 85.0:
-                conf_pct = 85.0
 
             cam_idx = int(drone_id.split("-")[-1]) if "-" in drone_id else 1
             lat = 17.0005 + cam_idx * 0.001
@@ -2497,12 +2499,6 @@ def run_api_smoke_test():
         }
     except Exception as e:
         return {"status": "error", "message": str(e)}
-
-@app.exception_handler(Exception)
-async def global_exception_handler(request, exc):
-    """FAANG-Grade Anti-Crashing Middleware: prevents unhandled runtime exceptions from downing server."""
-    print(f"[FATAL GUARD] Exception caught on {request.url.path}: {exc}")
-    return {"status": "error", "message": "Server recovered gracefully.", "detail": str(exc)}
 
 @app.api_route("/hls/{path:path}", methods=["GET", "HEAD"])
 async def proxy_hls(path: str, request: Request):

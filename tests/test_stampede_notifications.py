@@ -59,8 +59,8 @@ class TestStampedeNotifications(unittest.TestCase):
 
     def test_notifications_api_endpoints(self):
         client = TestClient(app)
-        admin_user = os.environ["ADMIN_USERNAME"]
-        admin_pass = os.environ["ADMIN_PASSWORD"]
+        from tests.conftest import LEGACY
+        admin_user, admin_pass = "admin", LEGACY["admin"][0]
         client.post("/login", json={"username": admin_user, "password": admin_pass})
         
         from lite_server import _last_notification_time
@@ -80,7 +80,8 @@ class TestStampedeNotifications(unittest.TestCase):
             "analytics_active": True,
             "analytics_seq": 100,
         }
-        stats_res = client.post("/cameras/update_stats", json=payload)
+        stats_res = client.post("/cameras/update_stats", json=payload,          # internal route (R4.1)
+                                headers={"X-Worker-Token": os.environ["WORKER_TOKEN"]})
         self.assertEqual(stats_res.status_code, 200)
 
         get_res = client.get("/api/notifications")

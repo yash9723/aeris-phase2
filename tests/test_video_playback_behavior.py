@@ -118,7 +118,10 @@ def test_fastapi_webrtc_proxy_methods_and_location_rewrite():
 
 def test_fastapi_hls_proxy_supports_get_and_head():
     """Verify that FastAPI /hls route supports GET and HEAD."""
+    from tests.conftest import LEGACY
     client = TestClient(lite_server.app)
+    assert client.get("/hls/live/drone1/index.m3u8", follow_redirects=False).status_code == 401  # R4.3 video protected
+    client.post("/login", json={"username": "viewer", "password": LEGACY["viewer"][0]})
 
     get_res = client.get("/hls/live/drone1/index.m3u8", follow_redirects=False)
     assert get_res.status_code == 307

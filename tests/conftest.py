@@ -1,0 +1,62 @@
+"""Shared test setup: throwaway DB, fixed test secrets, no MediaMTX, fresh rate limiter per test.
+
+Every value here is a test-only fixture (fictional users, no real secret)."""
+import os
+import sys
+import tempfile
+
+import pytest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, ROOT)
+
+_TMP = tempfile.mkdtemp(prefix="aeris-test-")
+os.environ.update({
+    "AERIS_DB": os.path.join(_TMP, "test.db"),
+    "SECRET_KEY": "test-only-secret-key-0123456789abcdef-0123456789",
+    "WORKER_TOKEN": "test-worker-token",
+    "DEMO_PASSWORD": "test-demo-pass-123",
+    "AERIS_NO_MEDIAMTX": "1",             # never download/start a media server in tests
+})
+
+DEMO_PASSWORD = os.environ["DEMO_PASSWORD"]
+LEGACY = {"admin": ("review_admin_password_2026", "admin"),     # Phase-1 tests' users
+          "viewer": ("review_viewer_password_2026", "operator")}
+
+
+def _seed():
+    from src import ops_api
+    for name, (pw, role) in LEGACY.items():
+        if not any(u["username"] == name for u in ops_api.OPS.users.list()):
+            ops_api.OPS.users.create(name, pw, role, name.title())
+
+
+@pytest.fixture(autouse=True)
+def _fresh_limits():
+    """Rate limits are per process; reset them so one test's logins don't 429 the next."""
+    try:
+        import lite_server
+    except Exception:          # pure unit tests that never import the server
+        yield
+        return
+    _seed()
+    lite_server.rate_limiter.hits.clear()
+    yield
+    lite_server.rate_limiter.hits.clear()
+
+
+@pytest.fixture
+def login():
+    """login(role_or_username) -> TestClient with a session cookie."""
+    from fastapi.testclient import TestClient
+    import lite_server
+    users = {"operator": "operator1", "supervisor": "supervisor1", "field_staff": "field1", "admin": "admin1"}
+
+    def _login(who):
+        c = TestClient(lite_server.app)
+        name = users.get(who, who)
+        pw = LEGACY[name][0] if name in LEGACY else DEMO_PASSWORD
+        r = c.post("/login", json={"username": name, "password": pw})
+        assert r.status_code == 200, r.text
+        return c
+    return _login

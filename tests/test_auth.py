@@ -1,289 +1,165 @@
+"""R4: four roles, bcrypt, signed sessions, validation, 429, no leaks, append-only audit."""
+import asyncio
 import os
-import sys
+import sqlite3
+import subprocess
+
 import pytest
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-from lite_server import (
-    app,
-    SESSION_COOKIE_NAME,
-    save_camera_customizations,
-    load_cameras
-)
 import lite_server
+from src import ops_api
+from src.audit import AuditLog
+from tests.conftest import DEMO_PASSWORD
 
-TEST_ADMIN_USERNAME = "admin"
-TEST_ADMIN_PASSWORD = "review_admin_password_2026"
-TEST_VIEWER_USERNAME = "viewer"
-TEST_VIEWER_PASSWORD = "review_viewer_password_2026"
-TEST_SECRET_KEY = "review_only_secret_key_0123456789abcdef"
-
-client = TestClient(app)
-
-@pytest.fixture(autouse=True)
-def setup_teardown(monkeypatch):
-    monkeypatch.setenv("ADMIN_USERNAME", TEST_ADMIN_USERNAME)
-    monkeypatch.setenv("ADMIN_PASSWORD", TEST_ADMIN_PASSWORD)
-    monkeypatch.setenv("VIEWER_USERNAME", TEST_VIEWER_USERNAME)
-    monkeypatch.setenv("VIEWER_PASSWORD", TEST_VIEWER_PASSWORD)
-    monkeypatch.setenv("SECRET_KEY", TEST_SECRET_KEY)
-    lite_server.global_counting_mode = True
-    save_camera_customizations({})
-    load_cameras()
-    yield
-    lite_server.global_counting_mode = True
-    save_camera_customizations({})
-    load_cameras()
-
-def test_unauthenticated_redirect_dashboard():
-    unauth = TestClient(app)
-    response = unauth.get("/", follow_redirects=False)
-    assert response.status_code == 307
-    assert "/login" in response.headers["location"]
-    assert "role=viewer" in response.headers["location"]
-
-def test_unauthenticated_redirect_admin():
-    unauth = TestClient(app)
-    response = unauth.get("/admin", follow_redirects=False)
-    assert response.status_code == 307
-    assert "/login" in response.headers["location"]
-    assert "role=admin" in response.headers["location"]
-
-def test_unauthenticated_api_rejection():
-    unauth = TestClient(app)
-    response = unauth.get("/cameras")
-    assert response.status_code == 401
-    assert response.json()["detail"] == "Unauthenticated. Please log in."
-
-    res_mode = unauth.post("/set_mode", json={"mode": "viewing"})
-    assert res_mode.status_code == 401
-    assert res_mode.json()["detail"] == "Unauthenticated. Please log in."
-
-def test_login_invalid_credentials():
-    unauth = TestClient(app)
-    response = unauth.post("/login", json={"username": "wrong_user", "password": "wrong_password"})
-    assert response.status_code == 401
-    assert response.json()["detail"] == "Invalid username or password."
-
-def test_viewer_login_success():
-    viewer_client = TestClient(app)
-    viewer_user = TEST_VIEWER_USERNAME
-    viewer_pass = TEST_VIEWER_PASSWORD
-
-    response = viewer_client.post("/login", json={
-        "username": viewer_user,
-        "password": viewer_pass
-    })
-    assert response.status_code == 200
-    data = response.json()
-    assert data["status"] == "success"
-    assert data["role"] == "viewer"
-    assert data["redirect"] == "/"
-    assert SESSION_COOKIE_NAME in viewer_client.cookies
-
-def test_viewer_can_access_viewing_dashboard_and_reports():
-    viewer_client = TestClient(app)
-    viewer_user = TEST_VIEWER_USERNAME
-    viewer_pass = TEST_VIEWER_PASSWORD
-
-    viewer_client.post("/login", json={"username": viewer_user, "password": viewer_pass})
-
-    # Can access viewing dashboard
-    res_dash = viewer_client.get("/")
-    assert res_dash.status_code == 200
-    assert "Drone Monitoring Portal" in res_dash.text
-    # Viewer dashboard has mode toggle but cannot access admin console
-    assert "Admin Console" not in res_dash.text
-    assert "changeGlobalMode" in res_dash.text
-    assert 'fetch("/set_mode"' in res_dash.text
-
-    # Can view cameras
-    res_cams = viewer_client.get("/cameras")
-    assert res_cams.status_code == 200
-    assert isinstance(res_cams.json(), list)
-
-    # Can check auth status
-    res_auth = viewer_client.get("/api/auth/check")
-    assert res_auth.status_code == 200
-    assert res_auth.json()["authenticated"] is True
-    assert res_auth.json()["role"] == "viewer"
-    assert res_auth.json()["is_admin"] is False
-
-def test_viewer_blocked_from_admin_route_403():
-    viewer_client = TestClient(app)
-    viewer_user = TEST_VIEWER_USERNAME
-    viewer_pass = TEST_VIEWER_PASSWORD
-    viewer_client.post("/login", json={"username": viewer_user, "password": viewer_pass})
-
-    # Viewer accessing /admin receives 403
-    res_admin = viewer_client.get("/admin", follow_redirects=False)
-    assert res_admin.status_code == 403
-
-def test_viewer_blocked_from_mutation_apis_403():
-    viewer_client = TestClient(app)
-    viewer_user = TEST_VIEWER_USERNAME
-    viewer_pass = TEST_VIEWER_PASSWORD
-    viewer_client.post("/login", json={"username": viewer_user, "password": viewer_pass})
-
-    # Rename camera blocked
-    res_rename = viewer_client.post("/api/cameras/drone-1/rename", json={"name": "Hacked Drone"})
-    assert res_rename.status_code == 403
-
-    # Bulk update blocked
-    res_bulk = viewer_client.post("/api/cameras/bulk-update", json=[{"id": "drone-1", "name": "Hacked"}])
-    assert res_bulk.status_code == 403
-
-    # Reset names blocked
-    res_reset = viewer_client.post("/api/cameras/reset-names")
-    assert res_reset.status_code == 403
-
-    # Start feed blocked
-    res_start = viewer_client.post("/cameras/drone-1/start", json={})
-    assert res_start.status_code == 403
-
-    # Stop feed blocked
-    res_stop = viewer_client.post("/cameras/drone-1/stop")
-    assert res_stop.status_code == 403
-
-    # Clear notifications blocked
-    res_clear = viewer_client.post("/api/notifications/clear")
-    assert res_clear.status_code == 403
-
-def test_viewer_can_switch_modes():
-    viewer_client = TestClient(app)
-    viewer_user = TEST_VIEWER_USERNAME
-    viewer_pass = TEST_VIEWER_PASSWORD
-    viewer_client.post("/login", json={"username": viewer_user, "password": viewer_pass})
-
-    res_viewing = viewer_client.post("/set_mode", json={"mode": "viewing"})
-    assert res_viewing.status_code == 200
-
-    res_counting = viewer_client.post("/set_mode", json={"mode": "counting"})
-    assert res_counting.status_code == 200
-
-def test_admin_login_success():
-    admin_client = TestClient(app)
-    admin_user = TEST_ADMIN_USERNAME
-    admin_pass = TEST_ADMIN_PASSWORD
-
-    response = admin_client.post("/login", json={
-        "username": admin_user,
-        "password": admin_pass
-    })
-    assert response.status_code == 200
-    data = response.json()
-    assert data["status"] == "success"
-    assert data["role"] == "admin"
-    assert data["redirect"] == "/admin"
-    assert SESSION_COOKIE_NAME in admin_client.cookies
-
-def test_admin_can_access_both_dashboards():
-    admin_client = TestClient(app)
-    admin_user = TEST_ADMIN_USERNAME
-    admin_pass = TEST_ADMIN_PASSWORD
-    admin_client.post("/login", json={"username": admin_user, "password": admin_pass})
-
-    # Admin can access /admin
-    res_admin = admin_client.get("/admin")
-    assert res_admin.status_code == 200
-    assert "Admin Drone Feed Manager" in res_admin.text
-    assert "changeGlobalMode" in res_admin.text
-    assert 'fetch("/set_mode"' in res_admin.text
-
-    # Admin can also access viewing dashboard /
-    res_viewer = admin_client.get("/")
-    assert res_viewer.status_code == 200
-
-    # Auth check reports admin
-    res_auth = admin_client.get("/api/auth/check")
-    assert res_auth.status_code == 200
-    assert res_auth.json()["authenticated"] is True
-    assert res_auth.json()["role"] == "admin"
-    assert res_auth.json()["is_admin"] is True
-
-def test_admin_can_call_mutation_apis():
-    admin_client = TestClient(app)
-    admin_user = TEST_ADMIN_USERNAME
-    admin_pass = TEST_ADMIN_PASSWORD
-    admin_client.post("/login", json={"username": admin_user, "password": admin_pass})
-
-    # Rename camera succeeds
-    res_rename = admin_client.post("/api/cameras/drone-1/rename", json={"name": "Command Drone 1", "location": "Main Ghat"})
-    assert res_rename.status_code == 200
-    assert res_rename.json()["name"] == "Command Drone 1"
-
-    # Reset names succeeds
-    res_reset = admin_client.post("/api/cameras/reset-names")
-    assert res_reset.status_code == 200
-
-    # Mode switch succeeds
-    res_mode = admin_client.post("/set_mode", json={"mode": "viewing"})
-    assert res_mode.status_code == 200
-
-def test_open_redirect_protection():
-    admin_client = TestClient(app)
-    admin_user = TEST_ADMIN_USERNAME
-    admin_pass = TEST_ADMIN_PASSWORD
-
-    # Try malicious external redirects
-    for evil in ["https://attacker.com", "//evil.com", "/\\evil.com", "javascript:alert(1)"]:
-        res = admin_client.post("/login", json={
-            "username": admin_user,
-            "password": admin_pass,
-            "redirect": evil
-        })
-        assert res.status_code == 200
-        dest = res.json()["redirect"]
-        assert not dest.startswith("//")
-        assert not dest.startswith("/\\")
-        assert "://" not in dest
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+anon = TestClient(lite_server.app)
 
 
-def test_missing_password_configuration_fails_closed(monkeypatch):
-    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
-    monkeypatch.delenv("ADMIN_PASSWORD_HASH", raising=False)
-    response = TestClient(app).post(
-        "/login",
-        json={"username": TEST_ADMIN_USERNAME, "password": TEST_ADMIN_PASSWORD},
-    )
-    assert response.status_code == 401
+@pytest.mark.req("R4.1")
+@pytest.mark.parametrize("user,role,home", [("operator1", "operator", "/ops"), ("supervisor1", "supervisor", "/ops"),
+                                            ("field1", "field_staff", "/field"), ("admin1", "admin", "/ops")])
+def test_each_role_logs_in_to_its_home(user, role, home):
+    c = TestClient(lite_server.app)
+    r = c.post("/login", json={"username": user, "password": DEMO_PASSWORD})
+    assert r.status_code == 200 and r.json()["role"] == role and r.json()["redirect"] == home
+    assert c.get("/api/auth/check").json()["role"] == role
 
 
-def test_missing_secret_key_fails_closed(monkeypatch):
-    monkeypatch.delenv("SECRET_KEY", raising=False)
-    with pytest.raises(RuntimeError):
-        lite_server.create_session_token(TEST_ADMIN_USERNAME, "admin")
+@pytest.mark.req("R4.1")
+def test_redirect_param_cannot_escalate():
+    c = TestClient(lite_server.app)
+    r = c.post("/login", json={"username": "field1", "password": DEMO_PASSWORD, "redirect": "/admin"})
+    assert r.json()["redirect"] == "/field"
+    r = c.post("/login", json={"username": "operator1", "password": DEMO_PASSWORD, "redirect": "https://evil.example/x"})
+    assert r.json()["redirect"] == "/ops"
 
 
-def test_password_change_invalidates_existing_session(monkeypatch):
-    token = lite_server.create_session_token(TEST_VIEWER_USERNAME, "viewer")
-    assert lite_server.verify_session_token(token)["role"] == "viewer"
-    monkeypatch.setenv("VIEWER_PASSWORD", "different_viewer_password_2026")
-    assert lite_server.verify_session_token(token) is None
+@pytest.mark.req("R4.1")
+def test_unauthenticated_html_goes_to_login_api_gets_401():
+    r = anon.get("/ops", headers={"accept": "text/html"}, follow_redirects=False)
+    assert r.status_code in (303, 307) and "/login" in r.headers["location"]
+    assert anon.get("/api/alerts").status_code == 401
 
 
-def test_expired_session_is_rejected(monkeypatch):
-    issued_at = 1_800_000_000
-    monkeypatch.setattr(lite_server.time, "time", lambda: issued_at)
-    token = lite_server.create_session_token(TEST_ADMIN_USERNAME, "admin")
-    monkeypatch.setattr(
-        lite_server.time,
-        "time",
-        lambda: issued_at + lite_server.SESSION_MAX_AGE_SECONDS + 1,
-    )
-    assert lite_server.verify_session_token(token) is None
+@pytest.mark.req("R4.3")
+def test_passwords_are_bcrypt_never_plain():
+    rows = ops_api.OPS.users.db.execute("SELECT username, pw_hash FROM users").fetchall()
+    assert rows
+    rows = [(n, h.decode() if isinstance(h, bytes) else h) for n, h in rows]
+    for name, h in rows:
+        assert h.startswith("$2b$12$"), name          # bcrypt, cost 12, per-user salt
+        assert DEMO_PASSWORD not in h
+    hashes = [h for _, h in rows]
+    assert len(set(hashes)) == len(hashes)          # same password, different salts
 
 
-def test_viewer_can_open_admin_login_to_switch_roles():
-    viewer_client = TestClient(app)
-    viewer_client.post(
-        "/login",
-        json={"username": TEST_VIEWER_USERNAME, "password": TEST_VIEWER_PASSWORD},
-    )
-    response = viewer_client.get(
-        "/login?role=admin&redirect=/admin",
-        follow_redirects=False,
-    )
-    assert response.status_code == 200
-    assert "Administrator Login" in response.text
+@pytest.mark.req("R4.3")
+def test_tampered_or_forged_session_is_rejected(login):
+    c = login("operator")
+    tok = c.cookies.get(ops_api.SESSION_COOKIE_NAME)
+    user, role, exp, sig = tok.split(":")
+    for forged in (f"{user}:admin:{exp}:{sig}", f"{user}:{role}:{int(exp) + 9999}:{sig}", tok[:-2] + "00"):
+        x = TestClient(lite_server.app)
+        x.cookies.set(ops_api.SESSION_COOKIE_NAME, forged)
+        assert x.get("/api/alerts").status_code == 401
+
+
+@pytest.mark.req("R4.4")
+def test_failed_login_is_audited_without_the_password():
+    r = anon.post("/login", json={"username": "operator1", "password": "wrong-guess-1"})
+    assert r.status_code == 401 and r.json()["detail"] == "Invalid username or password."
+    last = ops_api.OPS.audit.list(5, action="login.failed")[0]
+    assert last["username"] == "operator1" and "wrong-guess-1" not in str(last)
+
+
+@pytest.mark.req("R4.2")
+def test_login_brute_force_gets_429_with_retry_after():
+    c = TestClient(lite_server.app)
+    codes = [c.post("/login", json={"username": "admin1", "password": f"nope{i}"}).status_code for i in range(6)]
+    assert codes[:5] == [401] * 5 and codes[5] == 429
+    assert int(c.post("/login", json={"username": "a", "password": "b"}).headers["retry-after"]) > 0
+
+
+@pytest.mark.req("R4.2")
+def test_api_flood_gets_429(login):
+    c = login("operator")
+    codes = [c.get("/api/zones").status_code for _ in range(250)]
+    assert codes[0] == 200 and 429 in codes
+
+
+@pytest.mark.req("R4.2")
+@pytest.mark.parametrize("path,body", [
+    ("/api/alerts/x1/ack", {"note": "   "}),
+    ("/api/alerts/x1/ack", {"note": "x" * 501}),
+    ("/api/alerts/x1/ack", {}),
+    ("/api/alerts/x1/dispatch", {"assignee": "field1", "text": "y" * 301}),
+    ("/api/alerts/x1/dispatch", {"assignee": "Robert'); DROP TABLE users;--", "text": "go"}),
+])
+def test_bad_input_is_422_not_500(login, path, body):
+    r = login("supervisor").post(path, json=body)
+    assert r.status_code == 422, r.text
+    assert "Traceback" not in r.text
+
+
+@pytest.mark.req("R4.2")
+def test_user_create_validates(login):
+    c = login("admin")
+    assert c.post("/api/users", json={"username": "ab", "password": "longenough1", "role": "operator"}).status_code == 422
+    assert c.post("/api/users", json={"username": "newop", "password": "short", "role": "operator"}).status_code == 422
+    assert c.post("/api/users", json={"username": "newop", "password": "longenough1", "role": "root"}).status_code == 422
+    r = c.post("/api/users", json={"username": "newop2", "password": "longenough1", "role": "operator"})
+    assert r.status_code == 200 and "password" not in r.text
+
+
+@pytest.mark.req("R4.3")
+def test_no_secret_or_hash_leaks_in_responses(login):
+    c = login("admin")
+    for path in ("/api/users", "/api/auth/check", "/api/audit", "/api/proof"):
+        body = c.get(path).text
+        assert "pw_hash" not in body and "$2b$" not in body and os.environ["SECRET_KEY"] not in body, path
+
+
+@pytest.mark.req("R4.3")
+def test_unhandled_errors_are_generic():
+    handler = lite_server.app.exception_handlers[Exception]
+    req = Request({"type": "http", "method": "GET", "path": "/x", "headers": [], "query_string": b""})
+    r = asyncio.run(handler(req, RuntimeError("db password=hunter2 at C:/secret")))
+    assert r.status_code == 500 and b"hunter2" not in r.body and b"secret" not in r.body
+
+
+@pytest.mark.req("R4.3")
+def test_env_file_is_ignored_and_no_secret_is_committed():
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    assert ".env" not in tracked and ".env.example" in tracked
+    env = os.path.join(ROOT, ".env")
+    if not os.path.exists(env):
+        return
+    secrets = [l.split("=", 1)[1].strip() for l in open(env, encoding="utf-8")
+               if "=" in l and l.split("=", 1)[0].strip() in ("SECRET_KEY", "DEMO_PASSWORD", "WORKER_TOKEN")]
+    secrets = [s for s in secrets if len(s) >= 8]
+    if not secrets:
+        return
+    args = ["git", "grep", "-l", "-F"] + [x for s in secrets for x in ("-e", s)]
+    hit = subprocess.run(args, cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    assert hit == "", f"a live secret from .env is committed in: {hit}"
+
+
+@pytest.mark.req("R4.4")
+def test_audit_log_is_append_only(tmp_path):
+    log = AuditLog(str(tmp_path / "a.db"))
+    log.record({"username": "u", "role": "admin"}, "x", "t", {"password": "p", "ok": 1}, "1.2.3.4")
+    assert "password" not in log.list()[0]["detail"]
+    for sql in ("UPDATE audit SET action='y'", "DELETE FROM audit"):
+        with pytest.raises(sqlite3.DatabaseError):
+            log.db.execute(sql)
+
+
+@pytest.mark.req("R4.4")
+def test_admin_sees_audit_others_do_not(login):
+    assert login("admin").get("/api/audit").status_code == 200
+    for role in ("operator", "supervisor", "field_staff"):
+        assert login(role).get("/api/audit").status_code == 403
+    denied = ops_api.OPS.audit.list(50, action="access.denied")
+    assert any(d["target"] == "GET /api/audit" and d["role"] == "field_staff" for d in denied)

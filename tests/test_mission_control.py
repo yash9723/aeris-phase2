@@ -10,8 +10,9 @@ import lite_server
 from src.mission_control import MissionControlStore, generate_survey_route
 
 
-ADMIN_PASSWORD = "mission_admin_password_2026"
-VIEWER_PASSWORD = "mission_viewer_password_2026"
+from tests.conftest import LEGACY  # Phase 2: users live in the DB; shared fictional test users
+ADMIN_PASSWORD = LEGACY["admin"][0]
+VIEWER_PASSWORD = LEGACY["viewer"][0]
 SECRET_KEY = "mission_test_secret_key_0123456789abcdef"
 
 

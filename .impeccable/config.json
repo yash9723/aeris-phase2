@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "static/ops/ops.js"
+        ],
+        "createdAt": "2026-12-18T17:13:51.241Z",
+        "reason": "Claude: img src is assigned by pumpFrame() right after the tile is created (live frame.jpg pull)"
+      }
+    ]
+  }
+}

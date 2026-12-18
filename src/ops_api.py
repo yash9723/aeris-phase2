@@ -41,13 +41,13 @@ class Ops:
         self.feeds = {}       # feed_id -> state dict (no frames)
         self.frames = {}      # feed_id -> latest annotated JPEG bytes
         self.frame_seq = {}
-        self.sockets = set()  # (websocket, user)
+        self.sockets = {}     # websocket -> user
         self.latency = []     # seconds from frame capture to alert push
 
     async def push(self, event, data, roles=None, username=None):
         msg = json.dumps({"event": event, "data": data, "server_ts": self.clock()}, default=str)
         dead = []
-        for ws, user in list(self.sockets):
+        for ws, user in list(self.sockets.items()):
             if roles and user["role"] not in roles:
                 continue
             if username and user["username"] != username:
@@ -55,9 +55,9 @@ class Ops:
             try:
                 await ws.send_text(msg)
             except Exception:
-                dead.append((ws, user))
+                dead.append(ws)
         for d in dead:
-            self.sockets.discard(d)
+            self.sockets.pop(d, None)
 
 
 OPS: Optional[Ops] = None
@@ -119,6 +119,7 @@ class VisionUpdate(BaseModel):
     zones: list[ZoneIn] = Field(max_length=32)
     flow: dict = Field(default_factory=dict)
     blur: bool = True
+    drill: bool = False  # true while a labelled synthetic surge drill is running on this feed
 
 
 class AckIn(BaseModel):
@@ -167,7 +168,7 @@ async def vision_update(u: VisionUpdate):
     open_levels = [a["level"] for a in OPS.alerts.alerts(open_only=True) if a["camera_id"] == u.feed_id]
     level = max(open_levels, key=lambda l: RANK.get(l, 0), default="normal")
     state = dict(feed_id=u.feed_id, name=u.name or u.feed_id, fps=round(u.fps, 1), count=round(u.count),
-                 frame_w=u.frame_w, frame_h=u.frame_h, zones=zones_out, flow=u.flow, blur=u.blur,
+                 frame_w=u.frame_w, frame_h=u.frame_h, zones=zones_out, flow=u.flow, blur=u.blur, drill=u.drill,
                  level=level, captured_at=u.captured_at, updated_at=now)
     OPS.feeds[u.feed_id] = state
     await _push_alert_events(events, captured_at=u.captured_at)
@@ -279,7 +280,7 @@ async def dispatch(alert_id: str, body: DispatchIn, request: Request):
 
 @router.get("/api/field-staff")
 def field_staff():
-    online = {u["username"] for _, u in OPS.sockets}
+    online = {u["username"] for u in OPS.sockets.values()}
     return [dict(u, online=u["username"] in online) for u in OPS.users.list("field_staff")]
 
 
@@ -327,6 +328,8 @@ def report_csv(request: Request):
     r = OPS.alerts.report()
     buf = io.StringIO()
     w = csv.writer(buf)
+    safe = lambda v: "'" + v if isinstance(v, str) and v[:1] in "=+-@\t\r" else v  # CSV formula injection
+    w.writerow = (lambda row, _w=w.writerow: _w([safe(c) for c in row]))
     w.writerow(["section", "feed", "zone", "peak_count", "peak_density_p_m2", "peak_time"])
     for p in r["zone_peaks"]:
         w.writerow(["zone_peak", p["camera_id"], p["zone"], round(p["peak_count"]), round(p["peak_density"], 2), _ts(p["peak_at"])])
@@ -422,8 +425,7 @@ async def ws(websocket: WebSocket):
         await websocket.close(code=4401)
         return
     await websocket.accept()
-    entry = (websocket, user)
-    OPS.sockets.add(entry)
+    OPS.sockets[websocket] = user
     try:
         await websocket.send_text(json.dumps({"event": "hello", "data": user, "server_ts": OPS.clock()}))
         if user["role"] == "field_staff":
@@ -435,4 +437,4 @@ async def ws(websocket: WebSocket):
     except WebSocketDisconnect:
         pass
     finally:
-        OPS.sockets.discard(entry)
+        OPS.sockets.pop(websocket, None)

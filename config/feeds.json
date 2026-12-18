@@ -1,0 +1,28 @@
+{
+  "_note": "Zone polygons are normalised (x, y in 0..1). area_m2 is estimated from drone altitude and ghat dimensions (approximate, documented in docs/modules/M1_vision.md). safe = Fruin safe density in persons/m2.",
+  "feeds": [
+    {
+      "id": "feed-A", "name": "Ghat A · river edge", "source": "demo/feeds/feed_A.mp4",
+      "zones": [
+        {"id": "A1", "name": "Bathing water", "area_m2": 420, "safe": 2.0, "poly": [[0.18,0.30],[0.48,0.10],[0.50,1.00],[0.05,1.00]]},
+        {"id": "A2", "name": "Ghat edge",     "area_m2": 360, "safe": 3.5, "poly": [[0.48,0.10],[0.70,0.00],[0.78,0.80],[0.50,1.00]]},
+        {"id": "A3", "name": "Upper ghat",    "area_m2": 260, "safe": 3.5, "poly": [[0.70,0.00],[1.00,0.00],[1.00,0.60],[0.78,0.80]]}
+      ]
+    },
+    {
+      "id": "feed-B", "name": "Ghat B · main steps", "source": "demo/feeds/feed_B.mp4",
+      "zones": [
+        {"id": "B1", "name": "Ghat steps",    "area_m2": 950,  "safe": 3.5, "poly": [[0.08,0.40],[0.35,0.38],[0.52,1.00],[0.05,1.00]]},
+        {"id": "B2", "name": "Temple plaza",  "area_m2": 620,  "safe": 3.5, "poly": [[0.33,0.28],[0.60,0.28],[0.58,0.62],[0.38,0.62]]},
+        {"id": "B3", "name": "Road junction", "area_m2": 1250, "safe": 2.5, "poly": [[0.60,0.05],[0.95,0.20],[0.95,0.60],[0.62,0.45]]}
+      ]
+    },
+    {
+      "id": "feed-C", "name": "Approach · Kotipalli junction", "source": "demo/feeds/feed_C.mp4",
+      "zones": [
+        {"id": "C1", "name": "Parking approach", "area_m2": 520, "safe": 2.5, "poly": [[0.00,0.62],[0.50,0.62],[0.50,1.00],[0.00,1.00]]},
+        {"id": "C2", "name": "Junction",         "area_m2": 610, "safe": 2.5, "poly": [[0.50,0.62],[1.00,0.62],[1.00,1.00],[0.50,1.00]]}
+      ]
+    }
+  ]
+}

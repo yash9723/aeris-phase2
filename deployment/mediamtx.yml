@@ -80,12 +80,12 @@ paths:
     # Do not auto-delete police archives.
     recordDeleteAfter: 0s
 
-    runOnAvailable: 'curl --fail --silent --show-error --max-time 3 -X POST http://app:8000/cameras/state -H "Content-Type: application/json" -d "{\"path\":\"$MTX_PATH\", \"status\":\"online\"}"'
-    runOnUnavailable: 'curl --fail --silent --show-error --max-time 3 -X POST http://app:8000/cameras/state -H "Content-Type: application/json" -d "{\"path\":\"$MTX_PATH\", \"status\":\"offline\"}"'
+    runOnAvailable: 'curl --fail --silent --show-error --max-time 3 -X POST http://app:8000/cameras/state -H "Content-Type: application/json" -H "X-Worker-Token: $WORKER_TOKEN" -d "{\"path\":\"$MTX_PATH\", \"status\":\"online\"}"'
+    runOnUnavailable: 'curl --fail --silent --show-error --max-time 3 -X POST http://app:8000/cameras/state -H "Content-Type: application/json" -H "X-Worker-Token: $WORKER_TOKEN" -d "{\"path\":\"$MTX_PATH\", \"status\":\"offline\"}"'
 
   # Other MediaMTX paths still report state but are NOT recorded, preventing
   # duplicate recordings of the AI/analyzed stream.
   all_others:
     record: false
-    runOnAvailable: 'curl --fail --silent --show-error --max-time 3 -X POST http://app:8000/cameras/state -H "Content-Type: application/json" -d "{\"path\":\"$MTX_PATH\", \"status\":\"online\"}"'
-    runOnUnavailable: 'curl --fail --silent --show-error --max-time 3 -X POST http://app:8000/cameras/state -H "Content-Type: application/json" -d "{\"path\":\"$MTX_PATH\", \"status\":\"offline\"}"'
+    runOnAvailable: 'curl --fail --silent --show-error --max-time 3 -X POST http://app:8000/cameras/state -H "Content-Type: application/json" -H "X-Worker-Token: $WORKER_TOKEN" -d "{\"path\":\"$MTX_PATH\", \"status\":\"online\"}"'
+    runOnUnavailable: 'curl --fail --silent --show-error --max-time 3 -X POST http://app:8000/cameras/state -H "Content-Type: application/json" -H "X-Worker-Token: $WORKER_TOKEN" -d "{\"path\":\"$MTX_PATH\", \"status\":\"offline\"}"'

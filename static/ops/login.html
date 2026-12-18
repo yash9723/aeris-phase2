@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AERIS crowd safety control room sign-in">
+<meta name="theme-color" content="#0b1014">
+<title>AERIS · Sign in</title>
+<link rel="stylesheet" href="/static/ops/app.css">
+</head>
+<body>
+<main class="center">
+  <form class="card login" id="f" novalidate>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h1 data-i18n="login.title">Sign in to AERIS</h1>
+      <select id="lang" class="btn" aria-label="Language">
+        <option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="u" data-i18n="login.username">Username</label>
+      <input id="u" name="username" autocomplete="username" autocapitalize="none" required maxlength="32">
+    </div>
+    <div class="field">
+      <label for="p" data-i18n="login.password">Password</label>
+      <input id="p" name="password" type="password" autocomplete="current-password" required maxlength="72">
+    </div>
+    <p class="err" id="err" role="alert" aria-live="assertive"></p>
+    <button class="btn primary huge" type="submit" data-i18n="login.submit">Sign in</button>
+    <p class="muted small" data-i18n="login.demoNote">Demo uses fictional users only.</p>
+  </form>
+</main>
+<script type="module">
+import { t, bindPicker, ready, unlockSound } from "/static/i18n/i18n.js";
+await ready;
+bindPicker(document.getElementById("lang"));
+const f = document.getElementById("f"), err = document.getElementById("err");
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  err.textContent = "";
+  try { unlockSound(); } catch {}            // the sign-in click unlocks alarm sound for this tab
+  const redirect = new URLSearchParams(location.search).get("redirect") || undefined;
+  const r = await fetch("/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: f.username.value.trim(), password: f.password.value, redirect }) });
+  if (r.ok) { location.href = (await r.json()).redirect; return; }
+  err.textContent = t(r.status === 429 ? "login.tooMany" : "login.error");
+  f.password.select();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AERIS live crowd safety control room">
+<meta name="theme-color" content="#0b1014">
+<title>AERIS Control Room</title>
+<link rel="stylesheet" href="/static/ops/app.css">
+<script type="module" src="/static/ops/ops.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="nav.alerts">Alerts</a>
+<header class="top">
+  <div class="brand"><b>AERIS</b><span data-i18n="app.tagline">Crowd safety · live</span></div>
+  <span class="pill" role="status"><span class="dot" id="conn"></span><span id="who">…</span></span>
+  <select id="lang" class="btn" aria-label="Language">
+    <option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option>
+  </select>
+  <button class="btn" id="help" type="button" data-i18n="nav.help">Help</button>
+  <a class="btn" href="/logout" data-i18n="nav.logout" style="text-decoration:none;display:inline-flex;align-items:center">Log out</a>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#feeds" data-i18n="nav.feeds">Feeds</a>
+  <a href="#report" data-role="supervisor admin" hidden data-i18n="nav.report">Report</a>
+  <a href="#audit" data-role="admin" hidden data-i18n="nav.audit">Audit log</a>
+  <a href="#proof" data-role="admin" hidden data-i18n="nav.proof">Proof</a>
+</nav>
+<main id="main">
+  <section id="v-feeds" class="layout">
+    <div>
+      <h1 class="sr-only" data-i18n="nav.feeds">Feeds</h1>
+      <div class="grid" id="tiles"><p class="empty" data-i18n="feed.connecting">Connecting to feeds…</p></div>
+    </div>
+    <aside class="alerts-col" aria-labelledby="alerts-h">
+      <h2 id="alerts-h" class="sec" data-i18n="alert.title">Alerts</h2>
+      <div class="alerts" id="alerts"></div>
+    </aside>
+  </section>
+  <section id="v-report" hidden>
+    <h1 class="sec" data-i18n="report.title">Event report</h1>
+    <p><a class="btn" href="/api/report.csv" data-i18n="report.csv">Download CSV</a>
+       <a class="btn" href="/api/report.pdf" data-i18n="report.pdf">Download PDF</a></p>
+    <div class="card pad"><h2 data-i18n="report.peaks">Peak count per zone</h2><div class="scroll" id="peaks"></div></div>
+    <div class="card pad" style="margin-top:12px"><h2 data-i18n="report.alerts">Alert timeline</h2><div class="scroll" id="timeline"></div></div>
+  </section>
+  <section id="v-audit" hidden>
+    <h1 class="sec" data-i18n="audit.title">Audit log</h1>
+    <div class="card scroll" id="audit"></div>
+  </section>
+  <section id="v-proof" hidden>
+    <h1 class="sec" data-i18n="proof.title">Proof: every requirement, measured</h1>
+    <div class="card pad" id="proof-live"></div>
+    <div class="card scroll" id="proof" style="margin-top:12px"></div>
+  </section>
+  <p class="sr-only" id="announce" role="alert" aria-live="assertive"></p>
+</main>
+
+<dialog id="onb" aria-labelledby="onb-t">
+  <div class="onb">
+    <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="muted small" id="onb-n"></p>
+    <div class="ico" id="onb-i" aria-hidden="true"></div>
+    <h2 id="onb-t"></h2>
+    <p id="onb-b"></p>
+    <div class="row">
+      <button class="btn" type="button" id="onb-skip" data-i18n="onb.skip">Skip</button>
+      <span>
+        <button class="btn" type="button" id="onb-back" data-i18n="onb.back">Back</button>
+        <button class="btn primary" type="button" id="onb-next" data-i18n="onb.next">Next</button>
+      </span>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>

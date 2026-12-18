@@ -92,9 +92,11 @@ def is_internal_caller(client_host, worker_token, expected_token):
         ip = ipaddress.ip_address(client_host or "")
     except ValueError:
         return False
-    # ponytail: loopback or docker bridge (172.16/12) is trusted for media-server hooks;
-    # use the worker token everywhere if the server is ever exposed on a shared LAN.
-    return ip.is_loopback or ip in ipaddress.ip_network("172.16.0.0/12")
+    if ip.is_loopback:  # same-host worker / MediaMTX hooks
+        return True
+    # Under docker, browser traffic via a published port also arrives from 172.16/12, so the
+    # bridge is trusted only when no WORKER_TOKEN is configured (dev). With a token set it is required.
+    return not expected_token and ip in ipaddress.ip_network("172.16.0.0/12")
 
 
 def decide(method, path, user, client_host="", worker_token="", expected_token=""):

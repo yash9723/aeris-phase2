@@ -1,0 +1,226 @@
+"""R4 authentication and role-based access.
+
+* Users live in SQLite with bcrypt password hashes (replaces Phase-1 unsalted SHA-256).
+* Four roles: operator, supervisor, field_staff, admin.
+* One policy table (POLICY) says which roles may call which route. The HTTP middleware
+  enforces it and tests/test_rbac_matrix.py is generated from it, so a route without a
+  policy entry is denied by default and fails the test.
+* Session token = HMAC(username:role:expiry:password-fingerprint); changing a password
+  invalidates old sessions.
+"""
+import hashlib
+import hmac
+import ipaddress
+import re
+import sqlite3
+import threading
+import time
+
+import bcrypt
+
+ROLES = ("operator", "supervisor", "field_staff", "admin")
+STAFF = ("operator", "supervisor", "admin")          # control-room roles
+ANY = ROLES                                          # any logged-in user
+PUBLIC = "public"
+INTERNAL = "internal"                                # vision worker / media server only
+
+# (methods, path regex, allowed roles | PUBLIC | INTERNAL). First match wins.
+POLICY = [
+    ({"GET", "POST"}, r"/login", PUBLIC),
+    ({"GET", "POST"}, r"/logout", PUBLIC),
+    ({"GET"}, r"/health", PUBLIC),
+    ({"GET"}, r"/get_mode", PUBLIC),
+    ({"GET"}, r"/api/auth/check", PUBLIC),
+    ({"GET"}, r"/(static|field)(/.*)?", PUBLIC),          # JS/CSS/PWA shell; data comes from APIs
+    ({"GET"}, r"/(manifest\.webmanifest|sw\.js|favicon\.ico)", PUBLIC),
+    ({"POST"}, r"/cameras/update_stats", INTERNAL),
+    ({"POST"}, r"/cameras/state", INTERNAL),
+    ({"POST"}, r"/api/vision/(update|frame/[\w-]+)", INTERNAL),
+
+    # live video: control room only (R4.3 "video feeds are protected")
+    ({"GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"}, r"/(hls|webrtc|stream)/.*", STAFF),
+    ({"GET"}, r"/abr/.*", STAFF),
+    ({"GET"}, r"/(Videos|recordings)/.*", ("supervisor", "admin")),
+    ({"GET"}, r"/api/feeds(/[\w-]+/(mjpeg|frame\.jpg))?", STAFF),
+
+    # dashboard + read APIs
+    ({"GET"}, r"/", STAFF),
+    ({"GET"}, r"/ops", STAFF),
+    ({"GET"}, r"/cameras", STAFF),
+    ({"GET"}, r"/forecast/history\.csv", STAFF),
+    ({"GET"}, r"/api/notifications", STAFF),
+    ({"POST"}, r"/api/stream-events", STAFF),
+    ({"GET"}, r"/api/smoke_test", ("admin",)),
+    ({"GET"}, r"/commercial", STAFF),
+
+    # R3 workflow
+    ({"GET"}, r"/api/alerts", STAFF),
+    ({"POST"}, r"/api/alerts/[\w-]+/ack", ("operator", "supervisor")),
+    ({"POST"}, r"/api/alerts/[\w-]+/resolve", ("supervisor",)),
+    ({"POST"}, r"/api/alerts/[\w-]+/dispatch", ("supervisor",)),
+    ({"GET"}, r"/api/field-staff", ("supervisor",)),
+    ({"GET"}, r"/api/report(\.pdf|\.csv)?", ("supervisor", "admin")),
+    ({"GET"}, r"/api/tasks/mine", ("field_staff",)),
+    ({"POST"}, r"/api/tasks/[\w-]+/(delivered|done)", ("field_staff",)),
+    ({"GET"}, r"/api/zones", STAFF),
+    ({"GET"}, r"/ws", ANY),
+
+    # admin
+    ({"GET"}, r"/admin(/.*)?", ("admin",)),
+    ({"GET"}, r"/api/audit", ("admin",)),
+    ({"GET", "POST"}, r"/api/users", ("admin",)),
+    ({"GET"}, r"/api/proof", ("admin",)),
+    ({"GET", "POST"}, r"/api/(cameras|mission-control|drone-analytics|recordings|stream-diagnostics)(/.*)?", ("admin",)),
+    ({"GET", "POST"}, r"/api/notifications/clear", ("admin",)),
+    ({"POST"}, r"/cameras/[\w-]+/(start|stop)", ("admin",)),
+    ({"POST"}, r"/set_mode", ("admin",)),
+]
+_COMPILED = [(m, re.compile(p + r"\Z"), r) for m, p, r in POLICY]
+
+
+def rule_for(method, path):
+    for methods, rx, roles in _COMPILED:
+        if method in methods and rx.match(path):
+            return roles
+    return None  # deny by default
+
+
+def is_internal_caller(client_host, worker_token, expected_token):
+    if expected_token and worker_token and hmac.compare_digest(worker_token, expected_token):
+        return True
+    try:
+        ip = ipaddress.ip_address(client_host or "")
+    except ValueError:
+        return False
+    # ponytail: loopback or docker bridge (172.16/12) is trusted for media-server hooks;
+    # use the worker token everywhere if the server is ever exposed on a shared LAN.
+    return ip.is_loopback or ip in ipaddress.ip_network("172.16.0.0/12")
+
+
+def decide(method, path, user, client_host="", worker_token="", expected_token=""):
+    """Returns 'allow', 'login' (401) or 'forbid' (403)."""
+    roles = rule_for(method, path)
+    if roles == PUBLIC:
+        return "allow"
+    if roles == INTERNAL:
+        return "allow" if is_internal_caller(client_host, worker_token, expected_token) else "forbid"
+    if user is None:
+        return "login"
+    if roles is None or user["role"] not in roles:
+        return "forbid"
+    return "allow"
+
+
+class RateLimiter:
+    """R4.2 fixed-window limiter -> HTTP 429. Rules: (methods, path regex, max requests, window seconds).
+
+    ponytail: in-process counters; move to Redis if the server ever runs as several workers.
+    """
+    RULES = [
+        ({"POST"}, re.compile(r"/login\Z"), 5, 60),            # brute-force guard
+        ({"POST"}, re.compile(r"/api/(alerts|tasks|users)/?.*"), 60, 60),
+        ({"GET", "POST"}, re.compile(r"/api/(?!vision/|feeds/).*"), 240, 60),
+    ]
+
+    def __init__(self, clock=time.time):
+        self.clock, self.hits, self.lock = clock, {}, threading.Lock()
+
+    def check(self, method, path, key):
+        """Returns seconds to wait (int > 0) if limited, else 0."""
+        now = self.clock()
+        for i, (methods, rx, limit, window) in enumerate(self.RULES):
+            if method in methods and rx.match(path):
+                slot = (i, key, int(now // window))
+                with self.lock:
+                    n = self.hits.get(slot, 0) + 1
+                    self.hits[slot] = n
+                    if len(self.hits) > 50_000:  # drop old windows
+                        cur = int(now // 60)
+                        self.hits = {k: v for k, v in self.hits.items() if k[2] >= cur - 1}
+                return int(window - now % window) + 1 if n > limit else 0
+        return 0
+
+
+class UserStore:
+    def __init__(self, db_path, secret):
+        if len(secret or "") < 32:
+            raise RuntimeError("SECRET_KEY must be at least 32 characters (set it in .env)")
+        self.secret = secret.encode()
+        self.db = sqlite3.connect(db_path, check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY, role TEXT NOT NULL, "
+                        "pw_hash BLOB NOT NULL, display_name TEXT, created_at REAL)")
+        self.lock = threading.Lock()
+
+    def create(self, username, password, role, display_name=""):
+        if role not in ROLES:
+            raise ValueError(f"unknown role {role}")
+        if not re.fullmatch(r"[a-z0-9_.-]{3,32}", username or ""):
+            raise ValueError("username: 3-32 chars, a-z 0-9 _ . -")
+        if len(password or "") < 8:
+            raise ValueError("password must be at least 8 characters")
+        h = bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=12))
+        with self.lock, self.db:
+            self.db.execute("INSERT OR REPLACE INTO users VALUES(?,?,?,?,?)",
+                            (username, role, h, display_name or username, time.time()))
+
+    def verify(self, username, password):
+        row = self.db.execute("SELECT * FROM users WHERE username=?", (username or "",)).fetchone()
+        # always spend a bcrypt check so a wrong username is not faster than a wrong password
+        h = row["pw_hash"] if row else _DUMMY_HASH
+        ok = bcrypt.checkpw((password or "").encode()[:72], h)
+        return {"username": row["username"], "role": row["role"], "display_name": row["display_name"]} if ok and row else None
+
+    def list(self, role=None):
+        q, a = "SELECT username, role, display_name FROM users", ()
+        if role:
+            q, a = q + " WHERE role=?", (role,)
+        return [dict(r) for r in self.db.execute(q + " ORDER BY username", a)]
+
+    def seed(self, password, users):
+        """Create fictional demo users if the table is empty. users: [(username, role, display)]"""
+        if self.db.execute("SELECT COUNT(*) FROM users").fetchone()[0]:
+            return False
+        for u, r, d in users:
+            self.create(u, password, r, d)
+        return True
+
+    # ----- sessions -----
+    def _fingerprint(self, username):
+        row = self.db.execute("SELECT pw_hash FROM users WHERE username=?", (username,)).fetchone()
+        return hashlib.sha256(row["pw_hash"]).hexdigest()[:16] if row else None
+
+    def issue(self, user, ttl=8 * 3600):
+        exp = int(time.time()) + ttl
+        payload = f"{user['username']}:{user['role']}:{exp}"
+        sig = hmac.new(self.secret, f"{payload}:{self._fingerprint(user['username'])}".encode(), hashlib.sha256).hexdigest()
+        return f"{payload}:{sig}"
+
+    def check(self, token):
+        try:
+            username, role, exp, sig = (token or "").split(":")
+            if int(exp) < time.time() or role not in ROLES:
+                return None
+        except ValueError:
+            return None
+        fp = self._fingerprint(username)
+        if fp is None:
+            return None
+        good = hmac.new(self.secret, f"{username}:{role}:{exp}:{fp}".encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, good):
+            return None
+        row = self.db.execute("SELECT role, display_name FROM users WHERE username=?", (username,)).fetchone()
+        if row is None or row["role"] != role:
+            return None
+        return {"username": username, "role": role, "display_name": row["display_name"]}
+
+
+_DUMMY_HASH = bcrypt.hashpw(b"timing-equaliser", bcrypt.gensalt(rounds=12))
+
+DEMO_USERS = [  # fictional people only (hackathon rule: no real personal data)
+    ("operator1", "operator", "Operator Ravi"),
+    ("supervisor1", "supervisor", "Supervisor Lakshmi"),
+    ("field1", "field_staff", "Field Volunteer Arjun"),
+    ("field2", "field_staff", "Field Volunteer Sita"),
+    ("admin1", "admin", "Admin Kiran"),
+]

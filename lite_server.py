@@ -24,6 +24,8 @@ from pydantic import BaseModel, Field
 import config
 import numpy as np
 from src.crowd_forecast import CrowdForecaster
+from src import ops_api
+from src.auth import RateLimiter, decide
 from src import geo_alert
 from src.mission_control import (
     MissionControlError,
@@ -107,9 +109,13 @@ async def lifespan(app: FastAPI):
     _health_watch_stop.clear()
     health_thread = threading.Thread(target=_health_watch_loop, name="stream-health-watch", daemon=True)
     health_thread.start()
+    renotify_stop = asyncio.Event()
+    renotify_task = asyncio.create_task(ops_api.renotify_loop(renotify_stop))
     try:
         yield
     finally:
+        renotify_stop.set()
+        await renotify_task
         _health_watch_stop.set()
         _stream_state_monitor.stop()
         abr_manager.stop_all()
@@ -177,6 +183,7 @@ class RevalidateUiMiddleware:
 
 
 app.add_middleware(TextGZipMiddleware)
+app.include_router(ops_api.router)
 app.add_middleware(RevalidateUiMiddleware)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 if os.path.exists("Videos"):
@@ -1309,91 +1316,16 @@ def sanitize_redirect_target(url: Optional[str], default: str = "/") -> str:
         return url
     return default
 
-def verify_user_credentials(username: str, password: str) -> Optional[str]:
-    """
-    Verifies user credentials against environment variables.
-    Returns 'admin' or 'viewer' on successful match, or None on failure.
-    No plain-text passwords or secret hashes are hardcoded.
-    """
-    admin_user = os.getenv("ADMIN_USERNAME", "admin")
-    admin_pass = os.getenv("ADMIN_PASSWORD")
-    admin_hash = os.getenv("ADMIN_PASSWORD_HASH")
-
-    viewer_user = os.getenv("VIEWER_USERNAME", "viewer")
-    viewer_pass = os.getenv("VIEWER_PASSWORD")
-    viewer_hash = os.getenv("VIEWER_PASSWORD_HASH")
-
-    submitted_hash = hashlib.sha256(password.encode("utf-8")).hexdigest()
-
-    # Admin verification
-    if username == admin_user:
-        if admin_hash and hmac.compare_digest(submitted_hash, admin_hash):
-            return "admin"
-        if admin_pass and hmac.compare_digest(submitted_hash, hashlib.sha256(admin_pass.encode("utf-8")).hexdigest()):
-            return "admin"
-
-    # Viewer verification
-    if username == viewer_user:
-        if viewer_hash and hmac.compare_digest(submitted_hash, viewer_hash):
-            return "viewer"
-        if viewer_pass and hmac.compare_digest(submitted_hash, hashlib.sha256(viewer_pass.encode("utf-8")).hexdigest()):
-            return "viewer"
-
-    return None
-
-SESSION_COOKIE_NAME = "egdms_session"
-SESSION_MAX_AGE_SECONDS = 86400 * 7
-
-def get_role_credential_marker(role: str) -> str:
-    if role not in ("admin", "viewer"):
-        return ""
-    prefix = role.upper()
-    password = os.getenv(f"{prefix}_PASSWORD", "")
-    password_hash = os.getenv(f"{prefix}_PASSWORD_HASH", "")
-    if not password and not password_hash:
-        return ""
-    configured_credentials = f"{password_hash}\0{password}"
-    return hashlib.sha256(configured_credentials.encode("utf-8")).hexdigest()
-
-def create_session_token(username: str, role: str) -> str:
-    credential_marker = get_role_credential_marker(role)
-    if not credential_marker:
-        raise RuntimeError(f"{role.upper()} password must be configured")
-    secret = get_secret_key().encode("utf-8")
-    expires_at = int(time.time()) + SESSION_MAX_AGE_SECONDS
-    payload = f"{username}:{role}:{expires_at}"
-    signed_payload = f"{payload}:{credential_marker}"
-    signature = hmac.new(secret, signed_payload.encode("utf-8"), hashlib.sha256).hexdigest()
-    return f"{payload}:{signature}"
+# Phase 2 (R4): users, bcrypt hashes, roles and sessions live in src/auth.py.
+SESSION_COOKIE_NAME = ops_api.SESSION_COOKIE_NAME
+SESSION_MAX_AGE_SECONDS = 8 * 3600
+ops_api.init(os.getenv("AERIS_DB", os.path.join(config.BASE_DIR, "data", "aeris.db")),
+             get_secret_key(), demo_password=os.getenv("DEMO_PASSWORD") or None)
+rate_limiter = RateLimiter()
+WORKER_TOKEN = os.getenv("WORKER_TOKEN", "")
 
 def verify_session_token(token: Optional[str]) -> Optional[dict]:
-    if not token:
-        return None
-    secret = get_secret_key().encode("utf-8")
-    if token.count(":") == 3:
-        username, role, expires_raw, sig = token.split(":", 3)
-        if role not in ("admin", "viewer"):
-            return None
-        configured_username = os.getenv(
-            "ADMIN_USERNAME" if role == "admin" else "VIEWER_USERNAME",
-            role,
-        )
-        if username != configured_username:
-            return None
-        try:
-            expires_at = int(expires_raw)
-        except ValueError:
-            return None
-        if expires_at < int(time.time()):
-            return None
-        credential_marker = get_role_credential_marker(role)
-        if not credential_marker:
-            return None
-        payload = f"{username}:{role}:{expires_at}:{credential_marker}"
-        expected_sig = hmac.new(secret, payload.encode("utf-8"), hashlib.sha256).hexdigest()
-        if hmac.compare_digest(sig, expected_sig):
-            return {"username": username, "role": role, "expires_at": expires_at}
-    return None
+    return ops_api.OPS.users.check(token)
 
 def set_auth_cookie(response: Response, token: str, request: Request):
     response.set_cookie(
@@ -1418,60 +1350,34 @@ def is_admin(request: Request) -> bool:
 
 @app.middleware("http")
 async def auth_middleware(request: Request, call_next):
-    path = request.url.path
-    public_prefixes = (
-        "/login",
-        "/logout",
-        "/health",
-        "/static",
-        "/Videos",
-        "/favicon.ico",
-        "/cameras/state",
-        "/cameras/update_stats",
-        "/get_mode",
-        "/hls",
-        "/stream",
-        "/webrtc",
-    )
-    if any(path.startswith(p) for p in public_prefixes):
-        return await call_next(request)
-
-    if path == "/api/notifications":
-        return await call_next(request)
-
+    """R4: every request is checked against src/auth.POLICY (deny by default) and rate limits."""
+    path, method = request.url.path, request.method
     user = get_current_user(request)
-    if not user:
-        if path == "/":
-            return RedirectResponse(url="/login?role=viewer&redirect=/", status_code=307)
-        elif path == "/admin" or path.startswith("/admin/"):
-            return RedirectResponse(url="/login?role=admin&redirect=/admin", status_code=307)
-        elif path == "/commercial":
-            return RedirectResponse(url="/login?redirect=/commercial", status_code=307)
-        elif path == "/forecast/history.csv":
-            return RedirectResponse(url="/login?role=viewer&redirect=/forecast/history.csv", status_code=307)
+    request.state.user = user
+    client = request.client.host if request.client else ""
+
+    wait = rate_limiter.check(method, path, (user or {}).get("username") or client)
+    if wait:
+        return JSONResponse(status_code=429, headers={"Retry-After": str(wait)},
+                            content={"detail": "Too many requests. Please slow down."})
+
+    verdict = decide(method, path, user, client, request.headers.get("x-worker-token", ""), WORKER_TOKEN)
+    if verdict == "login":
+        if method == "GET" and "text/html" in request.headers.get("accept", ""):
+            return RedirectResponse(url=f"/login?redirect={path}", status_code=307)
         return JSONResponse(status_code=401, content={"detail": "Unauthenticated. Please log in."})
-
-    # Admin-only route / mutation enforcement
-    is_admin_route = False
-    if path == "/admin" or path.startswith("/admin/"):
-        is_admin_route = True
-    elif path.startswith("/api/cameras/"):
-        is_admin_route = True
-    elif path.startswith("/api/mission-control"):
-        is_admin_route = True
-    elif path.startswith("/cameras/") and (path.endswith("/start") or path.endswith("/stop")):
-        is_admin_route = True
-    elif path == "/api/notifications/clear":
-        is_admin_route = True
-    elif path.startswith("/api/drone-analytics") or path.startswith("/api/recordings"):
-        is_admin_route = True
-    elif path.startswith("/api/stream-diagnostics"):
-        is_admin_route = True
-
-    if is_admin_route and user.get("role") != "admin":
-        return JSONResponse(status_code=403, content={"detail": "Forbidden. Administrator privileges required."})
-
+    if verdict == "forbid":
+        if path.startswith("/api/") or (user is not None and method != "GET"):
+            ops_api.OPS.audit.record(user, "access.denied", f"{method} {path}", {}, client)
+        return JSONResponse(status_code=403, content={"detail": "Forbidden for your role."})
     return await call_next(request)
+
+
+@app.exception_handler(Exception)
+async def unhandled_error(request: Request, exc: Exception):
+    """R4.2: errors never crash the app or leak internals; details go to the server log only."""
+    print(f"[ERROR] {request.method} {request.url.path}: {type(exc).__name__}: {exc}")
+    return JSONResponse(status_code=500, content={"detail": "Internal error. It has been logged."})
 
 # --- Endpoints ---
 
@@ -1479,17 +1385,11 @@ async def auth_middleware(request: Request, call_next):
 def login_page(request: Request, redirect: Optional[str] = None, role: Optional[str] = None, error: Optional[str] = None):
     user = get_current_user(request)
     if user:
-        requested_role = role if role in ("admin", "viewer") else None
-        if requested_role is None and redirect and redirect.startswith("/admin"):
-            requested_role = "admin"
-        if requested_role == "admin" and user["role"] != "admin":
-            return FileResponse("login.html")
-        if user["role"] == "admin":
-            target = sanitize_redirect_target(redirect, default="/admin")
-        else:
-            target = sanitize_redirect_target(redirect, default="/")
-        return RedirectResponse(url=target, status_code=307)
-    return FileResponse("login.html")
+        home = "/field" if user["role"] == "field_staff" else "/ops"
+        target = sanitize_redirect_target(redirect, default=home)
+        if decide("GET", target.split("?")[0], user) == "allow":
+            return RedirectResponse(url=target, status_code=307)
+    return FileResponse("static/ops/login.html")
 
 @app.post("/login")
 async def login_submit(request: Request):
@@ -1512,27 +1412,31 @@ async def login_submit(request: Request):
         except Exception:
             pass
 
-    role = verify_user_credentials(username, password)
-    if not role:
+    client = request.client.host if request.client else ""
+    user = ops_api.OPS.users.verify(username[:32], password[:72])
+    if not user:
+        ops_api.OPS.audit.record({"username": username[:32]}, "login.failed", username[:32], {}, client)
         return JSONResponse(status_code=401, content={"detail": "Invalid username or password."})
 
-    token = create_session_token(username, role)
-    if role == "admin":
-        dest = redirect_target if (redirect_target and redirect_target != "/") else "/admin"
-    else:
-        dest = redirect_target if redirect_target else "/"
-        if dest.startswith("/admin"):
-            dest = "/"
+    role = user["role"]
+    token = ops_api.OPS.users.issue(user, ttl=SESSION_MAX_AGE_SECONDS)
+    home = "/field" if role == "field_staff" else "/ops"
+    dest = sanitize_redirect_target(redirect_target, default=home)
+    if decide("GET", dest.split("?")[0], user) != "allow":
+        dest = home
+    ops_api.OPS.audit.record(user, "login", username, {}, client)
 
-    dest = sanitize_redirect_target(dest, default=("/admin" if role == "admin" else "/"))
-
-    response = JSONResponse(content={"status": "success", "username": username, "role": role, "redirect": dest})
+    response = JSONResponse(content={"status": "success", "username": username, "role": role,
+                                     "display_name": user["display_name"], "redirect": dest})
     set_auth_cookie(response, token, request)
     return response
 
 @app.api_route("/logout", methods=["GET", "POST"])
-def logout():
-    response = RedirectResponse(url="/login", status_code=307)
+def logout(request: Request):
+    user = get_current_user(request)
+    if user:
+        ops_api.OPS.audit.record(user, "logout", user["username"], {}, request.client.host if request.client else "")
+    response = RedirectResponse(url="/login", status_code=303)
     response.delete_cookie(SESSION_COOKIE_NAME)
     return response
 
@@ -1543,6 +1447,7 @@ def check_auth(request: Request):
         return {
             "authenticated": True,
             "username": user["username"],
+            "display_name": user.get("display_name", user["username"]),
             "role": user["role"],
             "is_admin": user["role"] == "admin"
         }

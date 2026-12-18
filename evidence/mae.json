@@ -1,0 +1,23 @@
+{
+  "model": "DM-Count VGG19, NWPU-Crowd weights (not fine-tuned on ShanghaiTech)",
+  "device": "cuda",
+  "torch": "2.14.1+cu130",
+  "max_side": 2048,
+  "parts": {
+    "A": {
+      "images": 182,
+      "mae": 73.52,
+      "rmse": 125.28,
+      "mean_signed_error": 24.71,
+      "seconds": 26.2
+    },
+    "B": {
+      "images": 316,
+      "mae": 11.97,
+      "rmse": 18.9,
+      "mean_signed_error": -10.52,
+      "seconds": 53.7
+    }
+  },
+  "generated_at": "2026-12-18T22:20:53"
+}

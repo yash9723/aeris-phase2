@@ -63,3 +63,5 @@ playwright-report/
 test-results/
 *.sqlite
 *.db
+mediamtx.exe
+mediamtx_*.zip

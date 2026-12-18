@@ -1,0 +1,65 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# VS Code settings
+.vscode/
+
+# Project-specific ignores
+Videos/src/
+Videos/**/__pycache__/
+outputs/
+**/pretrained_models/
+*.pth
+*.pt
+
+# Rust
+target/
+Cargo.lock
+
+# Compiled binaries
+*.pyd
+
+# Local database and scratch directories
+db.sqlite3
+scratch/
+.agents/
+tmp/
+output/
+
+
+# MediaMTX binaries
+mediamtx
+mediamtx.exe
+mediamtx.zip
+mediamtx*.tar.gz
+
+certificate/
+*.cert
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+recordings/
+*.bak
+
+# Phase 2
+.env
+.env.*
+!.env.example
+.venv/
+data/
+datasets/
+node_modules/
+coverage/
+htmlcov/
+.coverage
+playwright-report/
+test-results/
+*.sqlite
+*.db

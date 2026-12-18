@@ -1,0 +1,26 @@
+# ==============================================================================
+# Pushkaralu Drone/CCTV Monitor - Complete Dependencies
+# ==============================================================================
+
+# Core Machine Learning & Computer Vision
+torch>=1.12.0
+torchvision>=0.13.0
+numpy>=1.21.0
+opencv-python>=4.5.0
+pillow>=8.0.0
+ultralytics>=8.0.0
+
+# Network Requests & Async Clients
+requests>=2.25.0
+
+# Video Downloader & Streaming Utility
+yt-dlp>=2023.3.3
+
+# Web Server & Telemetry API
+fastapi>=0.95.0
+uvicorn>=0.20.0
+pydantic>=1.10.0
+
+# PDF Reports & Dataset Tools
+reportlab>=3.6.0
+h5py>=3.1.0

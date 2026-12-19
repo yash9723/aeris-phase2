@@ -3,8 +3,9 @@
 Method: Holt's linear exponential smoothing with a damped trend (Gardner & McKenzie),
 run on fixed 5-second buckets so irregular frame timing does not bias the trend.
 h-step forecast = level + (phi + phi^2 + ... + phi^h) * trend, clipped at 0.
-Parameters are fitted by eval/forecast_backtest.py and must beat the persistence
-("no change") baseline on held-out scenarios to be used.
+Parameters (0.35, 0.15, 0.98) were chosen by eval/forecast_backtest.py (decision-focused: beat persistence,
+<=5 % steady-crowd false alarms, then maximise early warning) - see evidence/forecast_backtest.json.
+Note phi damps per 5 s bucket, so the effective trend horizon is ~4 min even for the 10-min forecast.
 """
 STEP_S = 5.0
 MIN_BUCKETS = 12  # one minute of history before forecasting
@@ -20,7 +21,7 @@ class _State:
 
 
 class ZoneForecaster:
-    def __init__(self, alpha=0.35, beta=0.08, phi=0.98, step_s=STEP_S):
+    def __init__(self, alpha=0.35, beta=0.15, phi=0.98, step_s=STEP_S):
         self.alpha, self.beta, self.phi, self.step_s = alpha, beta, phi, step_s
         self._s = {}
 

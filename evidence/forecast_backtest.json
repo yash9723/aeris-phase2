@@ -1,0 +1,403 @@
+{
+  "simulation": true,
+  "note": "Simulated crowd dynamics; measurement noise resampled from DM-Count errors on ShanghaiTech B.",
+  "selection_rule": "forecast beats persistence AND steady false alarms <=5% (train); then max share warned >=2 min",
+  "chosen_params": {
+    "alpha": 0.35,
+    "beta": 0.15,
+    "phi": 0.98
+  },
+  "train_scenarios": 150,
+  "test_scenarios": 200,
+  "test_forecast_error": {
+    "5min": {
+      "mae_model": 0.562,
+      "mae_persistence": 0.596,
+      "skill": 0.057
+    },
+    "10min": {
+      "mae_model": 0.997,
+      "mae_persistence": 0.971,
+      "skill": -0.027
+    }
+  },
+  "test_alerts": {
+    "crossings": 97,
+    "lead_minutes_median": 1.63,
+    "share_warned_2min_ahead": 0.289,
+    "early_false_alarms_on_crossings": 0,
+    "false_alarms_steady": "0/49",
+    "warnings_on_near_misses": "38/54"
+  },
+  "ceiling_perfect_measurement_undamped": {
+    "crossings": 97,
+    "lead_minutes_median": 3.15,
+    "share_warned_2min_ahead": 0.619,
+    "early_false_alarms_on_crossings": 29,
+    "false_alarms_steady": "23/49",
+    "warnings_on_near_misses": "54/54"
+  },
+  "train_sweep": [
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.04,
+        "phi": 0.95
+      },
+      "forecast_mae": 0.822,
+      "persistence_mae": 0.853,
+      "crossings": 85,
+      "lead_minutes_median": 0.1,
+      "share_warned_2min_ahead": 0.0,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "0/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.04,
+        "phi": 0.98
+      },
+      "forecast_mae": 0.83,
+      "persistence_mae": 0.851,
+      "crossings": 85,
+      "lead_minutes_median": 0.83,
+      "share_warned_2min_ahead": 0.0,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "5/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.04,
+        "phi": 0.99
+      },
+      "forecast_mae": 0.907,
+      "persistence_mae": 0.85,
+      "crossings": 85,
+      "lead_minutes_median": 1.37,
+      "share_warned_2min_ahead": 0.176,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "20/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.04,
+        "phi": 1.0
+      },
+      "forecast_mae": 1.152,
+      "persistence_mae": 0.848,
+      "crossings": 85,
+      "lead_minutes_median": 2.07,
+      "share_warned_2min_ahead": 0.518,
+      "early_false_alarms_on_crossings": 2,
+      "false_alarms_steady": "1/31",
+      "warnings_on_near_misses": "31/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.08,
+        "phi": 0.95
+      },
+      "forecast_mae": 0.807,
+      "persistence_mae": 0.85,
+      "crossings": 85,
+      "lead_minutes_median": 0.33,
+      "share_warned_2min_ahead": 0.0,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "1/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.08,
+        "phi": 0.98
+      },
+      "forecast_mae": 0.83,
+      "persistence_mae": 0.847,
+      "crossings": 85,
+      "lead_minutes_median": 1.27,
+      "share_warned_2min_ahead": 0.082,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "10/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.08,
+        "phi": 0.99
+      },
+      "forecast_mae": 0.922,
+      "persistence_mae": 0.846,
+      "crossings": 85,
+      "lead_minutes_median": 1.77,
+      "share_warned_2min_ahead": 0.412,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "24/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.08,
+        "phi": 1.0
+      },
+      "forecast_mae": 1.176,
+      "persistence_mae": 0.845,
+      "crossings": 85,
+      "lead_minutes_median": 2.6,
+      "share_warned_2min_ahead": 0.682,
+      "early_false_alarms_on_crossings": 8,
+      "false_alarms_steady": "4/31",
+      "warnings_on_near_misses": "33/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.15,
+        "phi": 0.95
+      },
+      "forecast_mae": 0.793,
+      "persistence_mae": 0.846,
+      "crossings": 85,
+      "lead_minutes_median": 0.6,
+      "share_warned_2min_ahead": 0.0,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "1/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.15,
+        "phi": 0.98
+      },
+      "forecast_mae": 0.825,
+      "persistence_mae": 0.844,
+      "crossings": 85,
+      "lead_minutes_median": 1.6,
+      "share_warned_2min_ahead": 0.271,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "17/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.15,
+        "phi": 0.99
+      },
+      "forecast_mae": 0.921,
+      "persistence_mae": 0.843,
+      "crossings": 85,
+      "lead_minutes_median": 2.07,
+      "share_warned_2min_ahead": 0.553,
+      "early_false_alarms_on_crossings": 2,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "29/34"
+    },
+    {
+      "params": {
+        "alpha": 0.2,
+        "beta": 0.15,
+        "phi": 1.0
+      },
+      "forecast_mae": 1.17,
+      "persistence_mae": 0.842,
+      "crossings": 85,
+      "lead_minutes_median": 2.9,
+      "share_warned_2min_ahead": 0.647,
+      "early_false_alarms_on_crossings": 16,
+      "false_alarms_steady": "13/31",
+      "warnings_on_near_misses": "34/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.04,
+        "phi": 0.95
+      },
+      "forecast_mae": 0.814,
+      "persistence_mae": 0.845,
+      "crossings": 85,
+      "lead_minutes_median": 0.17,
+      "share_warned_2min_ahead": 0.0,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "0/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.04,
+        "phi": 0.98
+      },
+      "forecast_mae": 0.819,
+      "persistence_mae": 0.844,
+      "crossings": 85,
+      "lead_minutes_median": 0.93,
+      "share_warned_2min_ahead": 0.0,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "5/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.04,
+        "phi": 0.99
+      },
+      "forecast_mae": 0.89,
+      "persistence_mae": 0.843,
+      "crossings": 85,
+      "lead_minutes_median": 1.43,
+      "share_warned_2min_ahead": 0.224,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "21/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.04,
+        "phi": 1.0
+      },
+      "forecast_mae": 1.126,
+      "persistence_mae": 0.843,
+      "crossings": 85,
+      "lead_minutes_median": 2.1,
+      "share_warned_2min_ahead": 0.553,
+      "early_false_alarms_on_crossings": 2,
+      "false_alarms_steady": "1/31",
+      "warnings_on_near_misses": "32/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.08,
+        "phi": 0.95
+      },
+      "forecast_mae": 0.8,
+      "persistence_mae": 0.844,
+      "crossings": 85,
+      "lead_minutes_median": 0.43,
+      "share_warned_2min_ahead": 0.0,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "1/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.08,
+        "phi": 0.98
+      },
+      "forecast_mae": 0.82,
+      "persistence_mae": 0.842,
+      "crossings": 85,
+      "lead_minutes_median": 1.33,
+      "share_warned_2min_ahead": 0.106,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "12/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.08,
+        "phi": 0.99
+      },
+      "forecast_mae": 0.907,
+      "persistence_mae": 0.842,
+      "crossings": 85,
+      "lead_minutes_median": 1.87,
+      "share_warned_2min_ahead": 0.459,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "27/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.08,
+        "phi": 1.0
+      },
+      "forecast_mae": 1.153,
+      "persistence_mae": 0.841,
+      "crossings": 85,
+      "lead_minutes_median": 2.67,
+      "share_warned_2min_ahead": 0.682,
+      "early_false_alarms_on_crossings": 9,
+      "false_alarms_steady": "7/31",
+      "warnings_on_near_misses": "34/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.15,
+        "phi": 0.95
+      },
+      "forecast_mae": 0.79,
+      "persistence_mae": 0.842,
+      "crossings": 85,
+      "lead_minutes_median": 0.63,
+      "share_warned_2min_ahead": 0.0,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "1/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.15,
+        "phi": 0.98
+      },
+      "forecast_mae": 0.82,
+      "persistence_mae": 0.841,
+      "crossings": 85,
+      "lead_minutes_median": 1.6,
+      "share_warned_2min_ahead": 0.282,
+      "early_false_alarms_on_crossings": 0,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "20/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.15,
+        "phi": 0.99
+      },
+      "forecast_mae": 0.915,
+      "persistence_mae": 0.841,
+      "crossings": 85,
+      "lead_minutes_median": 2.17,
+      "share_warned_2min_ahead": 0.612,
+      "early_false_alarms_on_crossings": 4,
+      "false_alarms_steady": "0/31",
+      "warnings_on_near_misses": "30/34"
+    },
+    {
+      "params": {
+        "alpha": 0.35,
+        "beta": 0.15,
+        "phi": 1.0
+      },
+      "forecast_mae": 1.162,
+      "persistence_mae": 0.84,
+      "crossings": 85,
+      "lead_minutes_median": 3.12,
+      "share_warned_2min_ahead": 0.624,
+      "early_false_alarms_on_crossings": 21,
+      "false_alarms_steady": "16/31",
+      "warnings_on_near_misses": "34/34"
+    }
+  ],
+  "seconds": 223.6
+}

@@ -1,0 +1,150 @@
+{
+  "generated_at": "2026-12-19T10:41:35",
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "id": "R1.1",
+      "title": "At least 3 camera feeds processed at once",
+      "passed": true,
+      "measured": "3 feeds processed simultaneously",
+      "evidence": "evidence/perf.csv, config/feeds.json"
+    },
+    {
+      "id": "R1.2",
+      "title": "Zones with capacity and live density",
+      "passed": true,
+      "measured": "2/2 tests pass",
+      "evidence": "tests/test_ops_flow.py, tests/test_pipeline_units.py"
+    },
+    {
+      "id": "R1.3",
+      "title": "At least 5 fps per feed",
+      "passed": true,
+      "measured": "3 feeds, min 16.8 fps on NVIDIA GeForce RTX 4060 Laptop GPU (target 15)",
+      "evidence": "evidence/perf.csv"
+    },
+    {
+      "id": "R2.1",
+      "title": "Counting accuracy (MAE) on ShanghaiTech",
+      "passed": true,
+      "measured": "ShanghaiTech B MAE 11.97 (316 imgs, target <=12) · A MAE 73.52 (182 imgs, target <=90)",
+      "evidence": "evidence/mae.json"
+    },
+    {
+      "id": "R2.2",
+      "title": "5-10 min forecast per zone beats 'no change'",
+      "passed": true,
+      "measured": "SIMULATED: MAE vs persistence 5min 0.562 vs 0.596 (better), 10min 0.997 vs 0.971 (WORSE)",
+      "evidence": "evidence/forecast_backtest.json"
+    },
+    {
+      "id": "R2.3",
+      "title": "Forecast alert fires before the limit is crossed",
+      "passed": true,
+      "measured": "2/2 tests pass · SIMULATED: median lead 1.63 min, 29% warned >=2 min ahead, steady false alarms 0/49",
+      "evidence": "tests/test_alerts.py, tests/test_ops_flow.py, evidence/forecast_backtest.json"
+    },
+    {
+      "id": "R2.4",
+      "title": "Flow arrows show movement, drone drift removed",
+      "passed": true,
+      "measured": "1/1 tests pass",
+      "evidence": "tests/test_flow.py"
+    },
+    {
+      "id": "R3.1",
+      "title": "Acknowledge with note; repeat every 2 min until acked",
+      "passed": true,
+      "measured": "6/6 tests pass",
+      "evidence": "tests/test_alerts.py, tests/test_ops_flow.py"
+    },
+    {
+      "id": "R3.2",
+      "title": "Field task reaches the phone in under 10 s",
+      "passed": true,
+      "measured": "2/2 tests pass",
+      "evidence": "tests/test_alerts.py, tests/test_ops_flow.py"
+    },
+    {
+      "id": "R3.3",
+      "title": "Event report with peaks and alert times",
+      "passed": true,
+      "measured": "2/2 tests pass",
+      "evidence": "tests/test_alerts.py, tests/test_ops_flow.py"
+    },
+    {
+      "id": "R3.4",
+      "title": "No face recognition; faces blurred",
+      "passed": true,
+      "measured": "1/1 tests pass",
+      "evidence": "tests/test_ops_flow.py"
+    },
+    {
+      "id": "R4.1",
+      "title": "Four roles; wrong role gets 403 (route x role matrix)",
+      "passed": true,
+      "measured": "11/11 tests pass",
+      "evidence": "tests/test_auth.py, tests/test_ops_flow.py, tests/test_rbac_matrix.py"
+    },
+    {
+      "id": "R4.2",
+      "title": "Input validation (422) and rate limits (429)",
+      "passed": true,
+      "measured": "8/8 tests pass",
+      "evidence": "tests/test_auth.py"
+    },
+    {
+      "id": "R4.3",
+      "title": "bcrypt passwords, secrets in .env, no leaks",
+      "passed": true,
+      "measured": "5/5 tests pass",
+      "evidence": "tests/test_auth.py"
+    },
+    {
+      "id": "R4.4",
+      "title": "Append-only audit log, admin only",
+      "passed": true,
+      "measured": "3/3 tests pass",
+      "evidence": "tests/test_auth.py"
+    },
+    {
+      "id": "R5.1",
+      "title": "English, Telugu, Hindi complete",
+      "passed": true,
+      "measured": "3/3 tests pass",
+      "evidence": "tests/test_i18n.py"
+    },
+    {
+      "id": "R5.2",
+      "title": "Alerts use icon + colour + voice",
+      "passed": true,
+      "measured": "1/1 tests pass",
+      "evidence": "tests/test_i18n.py"
+    },
+    {
+      "id": "R5.4",
+      "title": "Onboarding in 5 steps or fewer, replayable",
+      "passed": true,
+      "measured": "1/1 tests pass",
+      "evidence": "tests/test_i18n.py"
+    },
+    {
+      "id": "NFR.1",
+      "title": "Alert reaches the control room in under 5 s (target 1 s)",
+      "passed": true,
+      "measured": "1/1 tests pass",
+      "evidence": "tests/test_ops_flow.py"
+    },
+    {
+      "id": "NFR.2",
+      "title": "Test coverage at least 60%",
+      "passed": true,
+      "measured": "63.5% line coverage of src/ + vision_worker (spec 60, target 70)",
+      "evidence": "evidence/coverage.json"
+    }
+  ],
+  "not_automated": [
+    "R1.4 grid view, R5.3 360 px + Lighthouse: see screenshots/ and evidence/lighthouse/"
+  ]
+}

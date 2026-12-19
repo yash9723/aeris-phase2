@@ -60,3 +60,26 @@ def login():
         assert r.status_code == 200, r.text
         return c
     return _login
+
+
+# ---- evidence: every @pytest.mark.req test's outcome -> evidence/test_results.json (scripts/build_proof.py)
+_REQ_RESULTS = {}
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    rep = (yield).get_result()
+    ids = [m.args[0] for m in item.iter_markers("req")]
+    if ids and (rep.when == "call" or rep.failed or rep.skipped):
+        prev = _REQ_RESULTS.get(item.nodeid, {}).get("outcome")
+        if prev != "failed":
+            _REQ_RESULTS[item.nodeid] = {"req": ids, "outcome": rep.outcome, "seconds": round(rep.duration, 3)}
+
+
+def pytest_sessionfinish(session):
+    full = not session.config.option.keyword and {a.rstrip("/\\") for a in session.config.args} <= {"tests"}
+    if _REQ_RESULTS and full:          # a partial run (-k, single file) must not overwrite the evidence
+        import json
+        with open(os.path.join(ROOT, "evidence", "test_results.json"), "w", encoding="utf-8") as fh:
+            json.dump({"tests": _REQ_RESULTS, "collected": session.testscollected,
+                       "failed": session.testsfailed}, fh, indent=1)

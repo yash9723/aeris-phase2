@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SESSION_COOKIE_NAME = "egdms_session"
 router = APIRouter()
 ALERT_ROLES = ("operator", "supervisor", "admin")
+FEED_PUSH_S = 0.25  # feed.update fan-out cap per feed (4 Hz); alerts are separate events and always go at once.
+                    # eval/load_test.py, 10 feeds x 20 screens: ~690 WS msgs/s with the cap, ~1700 at the same ingest without.
 
 
 # ----------------------------------------------------------------- state
@@ -42,6 +44,7 @@ class Ops:
         self.frames = {}      # feed_id -> latest annotated JPEG bytes
         self.frame_seq = {}
         self.sockets = {}     # websocket -> user
+        self.feed_pushed = {} # feed_id -> (time, level) of the last feed.update sent to screens
         self.latency = []     # seconds from frame capture to alert push
 
     async def push(self, event, data, roles=None, username=None):
@@ -172,7 +175,10 @@ async def vision_update(u: VisionUpdate):
                  level=level, captured_at=u.captured_at, updated_at=now)
     OPS.feeds[u.feed_id] = state
     await _push_alert_events(events, captured_at=u.captured_at)
-    await OPS.push("feed.update", state, roles=ALERT_ROLES)
+    last_t, last_level = OPS.feed_pushed.get(u.feed_id, (float("-inf"), None))
+    if now - last_t >= FEED_PUSH_S or level != last_level:
+        OPS.feed_pushed[u.feed_id] = (now, level)
+        await OPS.push("feed.update", state, roles=ALERT_ROLES)
     return {"ok": True, "events": len(events)}
 
 

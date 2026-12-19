@@ -159,3 +159,29 @@ def test_websocket_rejects_anonymous():
         with TestClient(lite_server.app).websocket_connect("/ws") as ws:
             ws.receive_json()
     assert e.value.code == 4401
+
+
+@pytest.mark.req("NFR.1")
+def test_feed_updates_to_screens_are_capped_but_level_changes_and_alerts_go_at_once(login):
+    from src import ops_api
+    clock = [1000.0]
+    real = ops_api.OPS.clock
+    ops_api.OPS.clock = lambda: clock[0]
+    try:
+        sup, fid = login("supervisor1"), new_feed()
+        with sup.websocket_connect("/ws") as ws:
+            until(ws, "hello")
+            post(fid, 1.0)
+            until(ws, "feed.update")
+            post(fid, 1.1)                                   # 0 s later, same level: not pushed
+            post(fid, 6.0)                                   # level changes: alert + feed.update at once
+            seen = []
+            while not (seen and seen[-1]["event"] == "feed.update"):
+                seen.append(ws.receive_json())
+            dens = [m["data"]["zones"][0]["density"] for m in seen if m["event"] == "feed.update"]
+            assert dens == [6.0] and any(m["event"] == "alert.raised" for m in seen)
+            clock[0] += 0.3                                  # after the cap, the same level is pushed again
+            post(fid, 6.1)
+            assert until(ws, "feed.update")["data"]["zones"][0]["density"] == 6.1
+    finally:
+        ops_api.OPS.clock = real

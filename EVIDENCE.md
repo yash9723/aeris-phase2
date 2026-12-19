@@ -1,6 +1,6 @@
 # AERIS Phase 2: evidence
 
-Generated 2026-12-19T14:06:19 by `scripts/build_proof.py` from test results and measured artefacts. **25/25 checks pass.** Rows marked SIMULATED use a labelled simulation.
+Generated 2026-12-19T14:50:21 by `scripts/build_proof.py` from test results and measured artefacts. **25/25 checks pass.** Rows marked SIMULATED use a labelled simulation.
 
 | Req | Check | Result | Measured | Evidence |
 |---|---|---|---|---|

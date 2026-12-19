@@ -1,27 +1,73 @@
+# AERIS Phase 2
+#   python scripts/init_env.py            # once: writes .env with random secrets + demo password
+#   docker compose up --build             # control room http://localhost:8000/ops , field app /field
+#   docker compose --profile gpu up --build   # + live crowd analysis of the 3 demo feeds (NVIDIA GPU)
+#   docker compose --profile cpu up --build   # same on CPU (slow: a few fps; for machines without a GPU)
+# The workers need the DM-Count + YuNet weights in dm_count/pretrained_models/ (see README).
+# Phase-1 production stack (MediaMTX drone ingest + nginx/TLS): --profile live --profile prod,
+# with deployment/docker-compose.prod-override.yml on that server (see start.sh).
+
+x-worker: &worker
+  env_file: .env
+  environment:
+    AERIS_SERVER: http://app:8000
+  volumes:
+    - ./demo:/app/demo:ro
+    - ./config:/app/config:ro
+    - ./dm_count/pretrained_models:/app/dm_count/pretrained_models:ro
+  depends_on:
+    app:
+      condition: service_healthy
+  restart: unless-stopped
+  networks: [aeris]
+
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile.cpu
-    container_name: pushkaralu-app
+    image: aeris-app
     restart: unless-stopped
-    env_file:
-      - .env
-    expose:
-      - "8000"
+    env_file: .env
+    environment:
+      AERIS_DB: /app/data/aeris.db
+      AERIS_NO_MEDIAMTX: "1"
+    ports:
+      - "8000:8000"
     volumes:
-      - ./data/outputs:/app/outputs
-      - ./data/logs:/app/logs
-      - ./data/recordings:/app/recordings:ro
-      - ./data/drone_flight_analytics.json:/app/config/drone_flight_analytics.json
-      - ./data/camera_customizations.json:/app/config/camera_customizations.json
-      - ./dm_count/pretrained_models:/app/dm_count/pretrained_models:ro
-    networks:
-      - pushkaralu
-    depends_on:
-      - mediamtx
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    networks: [aeris]
+
+  worker-gpu:
+    <<: *worker
+    profiles: [gpu]
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    image: aeris-worker-gpu
+    command: ["python", "vision_worker.py"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  worker-cpu:
+    <<: *worker
+    profiles: [cpu]
+    image: aeris-app
+    command: ["python", "vision_worker.py", "--device", "cpu", "--no-fp16", "--infer-w", "320", "--infer-h", "180"]
 
   mediamtx:
+    profiles: [live]
     build:
       context: .
       dockerfile: deployment/Dockerfile.mediamtx
@@ -32,6 +78,7 @@ services:
     # mediamtx.yml on the host is always seen. MediaMTX reloads it on save:
     # write a complete new file and `mv` it into place, never edit in place.
     command: ["/config/mediamtx.yml"]
+    env_file: .env
     ports:
       - "8554:8554"   # RTSP
       - "1935:1935"   # RTMP
@@ -47,10 +94,10 @@ services:
       timeout: 3s
       retries: 5
       start_period: 5s
-    networks:
-      - pushkaralu
+    networks: [aeris]
 
   nginx:
+    profiles: [prod]
     image: nginx:alpine
     container_name: pushkaralu-nginx
     restart: unless-stopped
@@ -62,9 +109,8 @@ services:
       - ./config/certificates:/etc/nginx/certificates:ro
     depends_on:
       - app
-    networks:
-      - pushkaralu
+    networks: [aeris]
 
 networks:
-  pushkaralu:
+  aeris:
     driver: bridge

@@ -163,3 +163,14 @@ def test_admin_sees_audit_others_do_not(login):
         assert login(role).get("/api/audit").status_code == 403
     denied = ops_api.OPS.audit.list(50, action="access.denied")
     assert any(d["target"] == "GET /api/audit" and d["role"] == "field_staff" for d in denied)
+
+
+@pytest.mark.req("R4.3")
+def test_init_env_generates_fresh_secrets_and_never_overwrites(tmp_path):
+    from scripts.init_env import init_env
+    (tmp_path / ".env.example").write_text(open(os.path.join(ROOT, ".env.example"), encoding="utf-8").read(), encoding="utf-8")
+    pw = init_env(str(tmp_path))
+    env = dict(l.split("=", 1) for l in (tmp_path / ".env").read_text(encoding="utf-8").splitlines() if "=" in l and not l.startswith("#"))
+    assert env["DEMO_PASSWORD"] == pw and len(pw) >= 12
+    assert len(env["SECRET_KEY"]) >= 32 and len(env["WORKER_TOKEN"]) >= 32 and env["SECRET_KEY"] != env["WORKER_TOKEN"]
+    assert init_env(str(tmp_path)) is None                                       # second run leaves .env alone

@@ -194,7 +194,7 @@ def run_stage(pool, tag, url, cookies, token, img, feeds, screens, phones, secon
         while not stop.wait(1):
             if t0 + 1 < time.time() < t0 + seconds - 1:
                 cpu.append((sum(p.cpu_percent() for p in server_procs),
-                            sum(p.cpu_percent() for p in procs if p not in server_procs)))
+                            [p.cpu_percent() for p in procs if p not in server_procs]))
 
     threading.Thread(target=sample, daemon=True).start()
     parts = [f.result() for f in futs]
@@ -206,6 +206,7 @@ def run_stage(pool, tag, url, cookies, token, img, feeds, screens, phones, secon
             errors[k] = errors.get(k, 0) + v
     alert = cat("alert")
     server_cpu = round(sum(c[0] for c in cpu) / max(1, len(cpu)))
+    per_client = [round(sum(c[1][i] for c in cpu) / max(1, len(cpu))) for i in range(len(cpu[0][1]))] if cpu else [0]
     lost = sum(p["lost"] for p in parts)
     return {
         "seconds": seconds, "feeds": feeds, "screens": screens, "phones": phones, "client_processes": CLIENT_PROCS,
@@ -216,11 +217,12 @@ def run_stage(pool, tag, url, cookies, token, img, feeds, screens, phones, secon
         "tile_fps_per_screen_tile": round(sum(p["tiles_shown"] for p in parts) / seconds / max(1, screens * feeds), 1),
         "ws_msgs_per_s": round(sum(p["ws_msgs"] for p in parts) / seconds),
         "requests_per_s": round((len(cat("update")) + len(cat("frame_post")) + len(cat("tile"))) / seconds),
-        # short of 16 Hz with the server's core saturated = a real capacity limit (the stage counts: alerts must still
-        # get through); short with the server idle = the load generator set the pace and the stage proves nothing
-        "bound_by": None if hz >= 0.9 * HZ else ("server" if server_cpu >= 85 else "client (stage invalid)"),
-        "cpu_percent_avg": {"server": server_cpu,
-                            "client": round(sum(c[1] for c in cpu) / max(1, len(cpu)))},
+        # Short of 16 Hz: who set the pace? Each load process is one single-threaded event loop, so one pegged near a
+        # full core means the generator ran out and the stage proves nothing. Every load process with headroom means
+        # the server did not keep up: a real capacity limit, and alerts must still get through.
+        # (Until 2026-12-19 this was "server CPU >= 85 %", a proxy that flipped between runs at 81-94 %.)
+        "bound_by": None if hz >= 0.9 * HZ else ("client (stage invalid)" if max(per_client) >= 90 else "server"),
+        "cpu_percent_avg": {"server": server_cpu, "client": sum(per_client), "busiest_client_process": max(per_client)},
         "alert_s": {"n": len(alert), "lost": lost, "p50": pct(alert, 50), "p95": pct(alert, 95),
                     "max": round(max(alert), 4) if alert else None},
         "errors": errors,

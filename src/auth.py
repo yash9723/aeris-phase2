@@ -20,8 +20,9 @@ import bcrypt
 
 from src.db import connect
 
-ROLES = ("operator", "supervisor", "field_staff", "admin")
+ROLES = ("operator", "supervisor", "field_staff", "admin", "viewer")
 STAFF = ("operator", "supervisor", "admin")          # control-room roles
+WATCH = STAFF + ("viewer",)                         # + read-only viewer: dashboard and live video, nothing else
 ANY = ROLES                                          # any logged-in user
 PUBLIC = "public"
 INTERNAL = "internal"                                # vision worker / media server only
@@ -40,21 +41,21 @@ POLICY = [
     ({"POST"}, r"/api/vision/(update|frame/[\w-]+)", INTERNAL),
 
     # live video: control room only (R4.3 "video feeds are protected")
-    ({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}, r"/(hls|webrtc|stream)/.*", STAFF),
-    ({"GET"}, r"/abr/.*", STAFF),
+    ({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}, r"/(hls|webrtc|stream)/.*", WATCH),
+    ({"GET"}, r"/abr/.*", WATCH),
     # nginx auth_request target for /hls/ and /webrtc/ (deployment/nginx.conf). Kept outside /api/ so
     # the 240/min API limit never answers 429 to a video segment. 2xx here = same roles as the video rows.
-    ({"GET"}, r"/auth/video", STAFF),
+    ({"GET"}, r"/auth/video", WATCH),
     ({"GET"}, r"/(Videos|recordings)/.*", ("supervisor", "admin")),
-    ({"GET"}, r"/api/feeds(/[\w-]+/(mjpeg|frame\.jpg))?", STAFF),
+    ({"GET"}, r"/api/feeds(/[\w-]+/(mjpeg|frame\.jpg))?", WATCH),
 
     # dashboard + read APIs
-    ({"GET"}, r"/", STAFF),
+    ({"GET"}, r"/", WATCH),
     ({"GET"}, r"/ops", STAFF),
-    ({"GET"}, r"/cameras", STAFF),
-    ({"GET"}, r"/forecast/history\.csv", STAFF),
+    ({"GET"}, r"/cameras", WATCH),
+    ({"GET"}, r"/forecast/history\.csv", WATCH),
     ({"GET"}, r"/api/notifications", STAFF),
-    ({"POST"}, r"/api/stream-events", STAFF),
+    ({"POST"}, r"/api/stream-events", WATCH),
     ({"GET"}, r"/api/smoke_test", ("admin",)),
     ({"GET"}, r"/commercial", STAFF),
 
@@ -184,8 +185,31 @@ class UserStore:
             row = self.db.execute("SELECT * FROM users WHERE username=?", (username or "",)).fetchone()
         # always spend a bcrypt check so a wrong username is not faster than a wrong password
         h = row["pw_hash"] if row else _DUMMY_HASH
-        ok = bcrypt.checkpw((password or "").encode()[:72], h)
+        if h.startswith(SHA256_TAG):  # account configured with a SHA-256 hex digest (same format as CCTV_MONITOR)
+            ok = hmac.compare_digest(hashlib.sha256((password or "").encode()).hexdigest().encode(), h[len(SHA256_TAG):])
+        else:
+            ok = bcrypt.checkpw((password or "").encode()[:72], h)
         return {"username": row["username"], "role": row["role"], "display_name": row["display_name"]} if ok and row else None
+
+    def ensure_env_accounts(self, env):
+        """The same two logins as CCTV_MONITOR, from the same variables: ADMIN_USERNAME / ADMIN_PASSWORD (or
+        ADMIN_PASSWORD_HASH, a SHA-256 hex digest) and VIEWER_*. The environment wins on every start; an account
+        with no password set is not created. Secrets live in .env, never in the repo."""
+        made = []
+        for prefix, role in (("ADMIN", "admin"), ("VIEWER", "viewer")):
+            user = (env.get(f"{prefix}_USERNAME") or prefix.lower()).strip()
+            password, digest = env.get(f"{prefix}_PASSWORD") or "", (env.get(f"{prefix}_PASSWORD_HASH") or "").strip().lower()
+            if password:
+                h = bcrypt.hashpw(password.encode()[:72], bcrypt.gensalt(rounds=12))
+            elif digest:
+                h = SHA256_TAG + digest.encode()
+            else:
+                continue
+            with self.lock, self.db:
+                self.db.execute("INSERT INTO users VALUES(?,?,?,?,?) ON CONFLICT(username) DO UPDATE SET "
+                                "role=excluded.role, pw_hash=excluded.pw_hash", (user, role, h, user, time.time()))
+            made.append(user)
+        return made
 
     def list(self, role=None):
         q, a = "SELECT username, role, display_name FROM users", ()
@@ -235,6 +259,7 @@ class UserStore:
         return {"username": username, "role": role, "display_name": row["display_name"]}
 
 
+SHA256_TAG = b"sha256$"
 _DUMMY_HASH = bcrypt.hashpw(b"timing-equaliser", bcrypt.gensalt(rounds=12))
 
 DEMO_USERS = [  # fictional people only (hackathon rule: no real personal data)

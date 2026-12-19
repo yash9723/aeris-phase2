@@ -6,6 +6,8 @@ AERIS watches camera feeds and counts the crowd in each one, zone by zone, in pe
 
 > **UI restored.** The Phase 2 control room (`/ops`), field phone app (`/field`) and the English/Telugu/Hindi files are back, next to the Phase 1 portal (viewer `/`, admin `/admin`, `/login`), which now uses the current portal theme and has the same three languages. Pick a language with the Language menu on each page; the choice is kept in the browser. [EVIDENCE.md](EVIDENCE.md), `scripts/build_proof.py` and the screenshots still describe the 19 Dec rollback and have not been regenerated.
 
+> **Logins.** Besides the fictional demo users, the same two logins as CCTV_MONITOR work: set `ADMIN_USERNAME`/`ADMIN_PASSWORD` and `VIEWER_USERNAME`/`VIEWER_PASSWORD` (or `*_PASSWORD_HASH`, a SHA-256 hex digest) in `.env`. Admin opens `/admin`; the viewer is a read-only role that opens `/` (dashboard and live video only).
+
 Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists every check with the number measured, and `/api/proof` (admin) returns the same data as JSON.
 
 ## Architecture

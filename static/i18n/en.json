@@ -13,6 +13,7 @@
   "role.supervisor": "Supervisor",
   "role.field_staff": "Field staff",
   "role.admin": "Admin",
+  "role.viewer": "Viewer",
   "login.title": "Sign in to AERIS",
   "login.username": "Username",
   "login.password": "Password",

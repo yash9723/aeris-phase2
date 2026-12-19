@@ -71,6 +71,7 @@ def init(db_path, secret, demo_password=None, clock=time.time):
     OPS = Ops(db_path, secret, clock)
     if demo_password:
         OPS.users.seed(demo_password, DEMO_USERS)
+    OPS.users.ensure_env_accounts(os.environ)
     return OPS
 
 

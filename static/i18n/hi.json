@@ -13,6 +13,7 @@
   "role.supervisor": "सुपरवाइज़र",
   "role.field_staff": "फ़ील्ड स्टाफ़",
   "role.admin": "एडमिन",
+  "role.viewer": "दर्शक",
   "login.title": "AERIS में साइन इन करें",
   "login.username": "यूज़रनेम",
   "login.password": "पासवर्ड",

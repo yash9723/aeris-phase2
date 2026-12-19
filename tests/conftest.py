@@ -29,6 +29,8 @@ def _seed():
     for name, (pw, role) in LEGACY.items():
         if not any(u["username"] == name for u in ops_api.OPS.users.list()):
             ops_api.OPS.users.create(name, pw, role, name.title())
+    if not any(u["username"] == "viewer_ro" for u in ops_api.OPS.users.list()):   # the read-only "viewer" role
+        ops_api.OPS.users.create("viewer_ro", DEMO_PASSWORD, "viewer", "Viewer (read-only)")
 
 
 @pytest.fixture(autouse=True)
@@ -52,7 +54,7 @@ def login():
     """login(role_or_username) -> TestClient with a session cookie."""
     from fastapi.testclient import TestClient
     import lite_server
-    users = {"operator": "operator1", "supervisor": "supervisor1", "field_staff": "field1", "admin": "admin1"}
+    users = {"operator": "operator1", "supervisor": "supervisor1", "field_staff": "field1", "admin": "admin1", "viewer": "viewer_ro"}
 
     def _login(who):
         c = TestClient(lite_server.app)

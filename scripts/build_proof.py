@@ -104,9 +104,11 @@ CHECKS = [
     ("R4.4", "Append-only audit log, admin only", lambda: tests_for("R4.4")),
     ("R5.1", "English, Telugu, Hindi complete", lambda: tests_for("R5.1")),
     ("R5.2", "Alerts use icon + colour + voice", lambda: tests_for("R5.2")),
+    ("R5.3", "Usable on a 360 px phone screen (no sideways scrolling)", lambda: tests_for("R5.3")),
     ("R5.4", "Onboarding in 5 steps or fewer, replayable", lambda: tests_for("R5.4")),
     ("NFR.1", "Alert reaches the control room in under 5 s (target 1 s)", lambda: tests_for("NFR.1")),
     ("NFR.2", "Test coverage at least 60%", coverage),
+    ("NFR.3", "End-to-end in a real browser: alert -> ack -> dispatch -> phone", lambda: tests_for("NFR.3")),
 ]
 
 
@@ -117,7 +119,7 @@ def main():
         checks.append({"id": cid, "title": title, "passed": passed, "measured": measured, "evidence": evidence})
     out = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "passed": sum(c["passed"] for c in checks),
            "total": len(checks), "checks": checks,
-           "not_automated": ["R1.4 grid view, R5.3 360 px + Lighthouse: see screenshots/ and evidence/lighthouse/"]}
+           "not_automated": ["R1.4 grid view and Lighthouse score: see screenshots/ and evidence/lighthouse/"]}
     with open(os.path.join(EV, "proof.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
     lines = ["# AERIS Phase 2: evidence", "",

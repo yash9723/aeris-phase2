@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T10:41:35",
+  "generated_at": "2026-12-19T11:00:58",
   "passed": 20,
   "total": 20,
   "checks": [
@@ -56,15 +56,15 @@
       "id": "R3.1",
       "title": "Acknowledge with note; repeat every 2 min until acked",
       "passed": true,
-      "measured": "6/6 tests pass",
-      "evidence": "tests/test_alerts.py, tests/test_ops_flow.py"
+      "measured": "8/8 tests pass",
+      "evidence": "tests/test_alerts.py, tests/test_ops_edges.py, tests/test_ops_flow.py"
     },
     {
       "id": "R3.2",
       "title": "Field task reaches the phone in under 10 s",
       "passed": true,
-      "measured": "2/2 tests pass",
-      "evidence": "tests/test_alerts.py, tests/test_ops_flow.py"
+      "measured": "3/3 tests pass",
+      "evidence": "tests/test_alerts.py, tests/test_ops_edges.py, tests/test_ops_flow.py"
     },
     {
       "id": "R3.3",
@@ -133,14 +133,14 @@
       "id": "NFR.1",
       "title": "Alert reaches the control room in under 5 s (target 1 s)",
       "passed": true,
-      "measured": "1/1 tests pass",
-      "evidence": "tests/test_ops_flow.py"
+      "measured": "2/2 tests pass",
+      "evidence": "tests/test_ops_edges.py, tests/test_ops_flow.py"
     },
     {
       "id": "NFR.2",
       "title": "Test coverage at least 60%",
       "passed": true,
-      "measured": "63.5% line coverage of src/ + vision_worker (spec 60, target 70)",
+      "measured": "71.1% line coverage of src/ + vision_worker (spec 60, target 70)",
       "evidence": "evidence/coverage.json"
     }
   ],

@@ -26,10 +26,10 @@ def post(feed, density, area=100.0, safe=3.5, zone="Z1", captured_at=None):
     return r
 
 
-def until(ws, event, limit=50):
+def until(ws, event, limit=50, where=lambda data: True):
     for _ in range(limit):
         m = ws.receive_json()
-        if m.get("event") == event:
+        if m.get("event") == event and where(m.get("data") or {}):
             return m
     raise AssertionError(f"{event} not received")
 
@@ -94,7 +94,7 @@ def test_dispatch_reaches_field_phone_under_one_second(login):
         t0 = time.perf_counter()
         r = sup.post(f"/api/alerts/{alert['id']}/dispatch", json={"assignee": "field1", "text": "Open gate 4"})
         assert r.status_code == 200
-        m = until(ws, "task.assigned")
+        m = until(ws, "task.assigned", where=lambda d: d.get("id") == r.json()["id"])   # skip redelivered old tasks
         latency = time.perf_counter() - t0
     task = m["data"]
     assert task["text"] == "Open gate 4" and task["zone"] == "Z1" and latency < 1.0

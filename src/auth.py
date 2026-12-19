@@ -162,9 +162,12 @@ class UserStore:
         if len(password or "") < 8:
             raise ValueError("password must be at least 8 characters")
         h = bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=12))
-        with self.lock, self.db:
-            self.db.execute("INSERT OR REPLACE INTO users VALUES(?,?,?,?,?)",
-                            (username, role, h, display_name or username, time.time()))
+        try:  # plain INSERT: "create" must never overwrite an existing account's password or role
+            with self.lock, self.db:
+                self.db.execute("INSERT INTO users VALUES(?,?,?,?,?)",
+                                (username, role, h, display_name or username, time.time()))
+        except sqlite3.IntegrityError:
+            raise ValueError("username already exists") from None
 
     def verify(self, username, password):
         row = self.db.execute("SELECT * FROM users WHERE username=?", (username or "",)).fetchone()

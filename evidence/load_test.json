@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T13:38:04",
+ "generated_at": "2026-12-19T13:52:01",
  "machine": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel, 16 logical CPUs, Windows 11",
  "server": "1 uvicorn worker (as in docker-compose.yml); load client on the same machine",
  "cpu_note": "100 = one fully used core",
@@ -12,44 +12,61 @@
    "phones": 20,
    "client_processes": 10,
    "setup_late": false,
-   "ingest_hz_per_feed": 16.0,
+   "ingest_hz_per_feed": 16.3,
    "target_hz": 16,
    "full_rate": true,
    "update_ms": {
     "50": 11.6,
-    "95": 18.0,
-    "99": 22.3
+    "95": 17.6,
+    "99": 21.6
    },
    "canary_update_ms_unloaded_client": {
-    "50": 8.7,
-    "95": 15.2,
-    "99": 70.7
+    "50": 8.5,
+    "95": 14.1,
+    "99": 63.6
    },
    "frame_post_ms": {
-    "50": 8.2,
-    "95": 13.8,
-    "99": 26.8
+    "50": 8.1,
+    "95": 14.3,
+    "99": 23.7
    },
    "tile_ms": {
-    "50": 20.0,
-    "95": 25.2,
-    "99": 32.1
+    "50": 19.7,
+    "95": 25.3,
+    "99": 31.8
    },
-   "tile_fps_per_screen_tile": 10.8,
+   "tile_fps_per_screen_tile": 10.9,
    "ws_msgs_per_s": 76,
-   "requests_per_s": 234,
+   "requests_per_s": 237,
    "bound_by": null,
    "cpu_percent_avg": {
-    "server": 31,
-    "client": 161,
-    "busiest_client_process": 33
+    "server": 30,
+    "busiest_feed_process": 35,
+    "by_role": {
+     "probe": [
+      1
+     ],
+     "feeds": [
+      35,
+      16
+     ],
+     "screens+phones": [
+      22,
+      23,
+      22,
+      22,
+      23,
+      0,
+      0
+     ]
+    }
    },
    "alert_s": {
-    "n": 23,
+    "n": 22,
     "lost": 0,
-    "p50": 0.0086,
-    "p95": 0.0137,
-    "max": 0.0151
+    "p50": 0.0092,
+    "p95": 0.0121,
+    "max": 0.0127
    },
    "errors": {}
   },
@@ -60,44 +77,61 @@
    "phones": 100,
    "client_processes": 10,
    "setup_late": false,
-   "ingest_hz_per_feed": 9.7,
+   "ingest_hz_per_feed": 9.5,
    "target_hz": 16,
    "full_rate": false,
    "update_ms": {
-    "50": 61.5,
-    "95": 116.2,
-    "99": 166.4
+    "50": 62.6,
+    "95": 115.8,
+    "99": 165.4
    },
    "canary_update_ms_unloaded_client": {
-    "50": 26.2,
-    "95": 63.1,
-    "99": 84.5
+    "50": 23.4,
+    "95": 66.5,
+    "99": 83.2
    },
    "frame_post_ms": {
-    "50": 56.3,
-    "95": 106.7,
-    "99": 167.8
+    "50": 56.8,
+    "95": 108.0,
+    "99": 165.0
    },
    "tile_ms": {
-    "50": 545.9,
-    "95": 1958.6,
-    "99": 3083.8
+    "50": 545.7,
+    "95": 1960.9,
+    "99": 3038.3
    },
    "tile_fps_per_screen_tile": 1.5,
-   "ws_msgs_per_s": 713,
-   "requests_per_s": 438,
+   "ws_msgs_per_s": 714,
+   "requests_per_s": 436,
    "bound_by": "server",
    "cpu_percent_avg": {
     "server": 87,
-    "client": 715,
-    "busiest_client_process": 81
+    "busiest_feed_process": 79,
+    "by_role": {
+     "probe": [
+      2
+     ],
+     "feeds": [
+      77,
+      79
+     ],
+     "screens+phones": [
+      81,
+      80,
+      82,
+      81,
+      79,
+      80,
+      80
+     ]
+    }
    },
    "alert_s": {
     "n": 22,
     "lost": 0,
-    "p50": 0.0284,
-    "p95": 0.0582,
-    "max": 0.0983
+    "p50": 0.0237,
+    "p95": 0.0367,
+    "max": 0.0372
    },
    "errors": {}
   },
@@ -112,44 +146,59 @@
    "target_hz": 16,
    "full_rate": false,
    "update_ms": {
-    "50": 203.6,
-    "95": 526.4,
-    "99": 688.9
+    "50": 198.0,
+    "95": 526.7,
+    "99": 752.7
    },
    "canary_update_ms_unloaded_client": {
-    "50": 26.2,
-    "95": 50.3,
-    "99": 213.9
+    "50": 27.0,
+    "95": 53.4,
+    "99": 474.2
    },
    "frame_post_ms": {
-    "50": 112.9,
-    "95": 367.9,
-    "99": 589.0
+    "50": 115.8,
+    "95": 391.0,
+    "99": 660.4
    },
    "tile_ms": {
-    "50": 3756.3,
-    "95": 14232.8,
-    "99": 21577.1
+    "50": 3809.6,
+    "95": 14448.4,
+    "99": 21654.4
    },
    "tile_fps_per_screen_tile": 0.2,
-   "ws_msgs_per_s": 2203,
-   "requests_per_s": 331,
-   "bound_by": "server",
+   "ws_msgs_per_s": 2214,
+   "requests_per_s": 327,
+   "bound_by": "inconclusive",
    "cpu_percent_avg": {
-    "server": 79,
-    "client": 718,
-    "busiest_client_process": 81
+    "server": 80,
+    "busiest_feed_process": 81,
+    "by_role": {
+     "probe": [
+      3
+     ],
+     "feeds": [
+      81,
+      80
+     ],
+     "screens+phones": [
+      80,
+      80,
+      81,
+      81,
+      80,
+      81,
+      82
+     ]
+    }
    },
    "alert_s": {
     "n": 22,
     "lost": 0,
-    "p50": 0.0282,
-    "p95": 0.0467,
-    "max": 0.0472
+    "p50": 0.0332,
+    "p95": 0.0869,
+    "max": 0.1099
    },
-   "errors": {
-    "RemoteProtocolError": 1
-   }
+   "errors": {}
   }
  },
  "pass": true

@@ -9,6 +9,8 @@ import subprocess
 import sys
 import time
 
+import cv2
+import numpy as np
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -53,7 +55,23 @@ def main():
 
             def shot(pg, name, full=False):
                 pg.wait_for_timeout(1200)
-                pg.screenshot(path=os.path.join(OUT, name + ".png"), full_page=full)
+                for attempt in range(4):        # a live tile painted black is a bug, not a picture: report it, retry
+                    png = pg.screenshot(full_page=full)
+                    gray = cv2.imdecode(np.frombuffer(png, np.uint8), 0)
+                    black = []
+                    for i, t in enumerate(pg.locator("#tiles img:not([hidden])").all()):
+                        b = t.bounding_box()
+                        if b and b["width"] > 10:
+                            y0, x0 = max(int(b["y"]), 0), max(int(b["x"]), 0)
+                            crop = gray[y0:int(b["y"] + b["height"]), x0:int(b["x"] + b["width"])]
+                            if crop.size > 100 and crop.mean() < 8:
+                                black.append(i)
+                    if not black:
+                        break
+                    print(f"black tile {black} in {name} (attempt {attempt + 1})", flush=True)
+                    pg.wait_for_timeout(500)
+                with open(os.path.join(OUT, name + ".png"), "wb") as fh:
+                    fh.write(png)
                 print("saved", name, flush=True)
 
             pg = page(None, PHONE)

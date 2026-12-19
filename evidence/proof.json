@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T13:44:11",
+  "generated_at": "2026-12-19T14:06:19",
   "passed": 25,
   "total": 25,
   "checks": [
@@ -140,7 +140,7 @@
       "id": "R5.3b",
       "title": "Lighthouse accessibility at least 90 on a 360 px phone, every page and language",
       "passed": true,
-      "measured": "9 runs (login, ops, field x en/te/hi) at 360 px with live content: lowest accessibility 100, best practices 100, performance 98, SEO 100",
+      "measured": "9 runs (login, ops, field x en/te/hi) at 360 px with live content: lowest accessibility 100, best practices 100, performance 96, SEO 100",
       "evidence": "evidence/lighthouse/summary.json"
     },
     {
@@ -161,7 +161,7 @@
       "id": "NFR.1b",
       "title": "Alerts stay under 5 s with the server under load (one uvicorn worker)",
       "passed": true,
-      "measured": "demo (3 feeds, 5 screens, 20 phones; full rate): alert p95 0.0137 s, 0 lost; event day (10 feeds, 20 screens, 100 phones; server-bound at 9.7 Hz/feed): alert p95 0.0582 s, 0 lost; stress (20 feeds, 50 screens, 200 phones; server-bound at 3.0 Hz/feed): alert p95 0.0467 s, 0 lost",
+      "measured": "demo (3 feeds, 5 screens, 20 phones; full rate): alert p95 0.0121 s, 0 lost; event day (10 feeds, 20 screens, 100 phones; ingest 9.5 Hz/feed, limited by server): alert p95 0.0367 s, 0 lost; stress (20 feeds, 50 screens, 200 phones; ingest 3.0 Hz/feed, cause unclear): alert p95 0.0869 s, 0 lost",
       "evidence": "evidence/load_test.json, eval/load_test.py"
     },
     {

@@ -1,6 +1,6 @@
 # AERIS Phase 2: evidence
 
-Generated 2026-12-19T13:44:11 by `scripts/build_proof.py` from test results and measured artefacts. **25/25 checks pass.** Rows marked SIMULATED use a labelled simulation.
+Generated 2026-12-19T14:06:19 by `scripts/build_proof.py` from test results and measured artefacts. **25/25 checks pass.** Rows marked SIMULATED use a labelled simulation.
 
 | Req | Check | Result | Measured | Evidence |
 |---|---|---|---|---|
@@ -23,10 +23,10 @@ Generated 2026-12-19T13:44:11 by `scripts/build_proof.py` from test results and 
 | R5.1 | English, Telugu, Hindi complete | PASS | 3/3 tests pass | `tests/test_i18n.py` |
 | R5.2 | Alerts use icon + colour + voice | PASS | 2/2 tests pass | `tests/test_e2e_browser.py, tests/test_i18n.py` |
 | R5.3 | Usable on a 360 px phone screen (no sideways scrolling) | PASS | 1/1 tests pass | `tests/test_e2e_browser.py` |
-| R5.3b | Lighthouse accessibility at least 90 on a 360 px phone, every page and language | PASS | 9 runs (login, ops, field x en/te/hi) at 360 px with live content: lowest accessibility 100, best practices 100, performance 98, SEO 100 | `evidence/lighthouse/summary.json` |
+| R5.3b | Lighthouse accessibility at least 90 on a 360 px phone, every page and language | PASS | 9 runs (login, ops, field x en/te/hi) at 360 px with live content: lowest accessibility 100, best practices 100, performance 96, SEO 100 | `evidence/lighthouse/summary.json` |
 | R5.4 | Onboarding in 5 steps or fewer, replayable | PASS | 1/1 tests pass | `tests/test_i18n.py` |
 | NFR.1 | Alert reaches the control room in under 5 s (target 1 s) | PASS | 4/4 tests pass | `tests/test_ops_edges.py, tests/test_ops_flow.py, tests/test_store_threads.py` |
-| NFR.1b | Alerts stay under 5 s with the server under load (one uvicorn worker) | PASS | demo (3 feeds, 5 screens, 20 phones; full rate): alert p95 0.0137 s, 0 lost; event day (10 feeds, 20 screens, 100 phones; server-bound at 9.7 Hz/feed): alert p95 0.0582 s, 0 lost; stress (20 feeds, 50 screens, 200 phones; server-bound at 3.0 Hz/feed): alert p95 0.0467 s, 0 lost | `evidence/load_test.json, eval/load_test.py` |
+| NFR.1b | Alerts stay under 5 s with the server under load (one uvicorn worker) | PASS | demo (3 feeds, 5 screens, 20 phones; full rate): alert p95 0.0121 s, 0 lost; event day (10 feeds, 20 screens, 100 phones; ingest 9.5 Hz/feed, limited by server): alert p95 0.0367 s, 0 lost; stress (20 feeds, 50 screens, 200 phones; ingest 3.0 Hz/feed, cause unclear): alert p95 0.0869 s, 0 lost | `evidence/load_test.json, eval/load_test.py` |
 | NFR.2 | Test coverage at least 60% | PASS | 71.2% line coverage of src/ + vision_worker (spec 60, target 70) | `evidence/coverage.json` |
 | NFR.3 | End-to-end in a real browser: alert -> ack -> dispatch -> phone | PASS | 1/1 tests pass | `tests/test_e2e_browser.py` |
 

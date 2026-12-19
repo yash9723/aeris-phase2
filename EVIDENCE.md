@@ -1,6 +1,6 @@
 # AERIS Phase 2: evidence
 
-Generated 2026-12-19T16:10:08 by `scripts/build_proof.py` from test results and measured artefacts. **17/25 checks pass.** Rows marked SIMULATED use a labelled simulation.
+Generated 2026-12-19T16:19:02 by `scripts/build_proof.py` from test results and measured artefacts. **17/25 checks pass.** Rows marked SIMULATED use a labelled simulation.
 
 | Req | Check | Result | Measured | Evidence |
 |---|---|---|---|---|
@@ -30,4 +30,4 @@ Generated 2026-12-19T16:10:08 by `scripts/build_proof.py` from test results and 
 | NFR.2 | Test coverage at least 60% | PASS | 71.1% line coverage of src/ + vision_worker (spec 60, target 70) | `evidence/coverage.json` |
 | NFR.3 | End-to-end in a real browser: alert -> ack -> dispatch -> phone | **FAIL** | UI removed: rolled back to the Phase 1 drone portal on 19 Dec 2026 | `git show bc4f489` |
 
-`screenshots/` shows the Phase 2 control room and field app as they were before the 19 Dec rollback to the Phase 1 portal.
+Screenshots of the running portal: `screenshots/` (`python scripts/capture_screenshots.py`).

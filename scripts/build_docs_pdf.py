@@ -1,5 +1,5 @@
 """HWA26-FGDS_docs.pdf for the submission: the README (with its architecture diagram), the proof table, the load test
-and the live-run screenshots, printed by Chromium. Every number comes from evidence/, never typed by hand.
+and screenshots of the running portal, printed by Chromium. Every number comes from evidence/, never typed by hand.
 
     npm install                        # marked + mermaid (package.json), once
     python scripts/build_docs_pdf.py   # -> dist/HWA26-FGDS_docs.pdf
@@ -14,18 +14,12 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 EV = ROOT / "evidence"
 SHOTS = {  # file -> caption (the demo order)
-    "03_grid_3_live_feeds_desktop": "R1: three live feeds at once, density heat map, zones with live count and capacity, faces blurred.",
-    "04_forecast_alert_before_limit": "R2: forecast alert on Ghat steps while its density is still below the 3.5/m² limit.",
-    "05_density_alert_raised": "R3: the limit is crossed; the alert repeats every 2 min until acknowledged.",
-    "06_acknowledged_with_note_and_dispatched": "R3: acknowledged with a note, task sent to a field volunteer, delivery time shown.",
-    "07_field_phone_task_received": "R3/R5: the task on the field phone (360 px), with sound, voice and vibration.",
-    "08_ops_phone_te": "R5: control room on a 360 px phone in Telugu.",
-    "09_field_phone_hi": "R5: field app in Hindi.",
-    "10_event_report_peaks_and_alert_times": "R3: event report, peak per zone and the time of every alert.",
-    "11_admin_audit_log": "R4: append-only audit log, admin only.",
-    "13_operator_gets_403_on_audit_log": "R4: an operator asking for the audit log gets 403.",
-    "02_onboarding_step1": "R5: 4-step onboarding, replayable from Help.",
-    "12_admin_proof_page": "The admin /proof page: every requirement with its measured result.",
+    "02_dashboard_60_drone_stations": "The dashboard lists all 60 drone stations (Rjy and Pushkaralu); each waits for its drone's live stream.",
+    "04_admin_drone_analytics_60_stations": "Admin drone analytics: 60 PS Stations, flying hours today and this week.",
+    "05_admin_station_table_ends_at_60": "Drone-wise analytics, scrolled to the end: one row per station, DRONE 60 last.",
+    "03_admin_feed_manager": "Admin feed manager for the same 60 stations.",
+    "01_login": "Sign-in page: viewer or admin; every route checks the role on the server.",
+    "06_operator_gets_403_on_audit_log": "R4: an operator asking for the audit log gets 403.",
 }
 
 
@@ -61,7 +55,7 @@ def shots_section():
         if f.exists():
             figs.append(f"<figure class={'phone' if 'phone' in name else 'desk'}><img src='{f.as_uri()}'>"
                         f"<figcaption>{html.escape(cap)}</figcaption></figure>")
-    return "<h1 class=pb>Screenshots from a live GPU run</h1>" + "".join(figs)
+    return "<h1 class=pb>Screenshots of the running portal</h1>" + "".join(figs)
 
 
 def main():
@@ -84,7 +78,7 @@ def main():
  .cover {{ height: 250mm; display: flex; flex-direction: column; justify-content: center; }}
  .cover h1 {{ font-size: 34pt; }} .cover p {{ font-size: 13pt; margin: 4px 0; }}
 </style>
-<section class=cover><h1>AERIS Phase 2</h1><p>Crowd-safety control room: live density, forecasts, alerts to field phones</p>
+<section class=cover><h1>AERIS Phase 2</h1><p>Drone monitoring portal for 60 stations, with live crowd density, forecasts and alerts</p>
  <p>HackWithAditya Level 2 · Team <b>Git Push Kar na Bhai</b> · HWA26-FGDS · Hall 2.2, seat 60</p>
  <p>Code: github.com/yash9723/aeris-phase2 (tag <code>phase2-final</code>)</p></section>
 <main class=pb id=readme></main>

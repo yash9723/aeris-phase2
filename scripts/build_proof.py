@@ -161,7 +161,7 @@ def main():
              "| Req | Check | Result | Measured | Evidence |", "|---|---|---|---|---|"]
     lines += [f"| {c['id']} | {c['title']} | {'PASS' if c['passed'] else '**FAIL**'} | {c['measured']} | `{c['evidence']}` |"
               for c in checks]
-    lines += ["", "`screenshots/` shows the Phase 2 control room and field app as they were before the 19 Dec rollback to the Phase 1 portal.", ""]
+    lines += ["", "Screenshots of the running portal: `screenshots/` (`python scripts/capture_screenshots.py`).", ""]
     with open(os.path.join(ROOT, "EVIDENCE.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
     print(f"{out['passed']}/{out['total']} checks pass")

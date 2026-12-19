@@ -4,7 +4,7 @@ Team **HWA26-FGDS "Git Push Kar na Bhai"** · HackWithAditya Level 2 · CodeForg
 
 AERIS watches camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises alerts before a zone becomes unsafe. Faces are blurred and never identified. The user interface is the Phase 1 **AP Police Drone Monitoring Portal**, with all **60 drone stations** on the dashboard and in the admin analytics.
 
-> **UI rollback, 19 Dec 2026.** The Phase 2 control room (`/ops`), field phone app (`/field`) and English/Telugu/Hindi files were removed, and the Phase 1 portal is the UI again. The backend (vision worker, zone counts, forecasts, alerts, tasks, roles, audit log) is unchanged and still tested. Checks that needed the removed UI now fail in [EVIDENCE.md](EVIDENCE.md) and say why. The Phase 2 UI is kept at the git tag `phase2-final`.
+> **UI rollback, 19 Dec 2026.** The Phase 2 control room (`/ops`), field phone app (`/field`) and English/Telugu/Hindi files were removed, and the Phase 1 portal is the UI again. The backend (vision worker, zone counts, forecasts, alerts, tasks, roles, audit log) is unchanged and still tested. Checks that needed the removed UI now fail in [EVIDENCE.md](EVIDENCE.md) and say why. The Phase 2 UI is in commit `1b4da76` (`git checkout 1b4da76`).
 
 Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists every check with the number measured, and `/api/proof` (admin) returns the same data as JSON.
 
@@ -96,11 +96,12 @@ We report the forecast honestly. Even a perfect counter with an undamped trend w
 
 ```bash
 python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/coverage.json
-python scripts/build_proof.py       # → evidence/proof.json (/proof page) + EVIDENCE.md
+python scripts/build_proof.py       # → evidence/proof.json (/api/proof) + EVIDENCE.md
 python eval/load_test.py            # 3 load stages, ~4 min → evidence/load_test.json
+python scripts/capture_screenshots.py  # portal pages from a real server run → screenshots/
 ```
 
-`scripts/lighthouse_audit.py` and `scripts/capture_screenshots.py` drive the removed Phase 2 pages, so they only work on the `phase2-final` tag, along with `evidence/lighthouse/` and `screenshots/`.
+`scripts/lighthouse_audit.py` drives the removed Phase 2 pages, so it only works on commit `1b4da76`, along with `evidence/lighthouse/`.
 
 Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_proof.py` combines their results with the measured files, so the evidence table is never written by hand.
 
@@ -114,6 +115,6 @@ Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_pro
 | M4 Security (R4) | Bhavya | [docs/modules/M4_security.md](docs/modules/M4_security.md) |
 | M5 Access and language (R5) | Akanksha | [docs/modules/M5_access_language.md](docs/modules/M5_access_language.md) |
 
-M5's screens (languages, phone layout, onboarding) and M3's phone app were removed in the 19 Dec rollback; they are at the `phase2-final` tag.
+M5's screens (languages, phone layout, onboarding) and M3's phone app were removed in the 19 Dec rollback; they are in commit `1b4da76`.
 
 Live drone video in the portal needs MediaMTX: see [docs/PHASE1_README.md](docs/PHASE1_README.md) and `docker compose --profile live --profile prod`.

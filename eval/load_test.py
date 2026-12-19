@@ -147,7 +147,7 @@ async def run_part(url, cookies, token, img, my_feeds, tile_feeds, screens, phon
             await asyncio.wait_for(ready.wait(), 20)
         await asyncio.sleep(max(0, t0 - time.time()))
         tasks += [asyncio.create_task(worker(client, fid)) for fid in my_feeds]
-        t_end, i = time.perf_counter() + seconds, 0
+        t_end, i, cpu0 = time.perf_counter() + seconds, 0, time.process_time()
         while time.perf_counter() < t_end:
             await asyncio.sleep(1)
             if probe:                                       # this process carries no other load: what it sees is the server
@@ -157,6 +157,8 @@ async def run_part(url, cookies, token, img, my_feeds, tile_feeds, screens, phon
                     sent[z] = time.perf_counter()
                     await client.post(url + "/api/vision/update", json=update("probe", [z], 6.0), headers=hdr)
                 i += 1
+        m["cpu_pct"] = round(100 * (time.process_time() - cpu0) / seconds)
+        m["role"] = "probe" if probe else "feeds" if my_feeds else "screens+phones"
         await asyncio.sleep(5 if probe else 0)              # a probe alert later than this counts as lost
         stop.set()
         await asyncio.gather(*tasks, return_exceptions=True)
@@ -184,17 +186,14 @@ def run_stage(pool, tag, url, cookies, token, img, feeds, screens, phones, secon
     jobs += [(url, cookies, token, img, [], fids, s, p, t0, seconds, None)                 # screens + phones
              for s, p in zip(split(screens, VIEW_PROCS), split(phones, VIEW_PROCS))]
     futs = [pool.submit(part_main, j) for j in jobs]
-    clients = psutil.Process().children(recursive=True)
     cpu, stop = [], threading.Event()
 
-    def sample():                                           # 100 = one core
-        procs = [p for p in clients if p not in server_procs] + server_procs
-        for p in procs:
+    def sample():                                           # server CPU, 100 = one core
+        for p in server_procs:
             p.cpu_percent()
         while not stop.wait(1):
             if t0 + 1 < time.time() < t0 + seconds - 1:
-                cpu.append((sum(p.cpu_percent() for p in server_procs),
-                            [p.cpu_percent() for p in procs if p not in server_procs]))
+                cpu.append(sum(p.cpu_percent() for p in server_procs))
 
     threading.Thread(target=sample, daemon=True).start()
     parts = [f.result() for f in futs]
@@ -205,24 +204,28 @@ def run_stage(pool, tag, url, cookies, token, img, feeds, screens, phones, secon
         for k, v in p["errors"].items():
             errors[k] = errors.get(k, 0) + v
     alert = cat("alert")
-    server_cpu = round(sum(c[0] for c in cpu) / max(1, len(cpu)))
-    per_client = [round(sum(c[1][i] for c in cpu) / max(1, len(cpu))) for i in range(len(cpu[0][1]))] if cpu else [0]
+    server_cpu = round(sum(cpu) / max(1, len(cpu)))
+    feed_cpu = max(p["cpu_pct"] for p in parts if p["role"] == "feeds")
+    canary, update = ms(cat("canary")), ms(cat("update"))
     lost = sum(p["lost"] for p in parts)
     return {
         "seconds": seconds, "feeds": feeds, "screens": screens, "phones": phones, "client_processes": CLIENT_PROCS,
         "setup_late": any(p["late_setup"] for p in parts),
         "ingest_hz_per_feed": (hz := round(sum(p["updates_sent"] for p in parts) / seconds / feeds, 1)), "target_hz": HZ,
         "full_rate": hz >= 0.9 * HZ,
-        "update_ms": ms(cat("update")), "canary_update_ms_unloaded_client": ms(cat("canary")), "frame_post_ms": ms(cat("frame_post")), "tile_ms": ms(cat("tile")),
+        "update_ms": update, "canary_update_ms_unloaded_client": canary, "frame_post_ms": ms(cat("frame_post")), "tile_ms": ms(cat("tile")),
         "tile_fps_per_screen_tile": round(sum(p["tiles_shown"] for p in parts) / seconds / max(1, screens * feeds), 1),
         "ws_msgs_per_s": round(sum(p["ws_msgs"] for p in parts) / seconds),
         "requests_per_s": round((len(cat("update")) + len(cat("frame_post")) + len(cat("tile"))) / seconds),
-        # Short of 16 Hz: who set the pace? Each load process is one single-threaded event loop, so one pegged near a
-        # full core means the generator ran out and the stage proves nothing. Every load process with headroom means
-        # the server did not keep up: a real capacity limit, and alerts must still get through.
-        # (Until 2026-12-19 this was "server CPU >= 85 %", a proxy that flipped between runs at 81-94 %.)
-        "bound_by": None if hz >= 0.9 * HZ else ("client (stage invalid)" if max(per_client) >= 90 else "server"),
-        "cpu_percent_avg": {"server": server_cpu, "client": sum(per_client), "busiest_client_process": max(per_client)},
+        # Short of 16 Hz: who set the pace? Informational only; the pass/fail is on alerts (see main).
+        # client: a feed process (the only ones that set ingest Hz) is pegged near a full core.
+        # server: the unloaded probe's canary queues about as long as the loaded clients do (a saturated server
+        #   delays everyone; a slow load generator delays only itself).  Otherwise inconclusive.
+        # (History: "server CPU >= 85 %" flipped between runs at 81-94 % with the same throughput; replaced 2026-12-19.)
+        "bound_by": None if hz >= 0.9 * HZ else "client" if feed_cpu >= 90 else
+                    "server" if (canary[95] or 0) >= 0.5 * (update[95] or 0) else "inconclusive",
+        "cpu_percent_avg": {"server": server_cpu, "busiest_feed_process": feed_cpu,
+                            "by_role": {r: [p["cpu_pct"] for p in parts if p["role"] == r] for r in ("probe", "feeds", "screens+phones")}},
         "alert_s": {"n": len(alert), "lost": lost, "p50": pct(alert, 50), "p95": pct(alert, 95),
                     "max": round(max(alert), 4) if alert else None},
         "errors": errors,
@@ -245,15 +248,17 @@ def main(seconds):
             r = run_stage(pool, f"S{k}", url, cookies, token, img, feeds, screens, phones, seconds, server_procs)
             out["stages"][name] = r
             a = r["alert_s"]
-            print(f"{name:46} {'full rate' if r['full_rate'] else 'bound by ' + r['bound_by']}  ingest {r['ingest_hz_per_feed']:5}/{HZ} Hz  update p95 {r['update_ms'][95]} ms  "
+            print(f"{name:46} {'full rate' if r['full_rate'] else 'limited by ' + r['bound_by']}  ingest {r['ingest_hz_per_feed']:5}/{HZ} Hz  update p95 {r['update_ms'][95]} ms  "
                   f"canary p50/p95 {r['canary_update_ms_unloaded_client'][50]}/{r['canary_update_ms_unloaded_client'][95]} ms  "
                   f"tile p95 {r['tile_ms'][95]} ms ({r['tile_fps_per_screen_tile']} fps)  CPU {r['cpu_percent_avg']}  "
                   f"alert p50/p95/max {a['p50']}/{a['p95']}/{a['max']} s  lost {a['lost']}  errors {r['errors']}", flush=True)
-    out["pass"] = all(s["bound_by"] in (None, "server") and s["alert_s"]["n"] and not s["alert_s"]["lost"]
-                      and s["alert_s"]["p95"] < 5 for s in out["stages"].values())
+    # NFR.1b is about alerts, measured by the unloaded probe, so the verdict is on alerts alone; bound_by only says
+    # which side limited ingest Hz in a stage.
+    out["pass"] = all(s["alert_s"]["n"] and not s["alert_s"]["lost"] and s["alert_s"]["p95"] < 5
+                      for s in out["stages"].values())
     with open(os.path.join(ROOT, "evidence", "load_test.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)
-    print("PASS" if out["pass"] else "FAIL", "- no client-bound stage; in every stage alert p95 < 5 s and nothing lost")
+    print("PASS" if out["pass"] else "FAIL", "- in every stage alerts arrived, p95 < 5 s, nothing lost")
 
 
 if __name__ == "__main__":

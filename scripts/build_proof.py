@@ -103,7 +103,7 @@ def load_test():
         return False, "not run", "python eval/load_test.py"
     parts = []
     for name, st in lt["stages"].items():
-        a, how = st["alert_s"], "full rate" if st["full_rate"] else f"{st['bound_by']}-bound at {st['ingest_hz_per_feed']} Hz/feed"
+        a, how = st["alert_s"], "full rate" if st["full_rate"] else f"ingest {st['ingest_hz_per_feed']} Hz/feed, " + ("cause unclear" if st["bound_by"] == "inconclusive" else f"limited by {st['bound_by']}")
         parts.append(f"{name.split(' (')[0]} ({st['feeds']} feeds, {st['screens']} screens, {st['phones']} phones; {how}): "
                      f"alert p95 {a['p95']} s, {a['lost']} lost")
     return lt["pass"], "; ".join(parts), "evidence/load_test.json, eval/load_test.py"

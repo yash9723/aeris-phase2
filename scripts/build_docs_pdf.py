@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EV = ROOT / "evidence"
 SHOTS = {  # file -> caption (the demo order)
     "03_grid_3_live_feeds_desktop": "R1: three live feeds at once, density heat map, zones with live count and capacity, faces blurred.",
-    "04_forecast_alert_before_limit": "R2: forecast alert on Ghat steps while density is still 2.62/m², below the 3.5 limit.",
+    "04_forecast_alert_before_limit": "R2: forecast alert on Ghat steps while its density is still below the 3.5/m² limit.",
     "05_density_alert_raised": "R3: the limit is crossed; the alert repeats every 2 min until acknowledged.",
     "06_acknowledged_with_note_and_dispatched": "R3: acknowledged with a note, task sent to a field volunteer, delivery time shown.",
     "07_field_phone_task_received": "R3/R5: the task on the field phone (360 px), with sound, voice and vibration.",
@@ -48,7 +48,9 @@ def load_section():
         for name, s in lt["stages"].items())
     return ("<h2>Load test (one server worker, same laptop)</h2><table><tr><th>Stage</th><th>Ingest per feed (16 Hz sent)</th>"
             "<th>Limited by</th><th>Server CPU</th><th>Alert p50 / p95</th><th>Alerts lost</th><th>Tile fps</th></tr>"
-            f"{rows}</table><p>Alerts stay far under 5 s in every stage, even with the server saturated. "
+            f"{rows}</table><p>Alerts, timed by a separate unloaded probe, stay far under 5 s in every stage, even when ingest "
+            "falls short of 16 Hz. 'Limited by' says which side capped ingest: <i>server</i> when an idle client queues as "
+            "long as the loaded ones, <i>client</i> when a load process is pegged, otherwise <i>inconclusive</i>. "
             "<code>eval/load_test.py</code> → <code>evidence/load_test.json</code>.</p>")
 
 

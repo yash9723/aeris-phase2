@@ -40,6 +40,8 @@ def _fresh_limits():
         yield
         return
     _seed()
+    from src.drone_analytics import drone_flight_analytics_store   # keep test flights out of tracked config/
+    drone_flight_analytics_store.data_file = os.path.join(_TMP, "drone_flight_analytics.json")
     lite_server.rate_limiter.hits.clear()
     yield
     lite_server.rate_limiter.hits.clear()

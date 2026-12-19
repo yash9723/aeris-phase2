@@ -1,5 +1,5 @@
 // AERIS ops dashboard: live grid (R1), forecasts + flow (R2), alert workflow (R3), roles (R4), language/voice (R5).
-import { t, apply, bindPicker, ready, speak, buzz, unlockSound, ICON, connect, api } from "/static/i18n/i18n.js";
+import { t, apply, bindPicker, ready, speak, buzz, unlockSound, alarm, ICON, connect, api } from "/static/i18n/i18n.js";
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -31,7 +31,7 @@ function tile(f) {
     el.className = "card tile";
     el.id = "tile-" + f.feed_id;
     el.innerHTML = `<div class="frame"><img alt="" width="960" height="540" decoding="async"><div class="off" hidden></div></div>
-      <div class="pad"><div class="head"><h3></h3><span class="badge"></span></div>
+      <div class="pad"><div class="head"><h2></h2><span class="badge"></span></div>
       <p class="small muted meta" style="margin:4px 0 10px"></p><ul class="zones"></ul></div>`;
     $("#tiles").append(el);
     pumpFrame(el.querySelector("img"), f.feed_id);
@@ -50,7 +50,7 @@ function renderFeed(f) {
   const el = tile(f);
   el.dataset.level = f.level;
   el.querySelector("img").alt = `${f.name}: ${Math.round(f.count)} ${t("feed.people")}`;
-  el.querySelector("h3").textContent = f.name;
+  el.querySelector("h2").textContent = f.name;
   const b = el.querySelector(".badge");
   b.className = "badge " + f.level;
   b.textContent = `${ICON[f.level]} ${t("level." + f.level)}`;
@@ -170,8 +170,7 @@ function announce(a) {
     ? t("speech.forecast", { zone: zoneName(a) })
     : t("speech.alert", { level: t("level." + a.level), zone: zoneName(a), people: Math.round(zoneOf(a)?.count ?? 0) });
   $("#announce").textContent = text;
-  buzz(k === "forecast" ? "forecast" : a.level);
-  speak(text);
+  alarm(() => { buzz(k === "forecast" ? "forecast" : a.level); speak(text); });
   const el = document.getElementById("al-" + a.id);
   if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
 }
@@ -261,5 +260,13 @@ route();
 (await api("/api/alerts?open=1")).reverse().forEach(renderAlert);
 renderEmpty();
 await loadStaff();
-connect(onEvent, renderWho);
+async function resync() {   // alerts raised or resolved while the socket was down (Wi-Fi blip, server restart)
+  const open = await api("/api/alerts?open=1").catch(() => null);
+  if (!open) return;
+  const ids = new Set(open.map(a => a.id));
+  [...alerts.values()].filter(a => !ids.has(a.id)).forEach(a => renderAlert({ ...a, state: "resolved" }));
+  open.reverse().forEach(renderAlert);
+  renderEmpty();
+}
+connect(onEvent, ok => { renderWho(ok); if (ok) resync(); });
 if (!localStorage.getItem("aeris.onb")) { showStep(); $("#onb").showModal(); }

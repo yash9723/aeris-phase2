@@ -1,0 +1,104 @@
+{
+ "viewport": "360x780 @2x, mobile emulation, Lighthouse default mobile throttling",
+ "state": "seeded: 1 critical alert with ack + dispatch forms, 1 feed tile, 1 task on field1's phone; onboarding already seen; language from the browser (--lang)",
+ "server": "local, throwaway database",
+ "runs": {
+  "login-en": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 100,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/login",
+   "lighthouse": "12.8.2"
+  },
+  "ops-en": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 98,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/ops",
+   "lighthouse": "12.8.2"
+  },
+  "field-en": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 100,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/field",
+   "lighthouse": "12.8.2"
+  },
+  "login-te": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 100,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/login",
+   "lighthouse": "12.8.2"
+  },
+  "ops-te": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 96,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/ops",
+   "lighthouse": "12.8.2"
+  },
+  "field-te": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 100,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/field",
+   "lighthouse": "12.8.2"
+  },
+  "login-hi": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 100,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/login",
+   "lighthouse": "12.8.2"
+  },
+  "ops-hi": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 97,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/ops",
+   "lighthouse": "12.8.2"
+  },
+  "field-hi": {
+   "accessibility": 100,
+   "best-practices": 100,
+   "performance": 100,
+   "seo": 100,
+   "lang_file_loaded": true,
+   "a11y_failures": [],
+   "final_url": "http://127.0.0.1:54553/field",
+   "lighthouse": "12.8.2"
+  }
+ },
+ "min": {
+  "accessibility": 100,
+  "best-practices": 100,
+  "performance": 96,
+  "seo": 100
+ },
+ "all_languages_loaded": true
+}

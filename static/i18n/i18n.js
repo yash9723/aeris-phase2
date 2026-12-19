@@ -35,6 +35,16 @@ export function bindPicker(select) {
   select.addEventListener("change", () => setLang(select.value));
 }
 
+// ---- alarms before the first tap -------------------------------------------
+// Browsers block sound, speech and vibration until the user has touched the page. An alarm that arrives before
+// that (page reloaded with a task or alert already waiting) is held and played on the first tap, not lost.
+let held = null;
+export function alarm(fn) {
+  if (!navigator.userActivation || navigator.userActivation.hasBeenActive) return fn();
+  held = fn;
+}
+for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, () => { const f = held; held = null; if (f) setTimeout(f); }, true);
+
 // ---- voice (Web Speech, uses the OS voices, works offline) ---------------
 export function speak(text) {
   if (!("speechSynthesis" in window) || !soundOn()) return;

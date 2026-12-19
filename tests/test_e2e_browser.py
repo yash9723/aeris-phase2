@@ -71,7 +71,7 @@ def no_sideways_scroll(page):
 @pytest.mark.req("NFR.3")
 def test_alert_ack_dispatch_reaches_phone_in_browser(server, browser):
     sup = login(browser, server, "supervisor1")
-    assert sup.locator("#onb").evaluate("d => d.open")                     # first visit: onboarding
+    sup.wait_for_function("document.querySelector('#onb').open", timeout=5000)   # first visit: onboarding
     for _ in range(3):
         sup.click("#onb-next")
     assert "4" in sup.inner_text("#onb-n")                                  # 4 steps (spec: at most 5)
@@ -104,3 +104,39 @@ def test_alert_ack_dispatch_reaches_phone_in_browser(server, browser):
     sup.select_option("#lang", "te")
     sup.wait_for_function("/[\\u0C00-\\u0C7F]/.test(document.body.innerText)")   # Telugu on screen
     assert no_sideways_scroll(sup) and no_sideways_scroll(field)            # R5.3: usable at 360 px
+
+
+@pytest.mark.req("R5.2")
+def test_alarm_waiting_at_page_load_plays_on_first_tap(server, browser):
+    """Browsers block sound/speech/vibration before the first tap; a task already waiting must not be lost."""
+    r = requests.post(server + "/api/vision/update", headers={"X-Worker-Token": os.environ["WORKER_TOKEN"]}, json={
+        "feed_id": "e2e-held", "name": "Held", "captured_at": time.time(), "fps": 16, "count": 600, "frame_w": 960,
+        "frame_h": 540, "blur": True,
+        "zones": [{"id": "H1", "name": "Bridge", "count": 600, "density": 6.0, "area_m2": 100, "safe": 3.5}]})
+    assert r.ok
+    sup = requests.Session()
+    sup.post(server + "/login", json={"username": "supervisor1", "password": os.environ["DEMO_PASSWORD"]}).raise_for_status()
+    alert = next(a for a in sup.get(server + "/api/alerts?open=1").json() if a["camera_id"] == "e2e-held")
+    sup.post(f"{server}/api/alerts/{alert['id']}/dispatch", json={"assignee": "field2", "text": "Close bridge"}).raise_for_status()
+
+    ctx = browser.new_context(viewport=PHONE, service_workers="block")
+    # Automated Chromium reports the page as already activated, so emulate a real phone: no activation until a tap.
+    # (Real Chrome blocks the pre-tap alarm; scripts/lighthouse_audit.py saw it as a console error before the fix.)
+    ctx.add_init_script("""window.__spoke = 0; speechSynthesis.speak = () => { window.__spoke++; };
+        let active = false; addEventListener("pointerdown", () => { active = true; }, true);
+        Object.defineProperty(Navigator.prototype, "userActivation",
+            { get: () => ({ get hasBeenActive() { return active; }, get isActive() { return active; } }) });""")
+    page = ctx.new_page()
+    page.goto(server + "/login")
+    page.fill("#u", "field2")
+    page.fill("#p", os.environ["DEMO_PASSWORD"])
+    page.click("#f button")
+    page.wait_for_url("**/field*")
+    page = ctx.new_page()                       # reopened from the home-screen icon: a fresh page, no tap yet
+    page.goto(server + "/field")
+    page.locator("#tasks article", has_text="Close bridge").wait_for(timeout=10_000)
+    page.wait_for_timeout(500)
+    spoke_before = page.evaluate("window.__spoke")
+    page.mouse.click(180, 700)                                              # the user's first tap anywhere
+    page.wait_for_function("window.__spoke > 0", timeout=3000)
+    assert spoke_before == 0                                                # nothing was spoken into the void

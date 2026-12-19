@@ -1,6 +1,6 @@
 // AERIS field app (R3.2): a task reaches the phone over the WebSocket, buzzes, vibrates, is read aloud
 // in the chosen language, and sends a delivery receipt so the control room sees the delivery time.
-import { t, apply, bindPicker, ready, speak, buzz, unlockSound, connect, api } from "/static/i18n/i18n.js";
+import { t, apply, bindPicker, ready, speak, buzz, unlockSound, alarm, connect, api } from "/static/i18n/i18n.js";
 
 const $ = s => document.querySelector(s);
 await ready;
@@ -44,8 +44,7 @@ async function onEvent(ev, d) {
   tasks.set(d.id, { ...tasks.get(d.id), ...d });
   render(tasks.get(d.id));
   if (isNew && !d.done_at) {
-    buzz("task");
-    speak(t("speech.task", { zone: d.zone || "", text: d.text }));
+    alarm(() => { buzz("task"); speak(t("speech.task", { zone: d.zone || "", text: d.text })); });
     if (!d.delivered_at) {
       const r = await api(`/api/tasks/${d.id}/delivered`, { method: "POST" }).catch(() => null);
       if (r) tasks.set(r.id, { ...tasks.get(r.id), ...r });

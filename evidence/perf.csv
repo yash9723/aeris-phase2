@@ -2,3 +2,6 @@ timestamp,device,fp16,infer_size,feeds,with_server,feed_id,frames,seconds,fps
 2026-12-18T22:27:31,NVIDIA GeForce RTX 4060 Laptop GPU,True,640x360,3,True,feed-A,671,40.0,16.77
 2026-12-18T22:27:31,NVIDIA GeForce RTX 4060 Laptop GPU,True,640x360,3,True,feed-B,673,40.0,16.82
 2026-12-18T22:27:31,NVIDIA GeForce RTX 4060 Laptop GPU,True,640x360,3,True,feed-C,672,40.0,16.79
+2026-12-19T13:20:23,NVIDIA GeForce RTX 4060 Laptop GPU,True,640x360,3,True,feed-A,681,40.0,17.0
+2026-12-19T13:20:23,NVIDIA GeForce RTX 4060 Laptop GPU,True,640x360,3,True,feed-B,681,40.0,17.0
+2026-12-19T13:20:23,NVIDIA GeForce RTX 4060 Laptop GPU,True,640x360,3,True,feed-C,681,40.0,17.0

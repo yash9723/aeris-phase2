@@ -4,7 +4,7 @@ Team **HWA26-FGDS "Git Push Kar na Bhai"** · HackWithAditya Level 2 · CodeForg
 
 AERIS watches three camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and alerts the control room before a zone becomes unsafe. A supervisor can send a task to a volunteer's phone in under a second. Everything works in English, Telugu and Hindi. Faces are blurred and never identified.
 
-Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists all 20 checks with the numbers measured (all pass), and the admin **/proof** page shows the same data live.
+Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists every check with the number measured, and the admin **/proof** page shows the same data live.
 
 ## Architecture
 
@@ -65,18 +65,18 @@ Without Docker, use Python 3.12 with `pip install -r requirements.txt`. Then run
 
 | Requirement | Result | Judge |
 |---|---|---|
-| ≥3 feeds at ≥5 fps | 3 feeds at **16.8 fps each** (RTX 4060 laptop GPU) | `evidence/perf.csv` |
+| ≥3 feeds at ≥5 fps | 3 feeds at **17.0 fps each** (RTX 4060 laptop GPU) | `evidence/perf.csv` |
 | Counting accuracy | ShanghaiTech B MAE **11.97** (316 images), A MAE **73.5** (182 images), pretrained weights, not fine-tuned | `eval/shanghaitech_mae.py` → `evidence/mae.json` |
 | 5 / 10 min forecast | 5 min beats "no change" by 5.7 %; **10 min is 2.7 % worse**. Simulation with our real counting errors | `eval/forecast_backtest.py` |
 | Early warning | median **1.6 min** before the limit is crossed; **29 %** warned ≥2 min ahead (our target was ≥2 min, missed); **0/49** false alarms on steady crowds | same |
 | Alert reaches control room | **< 1 s** in tests (spec 5 s); 0.09 s measured live | `tests/test_ops_flow.py` |
 | Task reaches field phone | **< 1 s** in tests (spec 10 s); 35 ms measured live | `tests/test_ops_flow.py` |
 | Wrong role gets 403 | every route × every role, **156 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
-| Alerts under load | p95 **0.03 s** (3 feeds, 5 screens, 20 phones), **0.12 s** (10 feeds, 20 screens, 100 phones), **0.21 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
-| Phone screens | Lighthouse at 360 px with live content, 3 pages × en/te/hi: accessibility **100**, best practices **100**, SEO **100**, performance ≥ **96** | `scripts/lighthouse_audit.py` → `evidence/lighthouse/` |
+| Alerts under load | p95 **0.01 s** (3 feeds, 5 screens, 20 phones), **0.06 s** (10 feeds, 20 screens, 100 phones), **0.05 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
+| Phone screens | Lighthouse at 360 px with live content, 3 pages × en/te/hi: accessibility **100**, best practices **100**, SEO **100**, performance ≥ **98** | `scripts/lighthouse_audit.py` → `evidence/lighthouse/` |
 | Test coverage | **71 %** of `src/` + `vision_worker.py` (spec 60 %) | `pytest --cov` |
 
-**Capacity limit.** One server worker keeps up fully with the demo setup (3 feeds at 16 updates/s). At 10 feeds and 20 control-room screens, it saturates its CPU core: ingest drops to about 8 updates/s per feed and live tiles to about 1 frame/s. Alerts still arrive in about 0.1 s, because each update carries the full zone density. A bigger event needs video through the Phase-1 MediaMTX path, not JPEG polling. The load client ran on the same laptop and recorded both sides' CPU use, so each stage shows which side ran out.
+**Capacity limit.** One server worker keeps up fully with the demo setup (3 feeds at 16 updates/s). At 10 feeds and 20 control-room screens, it can't keep up: ingest drops to about 10 updates/s per feed and live tiles to about 1.5 frames/s. Alerts still arrive in under 0.1 s, because each update carries the full zone density. A bigger event needs video through the Phase-1 MediaMTX path, not JPEG polling. The load client ran on the same laptop. A stage counts only if every load process kept headroom (the busiest used 81 % of a core), so the server, not the load generator, set the pace.
 
 We report the forecast honestly. Even a perfect counter with an undamped trend warns only 62 % of surges 2 minutes early, and it pays for that with false alarms on half the steady crowds. So we chose zero false alarms on steady crowds over earlier warnings. The selection rule and its history are written in `eval/forecast_backtest.py`.
 
@@ -98,6 +98,7 @@ python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/covera
 python scripts/build_proof.py       # → evidence/proof.json (/proof page) + EVIDENCE.md
 python eval/load_test.py            # 3 load stages, ~4 min → evidence/load_test.json
 python scripts/lighthouse_audit.py  # 9 Lighthouse runs at 360 px (needs Node) → evidence/lighthouse/
+python scripts/capture_screenshots.py  # live GPU run + labelled drill surge → screenshots/ (each demo step)
 ```
 
 Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_proof.py` combines their results with the measured files, so the evidence table is never written by hand.

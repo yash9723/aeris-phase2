@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T12:23:07",
+ "generated_at": "2026-12-19T13:38:04",
  "machine": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel, 16 logical CPUs, Windows 11",
  "server": "1 uvicorn worker (as in docker-compose.yml); load client on the same machine",
  "cpu_note": "100 = one fully used core",
@@ -16,39 +16,40 @@
    "target_hz": 16,
    "full_rate": true,
    "update_ms": {
-    "50": 13.2,
-    "95": 24.4,
-    "99": 34.0
+    "50": 11.6,
+    "95": 18.0,
+    "99": 22.3
    },
    "canary_update_ms_unloaded_client": {
-    "50": 9.3,
-    "95": 16.8,
-    "99": 78.5
+    "50": 8.7,
+    "95": 15.2,
+    "99": 70.7
    },
    "frame_post_ms": {
-    "50": 9.1,
-    "95": 20.5,
-    "99": 31.5
+    "50": 8.2,
+    "95": 13.8,
+    "99": 26.8
    },
    "tile_ms": {
-    "50": 21.5,
-    "95": 34.9,
-    "99": 55.4
+    "50": 20.0,
+    "95": 25.2,
+    "99": 32.1
    },
-   "tile_fps_per_screen_tile": 10.7,
+   "tile_fps_per_screen_tile": 10.8,
    "ws_msgs_per_s": 76,
-   "requests_per_s": 232,
+   "requests_per_s": 234,
    "bound_by": null,
    "cpu_percent_avg": {
-    "server": 38,
-    "client": 155
+    "server": 31,
+    "client": 161,
+    "busiest_client_process": 33
    },
    "alert_s": {
-    "n": 22,
+    "n": 23,
     "lost": 0,
-    "p50": 0.0197,
-    "p95": 0.0308,
-    "max": 0.054
+    "p50": 0.0086,
+    "p95": 0.0137,
+    "max": 0.0151
    },
    "errors": {}
   },
@@ -59,43 +60,44 @@
    "phones": 100,
    "client_processes": 10,
    "setup_late": false,
-   "ingest_hz_per_feed": 7.7,
+   "ingest_hz_per_feed": 9.7,
    "target_hz": 16,
    "full_rate": false,
    "update_ms": {
-    "50": 80.4,
-    "95": 143.1,
-    "99": 219.5
+    "50": 61.5,
+    "95": 116.2,
+    "99": 166.4
    },
    "canary_update_ms_unloaded_client": {
-    "50": 90.6,
-    "95": 174.5,
-    "99": 1910.1
+    "50": 26.2,
+    "95": 63.1,
+    "99": 84.5
    },
    "frame_post_ms": {
-    "50": 78.8,
-    "95": 142.8,
-    "99": 195.7
+    "50": 56.3,
+    "95": 106.7,
+    "99": 167.8
    },
    "tile_ms": {
-    "50": 503.8,
-    "95": 2231.6,
-    "99": 3586.6
+    "50": 545.9,
+    "95": 1958.6,
+    "99": 3083.8
    },
-   "tile_fps_per_screen_tile": 1.4,
-   "ws_msgs_per_s": 692,
-   "requests_per_s": 403,
+   "tile_fps_per_screen_tile": 1.5,
+   "ws_msgs_per_s": 713,
+   "requests_per_s": 438,
    "bound_by": "server",
    "cpu_percent_avg": {
-    "server": 94,
-    "client": 649
+    "server": 87,
+    "client": 715,
+    "busiest_client_process": 81
    },
    "alert_s": {
-    "n": 19,
+    "n": 22,
     "lost": 0,
-    "p50": 0.076,
-    "p95": 0.1188,
-    "max": 0.1188
+    "p50": 0.0284,
+    "p95": 0.0582,
+    "max": 0.0983
    },
    "errors": {}
   },
@@ -106,46 +108,47 @@
    "phones": 200,
    "client_processes": 10,
    "setup_late": false,
-   "ingest_hz_per_feed": 3.2,
+   "ingest_hz_per_feed": 3.0,
    "target_hz": 16,
    "full_rate": false,
    "update_ms": {
-    "50": 189.9,
-    "95": 453.7,
-    "99": 659.0
+    "50": 203.6,
+    "95": 526.4,
+    "99": 688.9
    },
    "canary_update_ms_unloaded_client": {
-    "50": 106.2,
-    "95": 248.4,
-    "99": 254.1
+    "50": 26.2,
+    "95": 50.3,
+    "99": 213.9
    },
    "frame_post_ms": {
-    "50": 163.9,
-    "95": 322.4,
-    "99": 604.2
+    "50": 112.9,
+    "95": 367.9,
+    "99": 589.0
    },
    "tile_ms": {
-    "50": 4122.5,
-    "95": 16342.6,
-    "99": 24652.1
+    "50": 3756.3,
+    "95": 14232.8,
+    "99": 21577.1
    },
    "tile_fps_per_screen_tile": 0.2,
-   "ws_msgs_per_s": 2140,
-   "requests_per_s": 312,
+   "ws_msgs_per_s": 2203,
+   "requests_per_s": 331,
    "bound_by": "server",
    "cpu_percent_avg": {
-    "server": 90,
-    "client": 678
+    "server": 79,
+    "client": 718,
+    "busiest_client_process": 81
    },
    "alert_s": {
-    "n": 20,
+    "n": 22,
     "lost": 0,
-    "p50": 0.0844,
-    "p95": 0.2138,
-    "max": 0.2138
+    "p50": 0.0282,
+    "p95": 0.0467,
+    "max": 0.0472
    },
    "errors": {
-    "ConnectError": 32
+    "RemoteProtocolError": 1
    }
   }
  },

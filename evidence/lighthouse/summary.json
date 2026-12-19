@@ -10,7 +10,7 @@
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/login",
+   "final_url": "http://127.0.0.1:50307/login",
    "lighthouse": "12.8.2"
   },
   "ops-en": {
@@ -20,7 +20,7 @@
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/ops",
+   "final_url": "http://127.0.0.1:50307/ops",
    "lighthouse": "12.8.2"
   },
   "field-en": {
@@ -30,7 +30,7 @@
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/field",
+   "final_url": "http://127.0.0.1:50307/field",
    "lighthouse": "12.8.2"
   },
   "login-te": {
@@ -40,17 +40,17 @@
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/login",
+   "final_url": "http://127.0.0.1:50307/login",
    "lighthouse": "12.8.2"
   },
   "ops-te": {
    "accessibility": 100,
    "best-practices": 100,
-   "performance": 96,
+   "performance": 100,
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/ops",
+   "final_url": "http://127.0.0.1:50307/ops",
    "lighthouse": "12.8.2"
   },
   "field-te": {
@@ -60,7 +60,7 @@
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/field",
+   "final_url": "http://127.0.0.1:50307/field",
    "lighthouse": "12.8.2"
   },
   "login-hi": {
@@ -70,17 +70,17 @@
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/login",
+   "final_url": "http://127.0.0.1:50307/login",
    "lighthouse": "12.8.2"
   },
   "ops-hi": {
    "accessibility": 100,
    "best-practices": 100,
-   "performance": 97,
+   "performance": 100,
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/ops",
+   "final_url": "http://127.0.0.1:50307/ops",
    "lighthouse": "12.8.2"
   },
   "field-hi": {
@@ -90,14 +90,14 @@
    "seo": 100,
    "lang_file_loaded": true,
    "a11y_failures": [],
-   "final_url": "http://127.0.0.1:54553/field",
+   "final_url": "http://127.0.0.1:50307/field",
    "lighthouse": "12.8.2"
   }
  },
  "min": {
   "accessibility": 100,
   "best-practices": 100,
-  "performance": 96,
+  "performance": 98,
   "seo": 100
  },
  "all_languages_loaded": true

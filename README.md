@@ -71,7 +71,7 @@ Without Docker, use Python 3.12 with `pip install -r requirements.txt`. Then run
 | Early warning | median **1.6 min** before the limit is crossed; **29 %** warned ≥2 min ahead (our target was ≥2 min, missed); **0/49** false alarms on steady crowds | same |
 | Alert reaches control room | **< 1 s** in tests (spec 5 s); 0.09 s measured live | `tests/test_ops_flow.py` |
 | Task reaches field phone | **< 1 s** in tests (spec 10 s); 35 ms measured live | `tests/test_ops_flow.py` |
-| Wrong role gets 403 | every route × every role, **156 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
+| Wrong role gets 403 | every route × every role, **155 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
 | Alerts under load | p95 **0.01 s** (3 feeds, 5 screens, 20 phones), **0.04 s** (10 feeds, 20 screens, 100 phones), **0.09 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
 | Phone screens | Lighthouse at 360 px with live content, 3 pages × en/te/hi: accessibility **100**, best practices **100**, SEO **100**, performance ≥ **96** | `scripts/lighthouse_audit.py` → `evidence/lighthouse/` |
 | Test coverage | **71 %** of `src/` + `vision_worker.py` (spec 60 %) | `pytest --cov` |

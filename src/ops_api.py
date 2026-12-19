@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from src.alerts import AlertEngine, AlertError, SAFE_DENSITY, RANK
@@ -411,6 +411,22 @@ def proof():
 
 
 # ----------------------------------------------------------------- pages
+@router.get("/ops")
+def ops_page():
+    return FileResponse(ROOT / "static" / "ops" / "index.html")
+
+
+@router.get("/field")
+def field_page():
+    return FileResponse(ROOT / "static" / "field" / "index.html")
+
+
+@router.get("/field/sw.js")
+def field_sw():
+    return FileResponse(ROOT / "static" / "field" / "sw.js", media_type="application/javascript",
+                        headers={"Service-Worker-Allowed": "/field"})
+
+
 # ----------------------------------------------------------------- websocket
 @router.websocket("/ws")
 async def ws(websocket: WebSocket):

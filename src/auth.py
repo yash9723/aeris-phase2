@@ -50,6 +50,7 @@ POLICY = [
 
     # dashboard + read APIs
     ({"GET"}, r"/", STAFF),
+    ({"GET"}, r"/ops", STAFF),
     ({"GET"}, r"/cameras", STAFF),
     ({"GET"}, r"/forecast/history\.csv", STAFF),
     ({"GET"}, r"/api/notifications", STAFF),

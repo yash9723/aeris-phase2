@@ -105,8 +105,9 @@ mission_control_store = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _stream_state_monitor
-    _stream_state_monitor = build_stream_state_monitor()
-    _stream_state_monitor.start()
+    if os.getenv("AERIS_NO_MEDIAMTX") != "1":         # no MediaMTX in this setup: nothing to poll
+        _stream_state_monitor = build_stream_state_monitor()
+        _stream_state_monitor.start()
     _health_watch_stop.clear()
     health_thread = threading.Thread(target=_health_watch_loop, name="stream-health-watch", daemon=True)
     health_thread.start()
@@ -118,7 +119,8 @@ async def lifespan(app: FastAPI):
         renotify_stop.set()
         await renotify_task
         _health_watch_stop.set()
-        _stream_state_monitor.stop()
+        if _stream_state_monitor is not None:
+            _stream_state_monitor.stop()
         abr_manager.stop_all()
         print("[LITE SERVER] Shutting down. Terminating managed child processes...")
         for pid, p in list(running_processes.items()):

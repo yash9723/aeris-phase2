@@ -17,6 +17,8 @@ os.environ.update({
     "WORKER_TOKEN": "test-worker-token",
     "DEMO_PASSWORD": "test-demo-pass-123",
     "AERIS_NO_MEDIAMTX": "1",             # never download/start a media server in tests
+    # blank, so a developer's real .env can't overwrite the test users via ensure_env_accounts
+    **{f"{p}_{k}": "" for p in ("ADMIN", "VIEWER") for k in ("PASSWORD", "PASSWORD_HASH")},
 })
 
 DEMO_PASSWORD = os.environ["DEMO_PASSWORD"]

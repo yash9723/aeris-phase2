@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "marked": "^15.0.12",
+    "mermaid": "^11.17.2"
+  }
+}

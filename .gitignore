@@ -66,3 +66,6 @@ test-results/
 mediamtx.exe
 mediamtx_*.zip
 logs/
+
+# submission build outputs (scripts/build_docs_pdf.py, package step)
+dist/

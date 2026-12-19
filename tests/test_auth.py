@@ -18,8 +18,8 @@ anon = TestClient(lite_server.app)
 
 
 @pytest.mark.req("R4.1")
-@pytest.mark.parametrize("user,role,home", [("operator1", "operator", "/ops"), ("supervisor1", "supervisor", "/ops"),
-                                            ("field1", "field_staff", "/field"), ("admin1", "admin", "/ops")])
+@pytest.mark.parametrize("user,role,home", [("operator1", "operator", "/"), ("supervisor1", "supervisor", "/"),
+                                            ("field1", "field_staff", "/"), ("admin1", "admin", "/admin")])
 def test_each_role_logs_in_to_its_home(user, role, home):
     c = TestClient(lite_server.app)
     r = c.post("/login", json={"username": user, "password": DEMO_PASSWORD})
@@ -31,14 +31,14 @@ def test_each_role_logs_in_to_its_home(user, role, home):
 def test_redirect_param_cannot_escalate():
     c = TestClient(lite_server.app)
     r = c.post("/login", json={"username": "field1", "password": DEMO_PASSWORD, "redirect": "/admin"})
-    assert r.json()["redirect"] == "/field"
+    assert r.json()["redirect"] == "/"
     r = c.post("/login", json={"username": "operator1", "password": DEMO_PASSWORD, "redirect": "https://evil.example/x"})
-    assert r.json()["redirect"] == "/ops"
+    assert r.json()["redirect"] == "/"
 
 
 @pytest.mark.req("R4.1")
 def test_unauthenticated_html_goes_to_login_api_gets_401():
-    r = anon.get("/ops", headers={"accept": "text/html"}, follow_redirects=False)
+    r = anon.get("/", headers={"accept": "text/html"}, follow_redirects=False)
     assert r.status_code in (303, 307) and "/login" in r.headers["location"]
     assert anon.get("/api/alerts").status_code == 401
 
@@ -75,7 +75,9 @@ def test_failed_login_is_audited_without_the_password():
 
 
 @pytest.mark.req("R4.2")
-def test_login_brute_force_gets_429_with_retry_after():
+def test_login_brute_force_gets_429_with_retry_after(monkeypatch):
+    # frozen clock: 6 bcrypt checks take ~2 s and could otherwise straddle a minute window
+    monkeypatch.setattr(lite_server.rate_limiter, "clock", lambda: 1_000_020.0)
     c = TestClient(lite_server.app)
     codes = [c.post("/login", json={"username": "admin1", "password": f"nope{i}"}).status_code for i in range(6)]
     assert codes[:5] == [401] * 5 and codes[5] == 429

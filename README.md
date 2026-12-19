@@ -2,9 +2,11 @@
 
 Team **HWA26-FGDS "Git Push Kar na Bhai"** · HackWithAditya Level 2 · CodeForge
 
-AERIS watches three camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and alerts the control room before a zone becomes unsafe. A supervisor can send a task to a volunteer's phone in under a second. Everything works in English, Telugu and Hindi. Faces are blurred and never identified.
+AERIS watches camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises alerts before a zone becomes unsafe. Faces are blurred and never identified. The user interface is the Phase 1 **AP Police Drone Monitoring Portal**, with all **60 drone stations** on the dashboard and in the admin analytics.
 
-Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists every check with the number measured, and the admin **/proof** page shows the same data live.
+> **UI rollback, 19 Dec 2026.** The Phase 2 control room (`/ops`), field phone app (`/field`) and English/Telugu/Hindi files were removed, and the Phase 1 portal is the UI again. The backend (vision worker, zone counts, forecasts, alerts, tasks, roles, audit log) is unchanged and still tested. Checks that needed the removed UI now fail in [EVIDENCE.md](EVIDENCE.md) and say why. The Phase 2 UI is kept at the git tag `phase2-final`.
+
+Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists every check with the number measured, and `/api/proof` (admin) returns the same data as JSON.
 
 ## Architecture
 
@@ -37,9 +39,8 @@ flowchart LR
   GATE --> FC --> AE --> DB
   AE --> WS
   GATE --> AUD
-  WS --> OPS["/ops control room · operator, supervisor, admin<br/>feed grid · alerts · dispatch · report · audit · proof"]
-  WS --> FIELD["/field phone app (PWA) · field staff<br/>task · voice · vibration"]
-  OPS & FIELD --- L10N[English · తెలుగు · हिन्दी · icons + colour + voice · 360 px · 4-step onboarding]
+  GATE --> PORTAL["Phase 1 drone portal · / dashboard, 60 drone stations<br/>/admin · feed manager · drone analytics · recordings"]
+  WS --> API["alerts · tasks · report APIs (no Phase 2 screens)"]
 ```
 
 The worker runs DM-Count on all three feeds in one fp16 batch and sums the density map inside each zone polygon. Dividing by the zone's area in m² gives people/m². Alert levels use Fruin's crowd-safety scale: each zone has a safe density (3.5 p/m² on steps, lower near water and on roads), and watch / warning / critical start at 0.7×, 1.0× and 1.4× that value. A forecast that will cross the safe level raises a *forecast* alert before the density itself does. Unacknowledged alerts repeat every 2 minutes until someone acknowledges them with a note.
@@ -48,12 +49,12 @@ The worker runs DM-Count on all three feeds in one fp16 batch and sums the densi
 
 ```bash
 python scripts/init_env.py          # writes .env with random secrets; prints the demo password once
-docker compose up --build           # http://localhost:8000/ops  (control room) · /field (phone app)
+docker compose up --build           # http://localhost:8000/  (dashboard, 60 drone stations) · /admin
 docker compose --profile gpu up --build   # + live analysis of the 3 demo feeds on an NVIDIA GPU
 docker compose --profile cpu up --build   # same on CPU (slow, a few fps)
 ```
 
-The demo users are fictional: `operator1`, `supervisor1`, `field1`, `field2` and `admin1`. They share the password `init_env.py` printed. On a phone, open `/field` and "Add to home screen" to install the field app.
+The demo users are fictional: `operator1`, `supervisor1`, `field1`, `field2` and `admin1`. They share the password `init_env.py` printed. Admins land on `/admin`, everyone else on `/`. Field staff can log in but have no page in the Phase 1 portal.
 
 **Model weights** are not in git (86 MB). The workers need them in `dm_count/pretrained_models/`:
 - `model_nwpu.pth`: DM-Count VGG19 trained on NWPU-Crowd, from the authors' release ([cvlab-stonybrook/DM-Count](https://github.com/cvlab-stonybrook/DM-Count)). sha256 `f2a0c92ac22b5c6aee08b59ad9f002561e75da07555b58c20dd699db8aac59b2`
@@ -70,10 +71,10 @@ Without Docker, use Python 3.12 with `pip install -r requirements.txt`. Then run
 | 5 / 10 min forecast | 5 min beats "no change" by 5.7 %; **10 min is 2.7 % worse**. Simulation with our real counting errors | `eval/forecast_backtest.py` |
 | Early warning | median **1.6 min** before the limit is crossed; **29 %** warned ≥2 min ahead (our target was ≥2 min, missed); **0/49** false alarms on steady crowds | same |
 | Alert reaches control room | **< 1 s** in tests (spec 5 s); 0.09 s measured live | `tests/test_ops_flow.py` |
-| Task reaches field phone | **< 1 s** in tests (spec 10 s); 35 ms measured live | `tests/test_ops_flow.py` |
+| Task reaches field staff | **< 1 s** over the WebSocket API in tests (spec 10 s). No phone page since the rollback, so R3.2 is marked failing | `tests/test_ops_flow.py` |
+| All 60 drone stations | dashboard shows 60 tiles; admin analytics shows "60 PS Stations" and 60 rows, in a real browser | `tests/test_e2e_browser.py` |
 | Wrong role gets 403 | every route × every role, **155 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
 | Alerts under load | p95 **0.01 s** (3 feeds, 5 screens, 20 phones), **0.04 s** (10 feeds, 20 screens, 100 phones), **0.09 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
-| Phone screens | Lighthouse at 360 px with live content, 3 pages × en/te/hi: accessibility **100**, best practices **100**, SEO **100**, performance ≥ **96** | `scripts/lighthouse_audit.py` → `evidence/lighthouse/` |
 | Test coverage | **71 %** of `src/` + `vision_worker.py` (spec 60 %) | `pytest --cov` |
 
 **Capacity limit.** One server worker keeps up fully with the demo setup (3 feeds at 16 updates/s). At 10 feeds and 20 control-room screens, the server is the limit: ingest drops to about 10 updates/s per feed and live tiles to about 1.5 frames/s, and an idle test client queues almost as long as the loaded ones. Alerts still arrive in under 0.1 s, because each update carries the full zone density and a separate, unloaded probe times them. A bigger event needs video through the Phase-1 MediaMTX path, not JPEG polling. At 20 feeds the run is **inconclusive** about the cause: the server and every load process sat near 80 % of a core on the same laptop, so the machine itself was full. A separate load machine would settle it. The pass/fail is on alerts alone.
@@ -97,9 +98,9 @@ We report the forecast honestly. Even a perfect counter with an undamped trend w
 python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/coverage.json
 python scripts/build_proof.py       # → evidence/proof.json (/proof page) + EVIDENCE.md
 python eval/load_test.py            # 3 load stages, ~4 min → evidence/load_test.json
-python scripts/lighthouse_audit.py  # 9 Lighthouse runs at 360 px (needs Node) → evidence/lighthouse/
-python scripts/capture_screenshots.py  # live GPU run + labelled drill surge → screenshots/ (each demo step)
 ```
+
+`scripts/lighthouse_audit.py` and `scripts/capture_screenshots.py` drive the removed Phase 2 pages, so they only work on the `phase2-final` tag, along with `evidence/lighthouse/` and `screenshots/`.
 
 Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_proof.py` combines their results with the measured files, so the evidence table is never written by hand.
 
@@ -113,4 +114,6 @@ Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_pro
 | M4 Security (R4) | Bhavya | [docs/modules/M4_security.md](docs/modules/M4_security.md) |
 | M5 Access and language (R5) | Akanksha | [docs/modules/M5_access_language.md](docs/modules/M5_access_language.md) |
 
-The Phase-1 drone portal (MediaMTX live ingest, mission control) still works. See [docs/PHASE1_README.md](docs/PHASE1_README.md) and `docker compose --profile live --profile prod`.
+M5's screens (languages, phone layout, onboarding) and M3's phone app were removed in the 19 Dec rollback; they are at the `phase2-final` tag.
+
+Live drone video in the portal needs MediaMTX: see [docs/PHASE1_README.md](docs/PHASE1_README.md) and `docker compose --profile live --profile prod`.

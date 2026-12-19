@@ -117,9 +117,3 @@ def test_proof_shows_live_alert_latency(login, monkeypatch):
     assert "checks" in p and isinstance(p["feeds"], list)
 
 
-def test_pages_and_service_worker_scope(login):
-    op, field = login("operator"), login("field_staff")
-    assert "<html" in op.get("/ops").text.lower()
-    assert "<html" in field.get("/field").text.lower()
-    sw = field.get("/field/sw.js")
-    assert sw.headers["service-worker-allowed"] == "/field" and "javascript" in sw.headers["content-type"]

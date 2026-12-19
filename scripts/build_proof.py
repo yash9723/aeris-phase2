@@ -138,10 +138,18 @@ CHECKS = [
 ]
 
 
+# The Phase 2 control room, field phone app and en/te/hi files were removed on 19 Dec 2026 (back to the
+# Phase 1 drone portal). These checks needed that UI, so they fail until it returns; the backend APIs remain.
+UI_REMOVED = {"R1.4", "R3.2", "R5.1", "R5.2", "R5.3", "R5.3b", "R5.4", "NFR.3"}
+
+
 def main():
     checks = []
     for cid, title, judge in CHECKS:
-        passed, measured, evidence = judge()
+        if cid in UI_REMOVED:
+            passed, measured, evidence = False, "UI removed: rolled back to the Phase 1 drone portal on 19 Dec 2026", "git show bc4f489"
+        else:
+            passed, measured, evidence = judge()
         checks.append({"id": cid, "title": title, "passed": passed, "measured": measured, "evidence": evidence})
     out = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "passed": sum(c["passed"] for c in checks),
            "total": len(checks), "checks": checks}
@@ -153,7 +161,7 @@ def main():
              "| Req | Check | Result | Measured | Evidence |", "|---|---|---|---|---|"]
     lines += [f"| {c['id']} | {c['title']} | {'PASS' if c['passed'] else '**FAIL**'} | {c['measured']} | `{c['evidence']}` |"
               for c in checks]
-    lines += ["", "Screenshots of each step from a live GPU run: `screenshots/` (`python scripts/capture_screenshots.py`).", ""]
+    lines += ["", "`screenshots/` shows the Phase 2 control room and field app as they were before the 19 Dec rollback to the Phase 1 portal.", ""]
     with open(os.path.join(ROOT, "EVIDENCE.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
     print(f"{out['passed']}/{out['total']} checks pass")

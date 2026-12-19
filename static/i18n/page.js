@@ -9,8 +9,8 @@ window.aerisLang = () => lang;
 const pending = new Set();
 // Polls re-render with innerHTML; re-translate whatever was just added so text does not fall back to English.
 new MutationObserver(muts => {
-  for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1) pending.add(n);
-  if (pending.size) requestAnimationFrame(() => { const l = [...pending]; pending.clear(); l.forEach(n => n.isConnected && apply(n)); });
+  for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1) pending.add(n.parentElement || document); // parent: apply() skips the root node itself
+  if (pending.size) requestAnimationFrame(() => { const l = [...pending]; pending.clear(); l.forEach(n => (n === document || n.isConnected) && apply(n)); });
 }).observe(document.documentElement, { childList: true, subtree: true });
 
 document.addEventListener("DOMContentLoaded", () => {

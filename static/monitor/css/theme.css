@@ -226,3 +226,10 @@ body.login-page { background: linear-gradient(rgba(8, 22, 48, 0.25), rgba(8, 22,
 html[lang="te"] body, html[lang="hi"] body { line-height: 1.6; }
 .header .lang-picker { color: #fff; background: rgba(255,255,255,.14); }
 .header .lang-picker option { color: #0b1f3a; background: #fff; }
+/* Status words are CSS content, so translate them per page language */
+html[lang="te"] .tile .tile__status-dot::after { content: "ఆఫ్‌లైన్"; }
+html[lang="te"] .tile[data-status="online"] .tile__status-dot::after { content: "లైవ్"; }
+html[lang="te"] .tile[data-status="connecting"] .tile__status-dot::after, html[lang="te"] .tile[data-status="reconnecting"] .tile__status-dot::after { content: "కనెక్ట్ అవుతోంది"; }
+html[lang="hi"] .tile .tile__status-dot::after { content: "ऑफ़लाइन"; }
+html[lang="hi"] .tile[data-status="online"] .tile__status-dot::after { content: "लाइव"; }
+html[lang="hi"] .tile[data-status="connecting"] .tile__status-dot::after, html[lang="hi"] .tile[data-status="reconnecting"] .tile__status-dot::after { content: "कनेक्ट हो रहा है"; }

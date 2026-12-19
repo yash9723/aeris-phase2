@@ -71,7 +71,7 @@ Without Docker, use Python 3.12 with `pip install -r requirements.txt`. Then run
 | 5 / 10 min forecast | 5 min beats "no change" by 5.7 %; **10 min is 2.7 % worse**. Simulation with our real counting errors | `eval/forecast_backtest.py` |
 | Early warning | median **1.6 min** before the limit is crossed; **29 %** warned ≥2 min ahead (our target was ≥2 min, missed); **0/49** false alarms on steady crowds | same |
 | Alert reaches control room | **< 1 s** in tests (spec 5 s); 0.09 s measured live | `tests/test_ops_flow.py` |
-| Task reaches field staff | **< 1 s** over the WebSocket API in tests (spec 10 s). No phone page since the rollback, so R3.2 is marked failing | `tests/test_ops_flow.py` |
+| Task reaches field staff | **< 1 s** over the WebSocket API in tests (spec 10 s). EVIDENCE.md predates the restore and still marks R3.2 failing | `tests/test_ops_flow.py` |
 | All 60 drone stations | dashboard shows 60 tiles; admin analytics shows "60 PS Stations" and 60 rows, in a real browser | `tests/test_e2e_browser.py` |
 | Wrong role gets 403 | every route × every role, **155 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
 | Alerts under load | p95 **0.01 s** (3 feeds, 5 screens, 20 phones), **0.04 s** (10 feeds, 20 screens, 100 phones), **0.09 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
@@ -101,7 +101,7 @@ python eval/load_test.py            # 3 load stages, ~4 min → evidence/load_te
 python scripts/capture_screenshots.py  # portal pages from a real server run → screenshots/
 ```
 
-`scripts/lighthouse_audit.py` drives the removed Phase 2 pages, so it only works on commit `1b4da76`, along with `evidence/lighthouse/`.
+`scripts/lighthouse_audit.py` drives the Phase 2 pages (`/ops`, `/field`); `evidence/lighthouse/` was measured on commit `1b4da76` and has not been re-run on this branch.
 
 Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_proof.py` combines their results with the measured files, so the evidence table is never written by hand.
 
@@ -115,6 +115,6 @@ Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_pro
 | M4 Security (R4) | Bhavya | [docs/modules/M4_security.md](docs/modules/M4_security.md) |
 | M5 Access and language (R5) | Akanksha | [docs/modules/M5_access_language.md](docs/modules/M5_access_language.md) |
 
-M5's screens (languages, phone layout, onboarding) and M3's phone app were removed in the 19 Dec rollback; they are in commit `1b4da76`.
+M5 screens (languages, phone layout, onboarding) and the M3 phone app are back in `static/ops`, `static/field` and `static/i18n`; their evidence was measured on commit `1b4da76`.
 
 Live drone video in the portal needs MediaMTX: see [docs/PHASE1_README.md](docs/PHASE1_README.md) and `docker compose --profile live --profile prod`.

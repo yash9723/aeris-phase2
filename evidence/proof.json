@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-19T11:00:58",
-  "passed": 20,
-  "total": 20,
+  "generated_at": "2026-12-19T11:33:34",
+  "passed": 22,
+  "total": 22,
   "checks": [
     {
       "id": "R1.1",
@@ -63,8 +63,8 @@
       "id": "R3.2",
       "title": "Field task reaches the phone in under 10 s",
       "passed": true,
-      "measured": "3/3 tests pass",
-      "evidence": "tests/test_alerts.py, tests/test_ops_edges.py, tests/test_ops_flow.py"
+      "measured": "4/4 tests pass",
+      "evidence": "tests/test_alerts.py, tests/test_e2e_browser.py, tests/test_ops_edges.py, tests/test_ops_flow.py"
     },
     {
       "id": "R3.3",
@@ -98,7 +98,7 @@
       "id": "R4.3",
       "title": "bcrypt passwords, secrets in .env, no leaks",
       "passed": true,
-      "measured": "5/5 tests pass",
+      "measured": "6/6 tests pass",
       "evidence": "tests/test_auth.py"
     },
     {
@@ -123,6 +123,13 @@
       "evidence": "tests/test_i18n.py"
     },
     {
+      "id": "R5.3",
+      "title": "Usable on a 360 px phone screen (no sideways scrolling)",
+      "passed": true,
+      "measured": "1/1 tests pass",
+      "evidence": "tests/test_e2e_browser.py"
+    },
+    {
       "id": "R5.4",
       "title": "Onboarding in 5 steps or fewer, replayable",
       "passed": true,
@@ -142,9 +149,16 @@
       "passed": true,
       "measured": "71.1% line coverage of src/ + vision_worker (spec 60, target 70)",
       "evidence": "evidence/coverage.json"
+    },
+    {
+      "id": "NFR.3",
+      "title": "End-to-end in a real browser: alert -> ack -> dispatch -> phone",
+      "passed": true,
+      "measured": "1/1 tests pass",
+      "evidence": "tests/test_e2e_browser.py"
     }
   ],
   "not_automated": [
-    "R1.4 grid view, R5.3 360 px + Lighthouse: see screenshots/ and evidence/lighthouse/"
+    "R1.4 grid view and Lighthouse score: see screenshots/ and evidence/lighthouse/"
   ]
 }

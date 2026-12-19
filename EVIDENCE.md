@@ -1,6 +1,6 @@
 # AERIS Phase 2: evidence
 
-Generated 2026-12-19T11:00:58 by `scripts/build_proof.py` from test results and measured artefacts. **20/20 checks pass.** Rows marked SIMULATED use a labelled simulation.
+Generated 2026-12-19T11:33:34 by `scripts/build_proof.py` from test results and measured artefacts. **22/22 checks pass.** Rows marked SIMULATED use a labelled simulation.
 
 | Req | Check | Result | Measured | Evidence |
 |---|---|---|---|---|
@@ -12,17 +12,19 @@ Generated 2026-12-19T11:00:58 by `scripts/build_proof.py` from test results and 
 | R2.3 | Forecast alert fires before the limit is crossed | PASS | 2/2 tests pass · SIMULATED: median lead 1.63 min, 29% warned >=2 min ahead, steady false alarms 0/49 | `tests/test_alerts.py, tests/test_ops_flow.py, evidence/forecast_backtest.json` |
 | R2.4 | Flow arrows show movement, drone drift removed | PASS | 1/1 tests pass | `tests/test_flow.py` |
 | R3.1 | Acknowledge with note; repeat every 2 min until acked | PASS | 8/8 tests pass | `tests/test_alerts.py, tests/test_ops_edges.py, tests/test_ops_flow.py` |
-| R3.2 | Field task reaches the phone in under 10 s | PASS | 3/3 tests pass | `tests/test_alerts.py, tests/test_ops_edges.py, tests/test_ops_flow.py` |
+| R3.2 | Field task reaches the phone in under 10 s | PASS | 4/4 tests pass | `tests/test_alerts.py, tests/test_e2e_browser.py, tests/test_ops_edges.py, tests/test_ops_flow.py` |
 | R3.3 | Event report with peaks and alert times | PASS | 2/2 tests pass | `tests/test_alerts.py, tests/test_ops_flow.py` |
 | R3.4 | No face recognition; faces blurred | PASS | 1/1 tests pass | `tests/test_ops_flow.py` |
 | R4.1 | Four roles; wrong role gets 403 (route x role matrix) | PASS | 11/11 tests pass | `tests/test_auth.py, tests/test_ops_flow.py, tests/test_rbac_matrix.py` |
 | R4.2 | Input validation (422) and rate limits (429) | PASS | 8/8 tests pass | `tests/test_auth.py` |
-| R4.3 | bcrypt passwords, secrets in .env, no leaks | PASS | 5/5 tests pass | `tests/test_auth.py` |
+| R4.3 | bcrypt passwords, secrets in .env, no leaks | PASS | 6/6 tests pass | `tests/test_auth.py` |
 | R4.4 | Append-only audit log, admin only | PASS | 3/3 tests pass | `tests/test_auth.py` |
 | R5.1 | English, Telugu, Hindi complete | PASS | 3/3 tests pass | `tests/test_i18n.py` |
 | R5.2 | Alerts use icon + colour + voice | PASS | 1/1 tests pass | `tests/test_i18n.py` |
+| R5.3 | Usable on a 360 px phone screen (no sideways scrolling) | PASS | 1/1 tests pass | `tests/test_e2e_browser.py` |
 | R5.4 | Onboarding in 5 steps or fewer, replayable | PASS | 1/1 tests pass | `tests/test_i18n.py` |
 | NFR.1 | Alert reaches the control room in under 5 s (target 1 s) | PASS | 2/2 tests pass | `tests/test_ops_edges.py, tests/test_ops_flow.py` |
 | NFR.2 | Test coverage at least 60% | PASS | 71.1% line coverage of src/ + vision_worker (spec 60, target 70) | `evidence/coverage.json` |
+| NFR.3 | End-to-end in a real browser: alert -> ack -> dispatch -> phone | PASS | 1/1 tests pass | `tests/test_e2e_browser.py` |
 
-Not automated: R1.4 grid view, R5.3 360 px + Lighthouse: see screenshots/ and evidence/lighthouse/
+Not automated: R1.4 grid view and Lighthouse score: see screenshots/ and evidence/lighthouse/

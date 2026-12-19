@@ -33,7 +33,7 @@
     "R2.3"
    ],
    "outcome": "passed",
-   "seconds": 0.001
+   "seconds": 0.0
   },
   "tests/test_alerts.py::test_dispatch_and_task_ownership": {
    "req": [
@@ -54,42 +54,42 @@
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.246
+   "seconds": 0.222
   },
   "tests/test_auth.py::test_each_role_logs_in_to_its_home[supervisor1-supervisor-/]": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.247
+   "seconds": 0.219
   },
-  "tests/test_auth.py::test_each_role_logs_in_to_its_home[field1-field_staff-/]": {
+  "tests/test_auth.py::test_each_role_logs_in_to_its_home[field1-field_staff-/field]": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.236
+   "seconds": 0.227
   },
   "tests/test_auth.py::test_each_role_logs_in_to_its_home[admin1-admin-/admin]": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.248
+   "seconds": 0.222
   },
   "tests/test_auth.py::test_redirect_param_cannot_escalate": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.457
+   "seconds": 0.442
   },
   "tests/test_auth.py::test_unauthenticated_html_goes_to_login_api_gets_401": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.011
+   "seconds": 0.012
   },
   "tests/test_auth.py::test_passwords_are_bcrypt_never_plain": {
    "req": [
@@ -103,77 +103,77 @@
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.262
+   "seconds": 0.242
   },
   "tests/test_auth.py::test_failed_login_is_audited_without_the_password": {
    "req": [
     "R4.4"
    ],
    "outcome": "passed",
-   "seconds": 0.224
+   "seconds": 0.228
   },
   "tests/test_auth.py::test_login_brute_force_gets_429_with_retry_after": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 1.113
+   "seconds": 1.132
   },
   "tests/test_auth.py::test_api_flood_gets_429": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 1.856
+   "seconds": 1.828
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/ack-body0]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.226
+   "seconds": 0.223
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/ack-body1]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.226
+   "seconds": 0.224
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/ack-body2]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.228
+   "seconds": 0.225
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/dispatch-body3]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.222
+   "seconds": 0.219
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/dispatch-body4]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.222
+   "seconds": 0.219
   },
   "tests/test_auth.py::test_user_create_validates": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.47
+   "seconds": 0.459
   },
   "tests/test_auth.py::test_no_secret_or_hash_leaks_in_responses": {
    "req": [
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.266
+   "seconds": 0.278
   },
   "tests/test_auth.py::test_unhandled_errors_are_generic": {
    "req": [
@@ -187,28 +187,51 @@
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.088
+   "seconds": 0.095
   },
   "tests/test_auth.py::test_audit_log_is_append_only": {
    "req": [
     "R4.4"
    ],
    "outcome": "passed",
-   "seconds": 0.038
+   "seconds": 0.037
   },
   "tests/test_auth.py::test_admin_sees_audit_others_do_not": {
    "req": [
     "R4.4"
    ],
    "outcome": "passed",
-   "seconds": 0.917
+   "seconds": 0.899
   },
   "tests/test_auth.py::test_init_env_generates_fresh_secrets_and_never_overwrites": {
    "req": [
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.025
+   "seconds": 0.03
+  },
+  "tests/test_e2e_browser.py::test_alert_ack_dispatch_reaches_phone_in_browser": {
+   "req": [
+    "NFR.3",
+    "R5.3",
+    "R3.2"
+   ],
+   "outcome": "passed",
+   "seconds": 1.695
+  },
+  "tests/test_e2e_browser.py::test_alarm_waiting_at_page_load_plays_on_first_tap": {
+   "req": [
+    "R5.2"
+   ],
+   "outcome": "passed",
+   "seconds": 1.443
+  },
+  "tests/test_e2e_browser.py::test_control_room_shows_feeds_as_a_grid": {
+   "req": [
+    "R1.4"
+   ],
+   "outcome": "passed",
+   "seconds": 3.31
   },
   "tests/test_flow.py::test_arrows_follow_the_moving_group_and_ignore_camera_drift": {
    "req": [
@@ -216,6 +239,41 @@
    ],
    "outcome": "passed",
    "seconds": 0.017
+  },
+  "tests/test_i18n.py::test_same_keys_same_placeholders_real_script[te]": {
+   "req": [
+    "R5.1"
+   ],
+   "outcome": "passed",
+   "seconds": 0.002
+  },
+  "tests/test_i18n.py::test_same_keys_same_placeholders_real_script[hi]": {
+   "req": [
+    "R5.1"
+   ],
+   "outcome": "passed",
+   "seconds": 0.002
+  },
+  "tests/test_i18n.py::test_every_key_the_ui_uses_exists": {
+   "req": [
+    "R5.1"
+   ],
+   "outcome": "passed",
+   "seconds": 0.011
+  },
+  "tests/test_i18n.py::test_onboarding_has_at_most_five_steps_and_is_replayable": {
+   "req": [
+    "R5.4"
+   ],
+   "outcome": "passed",
+   "seconds": 0.002
+  },
+  "tests/test_i18n.py::test_alerts_use_icon_colour_and_voice": {
+   "req": [
+    "R5.2"
+   ],
+   "outcome": "passed",
+   "seconds": 0.002
   },
   "tests/test_ops_edges.py::test_ack_resolve_lifecycle_and_error_codes": {
    "req": [
@@ -229,35 +287,35 @@
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.298
+   "seconds": 0.301
   },
   "tests/test_ops_edges.py::test_field_phone_gets_open_tasks_again_after_reconnect": {
    "req": [
     "R3.2"
    ],
    "outcome": "passed",
-   "seconds": 0.747
+   "seconds": 0.743
   },
   "tests/test_ops_edges.py::test_proof_shows_live_alert_latency": {
    "req": [
     "NFR.1"
    ],
    "outcome": "passed",
-   "seconds": 0.237
+   "seconds": 0.238
   },
   "tests/test_ops_flow.py::test_zones_carry_capacity_and_density": {
    "req": [
     "R1.2"
    ],
    "outcome": "passed",
-   "seconds": 0.25
+   "seconds": 0.237
   },
   "tests/test_ops_flow.py::test_vision_ingest_rejects_callers_without_token": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.012
+   "seconds": 0.009
   },
   "tests/test_ops_flow.py::test_alert_reaches_control_room_under_one_second_and_needs_a_note": {
    "req": [
@@ -265,42 +323,42 @@
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.271
+   "seconds": 0.264
   },
   "tests/test_ops_flow.py::test_one_alert_per_zone_no_flood": {
    "req": [
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.367
+   "seconds": 0.353
   },
   "tests/test_ops_flow.py::test_dispatch_reaches_field_phone_under_one_second": {
    "req": [
     "R3.2"
    ],
    "outcome": "passed",
-   "seconds": 0.773
+   "seconds": 0.716
   },
   "tests/test_ops_flow.py::test_forecast_alert_fires_before_the_limit_is_crossed": {
    "req": [
     "R2.3"
    ],
    "outcome": "passed",
-   "seconds": 0.769
+   "seconds": 0.858
   },
   "tests/test_ops_flow.py::test_event_report_has_peaks_and_alert_times": {
    "req": [
     "R3.3"
    ],
    "outcome": "passed",
-   "seconds": 1.028
+   "seconds": 0.973
   },
   "tests/test_ops_flow.py::test_privacy_detection_only_no_face_recognition": {
    "req": [
     "R3.4"
    ],
    "outcome": "passed",
-   "seconds": 0.013
+   "seconds": 0.014
   },
   "tests/test_ops_flow.py::test_websocket_rejects_anonymous": {
    "req": [
@@ -314,7 +372,7 @@
     "NFR.1"
    ],
    "outcome": "passed",
-   "seconds": 0.267
+   "seconds": 0.262
   },
   "tests/test_pipeline_units.py::test_publish_sends_zone_density_and_annotated_frame": {
    "req": [
@@ -335,7 +393,7 @@
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 1.905
+   "seconds": 2.448
   },
   "tests/test_rbac_matrix.py::test_internal_routes_need_worker_token_off_host": {
    "req": [
@@ -349,9 +407,9 @@
     "NFR.1"
    ],
    "outcome": "passed",
-   "seconds": 4.289
+   "seconds": 4.306
   }
  },
- "collected": 276,
+ "collected": 287,
  "failed": 0
 }

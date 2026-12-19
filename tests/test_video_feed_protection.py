@@ -68,6 +68,7 @@ def test_x_real_ip_is_believed_only_from_a_trusted_proxy():
 def test_login_limit_is_per_real_client_not_per_nginx(monkeypatch):
     import lite_server
     monkeypatch.setattr(lite_server, "TRUSTED_PROXIES", lite_server.TRUSTED_PROXIES | {"testclient"})
+    monkeypatch.setattr(lite_server.rate_limiter, "clock", lambda: 1_000_020.0)  # all 6 tries in one minute window
     c = TestClient(lite_server.app)
     bad = {"username": "nobody", "password": "wrong-password"}
     codes = [c.post("/login", json=bad, headers={"X-Real-IP": "203.0.113.1"}).status_code for _ in range(6)]

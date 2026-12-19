@@ -4,9 +4,9 @@ Team **HWA26-FGDS "Git Push Kar na Bhai"** · HackWithAditya Level 2 · CodeForg
 
 AERIS watches camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises alerts before a zone becomes unsafe. Faces are blurred and never identified. The user interface is the **AP Police Drone Monitoring Portal** (all **60 drone stations** on the dashboard and in the admin analytics) plus the Phase 2 control room and field app, in English, Telugu and Hindi.
 
-> **UI restored.** The Phase 2 control room (`/ops`), field phone app (`/field`) and the English/Telugu/Hindi files are back, next to the Phase 1 portal (viewer `/`, admin `/admin`, `/login`), which now uses the current portal theme and has the same three languages. Pick a language with the Language menu on each page; the choice is kept in the browser. [EVIDENCE.md](EVIDENCE.md), `scripts/build_proof.py` and the screenshots still describe the 19 Dec rollback and have not been regenerated.
+> **UI restored.** The Phase 2 control room (`/ops`), field phone app (`/field`) and the English/Telugu/Hindi files are back, next to the Phase 1 portal (viewer `/`, admin `/admin`, `/login`), which now uses the current portal theme and has the same three languages. Pick a language with the Language menu on each page; the choice is kept in the browser.
 
-> **Logins.** Besides the fictional demo users, the same two logins as CCTV_MONITOR work: set `ADMIN_USERNAME`/`ADMIN_PASSWORD` and `VIEWER_USERNAME`/`VIEWER_PASSWORD` (or `*_PASSWORD_HASH`, a SHA-256 hex digest) in `.env`. Admin opens `/admin`; the viewer is a read-only role that opens `/` (dashboard and live video only).
+> **Logins.** Besides the fictional demo users, the same two logins as CCTV_MONITOR work: set `ADMIN_USERNAME`/`ADMIN_PASSWORD` and `VIEWER_USERNAME`/`VIEWER_PASSWORD` (or `*_PASSWORD_HASH`, an unsalted SHA-256 hex digest, weaker than the bcrypt hash a plain password gets) in `.env`. Admin opens `/admin`; the viewer is a read-only role that opens `/` (dashboard and live video only).
 
 Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists every check with the number measured, and `/api/proof` (admin) returns the same data as JSON.
 
@@ -42,7 +42,8 @@ flowchart LR
   AE --> WS
   GATE --> AUD
   GATE --> PORTAL["Phase 1 drone portal · / dashboard, 60 drone stations<br/>/admin · feed manager · drone analytics · recordings"]
-  WS --> API["alerts · tasks · report APIs (no Phase 2 screens)"]
+  WS --> OPS["/ops control room · live tiles, alerts, ack + dispatch, event report"]
+  WS --> FIELD["/field phone app (PWA) · tasks, voice + vibration"]
 ```
 
 The worker runs DM-Count on all three feeds in one fp16 batch and sums the density map inside each zone polygon. Dividing by the zone's area in m² gives people/m². Alert levels use Fruin's crowd-safety scale: each zone has a safe density (3.5 p/m² on steps, lower near water and on roads), and watch / warning / critical start at 0.7×, 1.0× and 1.4× that value. A forecast that will cross the safe level raises a *forecast* alert before the density itself does. Unacknowledged alerts repeat every 2 minutes until someone acknowledges them with a note.
@@ -56,7 +57,7 @@ docker compose --profile gpu up --build   # + live analysis of the 3 demo feeds 
 docker compose --profile cpu up --build   # same on CPU (slow, a few fps)
 ```
 
-The demo users are fictional: `operator1`, `supervisor1`, `field1`, `field2` and `admin1`. They share the password `init_env.py` printed. Admins land on `/admin`, everyone else on `/`. Field staff can log in but have no page in the Phase 1 portal.
+The demo users are fictional: `operator1`, `supervisor1`, `field1`, `field2` and `admin1`. They share the password `init_env.py` printed. Admins land on `/admin`, field staff on `/field`, everyone else on `/`; operators and supervisors open the control room at `/ops`.
 
 **Model weights** are not in git (86 MB). The workers need them in `dm_count/pretrained_models/`:
 - `model_nwpu.pth`: DM-Count VGG19 trained on NWPU-Crowd, from the authors' release ([cvlab-stonybrook/DM-Count](https://github.com/cvlab-stonybrook/DM-Count)). sha256 `f2a0c92ac22b5c6aee08b59ad9f002561e75da07555b58c20dd699db8aac59b2`
@@ -73,7 +74,7 @@ Without Docker, use Python 3.12 with `pip install -r requirements.txt`. Then run
 | 5 / 10 min forecast | 5 min beats "no change" by 5.7 %; **10 min is 2.7 % worse**. Simulation with our real counting errors | `eval/forecast_backtest.py` |
 | Early warning | median **1.6 min** before the limit is crossed; **29 %** warned ≥2 min ahead (our target was ≥2 min, missed); **0/49** false alarms on steady crowds | same |
 | Alert reaches control room | **< 1 s** in tests (spec 5 s); 0.09 s measured live | `tests/test_ops_flow.py` |
-| Task reaches field staff | **< 1 s** over the WebSocket API in tests (spec 10 s). EVIDENCE.md predates the restore and still marks R3.2 failing | `tests/test_ops_flow.py` |
+| Task reaches field staff | **< 1 s** in tests (spec 10 s), including a real browser on a 360 px phone | `tests/test_ops_flow.py`, `tests/test_e2e_browser.py` |
 | All 60 drone stations | dashboard shows 60 tiles; admin analytics shows "60 PS Stations" and 60 rows, in a real browser | `tests/test_e2e_browser.py` |
 | Wrong role gets 403 | every route × every role, **155 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
 | Alerts under load | p95 **0.01 s** (3 feeds, 5 screens, 20 phones), **0.04 s** (10 feeds, 20 screens, 100 phones), **0.09 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
@@ -85,7 +86,7 @@ We report the forecast honestly. Even a perfect counter with an undamped trend w
 
 ## Security and privacy
 
-- Four roles: operator, supervisor, field staff and admin. Every route needs an explicit rule in `src/auth.POLICY`, and anything without one is denied.
+- Five roles: operator, supervisor, field staff, admin and a read-only viewer (dashboard and live video only). Every route needs an explicit rule in `src/auth.POLICY`, and anything without one is denied.
 - Passwords use bcrypt (cost 12). Sessions are HMAC-signed cookies.
 - Logins are limited to 5 attempts, then 429. The API is rate-limited too.
 - Input is validated by pydantic (bad input returns 422). Errors never leak internals.
@@ -103,7 +104,7 @@ python eval/load_test.py            # 3 load stages, ~4 min → evidence/load_te
 python scripts/capture_screenshots.py  # portal pages from a real server run → screenshots/
 ```
 
-`scripts/lighthouse_audit.py` drives the Phase 2 pages (`/ops`, `/field`); `evidence/lighthouse/` was measured on commit `1b4da76` and has not been re-run on this branch.
+`scripts/lighthouse_audit.py` drives the login, `/ops` and `/field` pages at 360 px in all three languages → `evidence/lighthouse/`.
 
 Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_proof.py` combines their results with the measured files, so the evidence table is never written by hand.
 
@@ -117,6 +118,6 @@ Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_pro
 | M4 Security (R4) | Bhavya | [docs/modules/M4_security.md](docs/modules/M4_security.md) |
 | M5 Access and language (R5) | Akanksha | [docs/modules/M5_access_language.md](docs/modules/M5_access_language.md) |
 
-M5 screens (languages, phone layout, onboarding) and the M3 phone app are back in `static/ops`, `static/field` and `static/i18n`; their evidence was measured on commit `1b4da76`.
+M5 screens (languages, phone layout, onboarding) and the M3 phone app are in `static/ops`, `static/field` and `static/i18n`.
 
 Live drone video in the portal needs MediaMTX: see [docs/PHASE1_README.md](docs/PHASE1_README.md) and `docker compose --profile live --profile prod`.

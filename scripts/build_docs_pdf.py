@@ -15,11 +15,16 @@ ROOT = Path(__file__).resolve().parent.parent
 EV = ROOT / "evidence"
 SHOTS = {  # file -> caption (the demo order)
     "02_dashboard_60_drone_stations": "The dashboard lists all 60 drone stations (Rjy and Pushkaralu); each waits for its drone's live stream.",
+    "06_dashboard_in_telugu": "R5: the same dashboard in Telugu, chosen from the Language menu (English, Telugu, Hindi on every page).",
+    "07_control_room_density_alert": "R1-R3: Ghat steps at 5.2 people/m2, over the 3.5 safe limit, raises a critical alert that repeats every 2 min until acknowledged.",
+    "08_acknowledged_and_dispatched": "R3: acknowledged with a note and sent to a field volunteer; delivery time is logged.",
+    "09_field_phone_task_received": "R3: the task arrives on the volunteer's phone (360 px) with zone and place.",
+    "10_field_phone_in_hindi": "R5: the field app in Hindi.",
     "04_admin_drone_analytics_60_stations": "Admin drone analytics: 60 PS Stations, flying hours today and this week.",
     "05_admin_station_table_ends_at_60": "Drone-wise analytics, scrolled to the end: one row per station, DRONE 60 last.",
     "03_admin_feed_manager": "Admin feed manager for the same 60 stations.",
     "01_login": "Sign-in page: viewer or admin; every route checks the role on the server.",
-    "06_operator_gets_403_on_audit_log": "R4: an operator asking for the audit log gets 403.",
+    "11_operator_gets_403_on_audit_log": "R4: an operator asking for the audit log gets 403.",
 }
 
 
@@ -78,7 +83,7 @@ def main():
  .cover {{ height: 250mm; display: flex; flex-direction: column; justify-content: center; }}
  .cover h1 {{ font-size: 34pt; }} .cover p {{ font-size: 13pt; margin: 4px 0; }}
 </style>
-<section class=cover><h1>AERIS Phase 2</h1><p>Drone monitoring portal for 60 stations, with live crowd density, forecasts and alerts</p>
+<section class=cover><h1>AERIS Phase 2</h1><p>Crowd-safety control room for 60 drone stations: live density, forecasts, alerts to field phones, in English, Telugu and Hindi</p>
  <p>HackWithAditya Level 2 · Team <b>Git Push Kar na Bhai</b> · HWA26-FGDS · Hall 2.2, seat 60</p>
  <p>Code: github.com/yash9723/aeris-phase2 (tag <code>phase2-final</code>)</p></section>
 <main class=pb id=readme></main>

@@ -19,7 +19,7 @@ anon = TestClient(lite_server.app)
 
 @pytest.mark.req("R4.1")
 @pytest.mark.parametrize("user,role,home", [("operator1", "operator", "/"), ("supervisor1", "supervisor", "/"),
-                                            ("field1", "field_staff", "/"), ("admin1", "admin", "/admin")])
+                                            ("field1", "field_staff", "/field"), ("admin1", "admin", "/admin")])
 def test_each_role_logs_in_to_its_home(user, role, home):
     c = TestClient(lite_server.app)
     r = c.post("/login", json={"username": user, "password": DEMO_PASSWORD})
@@ -31,7 +31,7 @@ def test_each_role_logs_in_to_its_home(user, role, home):
 def test_redirect_param_cannot_escalate():
     c = TestClient(lite_server.app)
     r = c.post("/login", json={"username": "field1", "password": DEMO_PASSWORD, "redirect": "/admin"})
-    assert r.json()["redirect"] == "/"
+    assert r.json()["redirect"] == "/field"
     r = c.post("/login", json={"username": "operator1", "password": DEMO_PASSWORD, "redirect": "https://evil.example/x"})
     assert r.json()["redirect"] == "/"
 
@@ -176,3 +176,21 @@ def test_init_env_generates_fresh_secrets_and_never_overwrites(tmp_path):
     assert env["DEMO_PASSWORD"] == pw and len(pw) >= 12
     assert len(env["SECRET_KEY"]) >= 32 and len(env["WORKER_TOKEN"]) >= 32 and env["SECRET_KEY"] != env["WORKER_TOKEN"]
     assert init_env(str(tmp_path)) is None                                       # second run leaves .env alone
+
+
+def test_env_logins_like_cctv_monitor(tmp_path):
+    """ADMIN_*/VIEWER_* variables give the same two logins as CCTV_MONITOR; the viewer is read-only."""
+    import hashlib
+    from src.auth import UserStore, decide
+    st = UserStore(str(tmp_path / "u.db"), "k" * 40)
+    made = st.ensure_env_accounts({"ADMIN_USERNAME": "boss", "ADMIN_PASSWORD": "admin-pass-123",
+                                   "VIEWER_PASSWORD_HASH": hashlib.sha256(b"view-pass").hexdigest()})
+    assert made == ["boss", "viewer"]
+    assert st.verify("boss", "admin-pass-123")["role"] == "admin" and st.verify("boss", "nope") is None
+    v = st.verify("viewer", "view-pass")
+    assert v["role"] == "viewer" and st.verify("viewer", "wrong") is None
+    for method, path, want in [("GET", "/", "allow"), ("GET", "/cameras", "allow"), ("GET", "/hls/x/index.m3u8", "allow"),
+                               ("GET", "/admin", "forbid"), ("GET", "/api/alerts", "forbid"),
+                               ("POST", "/api/alerts/x/ack", "forbid"), ("GET", "/api/audit", "forbid")]:
+        assert decide(method, path, v) == want, (method, path)
+    assert UserStore(str(tmp_path / "e.db"), "k" * 40).ensure_env_accounts({}) == []     # no password set, no account

@@ -2257,6 +2257,7 @@
       display: none;
     }
   </style>
+  <link rel="stylesheet" href="/static/monitor/css/theme.css?v=a6f7598744">
 </head>
 
 <body>
@@ -2270,97 +2271,103 @@
           <img src="/static/monitor/img/ap_police_logo.png" alt="AP Police Logo" class="brand-logo">
         </a>
         <div>
-          <h1 class="brand-title">Andhra Pradesh Police Department</h1>
-          <div class="brand-subtitle">Drone Monitoring Portal</div>
+          <h1 class="brand-title" data-i18n="admin.brand.title">Andhra Pradesh Police Department</h1>
+          <div class="brand-subtitle" data-i18n="admin.brand.portal">Drone Monitoring Portal</div>
         </div>
       </div>
 
+      <!-- Section Tabs: Active Hub, Drone Analytics (Image 4), Recorded Videos -->
+      <div class="dashboard-views-bar">
+        <button id="view-tab-active-hub" class="view-tab-btn active" aria-current="true" onclick="switchDashboardSection('active-hub')">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z"/></svg>
+          <span data-i18n="admin.tab.hub">Active Hub</span>
+          <span class="flying-badge" data-flying-badge hidden aria-live="polite"></span>
+        </button>
+        <button id="view-tab-drone-analytics" class="view-tab-btn" onclick="switchDashboardSection('drone-analytics')">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 11h4v10H3zM10 3h4v18h-4zM17 8h4v13h-4z"/></svg>
+          <span data-i18n="admin.tab.analytics">Drone Analytics</span>
+        </button>
+        <button id="view-tab-recorded-videos" class="view-tab-btn" onclick="switchDashboardSection('recorded-videos')">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zm6 4v8l6-4z"/></svg>
+          <span data-i18n="admin.tab.recordings">Recorded Videos</span>
+        </button>
+      </div>
+
+      <div class="header__actions">
+        <label class="sr-only" for="lang-picker" data-i18n="admin.lang.label">Language</label><select id="lang-picker" class="lang-picker"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+        <span class="system-status" id="system-status" role="status">Checking…</span>
+        <details class="user-menu">
+          <summary aria-label="Account menu" data-i18n-aria="admin.menu.account">
+            <span class="user-menu__avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.500-4-6-9-6z"/></svg></span>
+            <span class="user-menu__name" data-i18n="admin.menu.user">District Control Room</span>
+          </summary>
+          <div class="user-menu__list">
+            <a href="/" data-i18n="admin.menu.viewer">Viewer Mode</a>
+            <a href="/logout" class="logout" data-i18n="admin.menu.logout">Logout</a>
+          </div>
+        </details>
+        <img class="vendor-logo" src="/static/monitor/img/nerv-tech.webp" alt="Powered by Nerv Tech" title="Powered by Nerv Tech">
+      </div>
+    </header>
+
+    <div class="officers">
       <!-- Portrait Dignitaries aligned horizontally -->
       <div class="dignitaries-group">
         <div class="dignitary-card">
           <img src="/static/monitor/img/cm.png?v=4" alt="Hon'ble CM Sri N. Chandrababu Naidu" class="dignitary-img">
           <div class="dignitary-name">Sri N. Chandrababu Naidu</div>
-          <div class="dignitary-desig">Hon'ble Chief Minister</div>
+          <div class="dignitary-desig" data-i18n="portal.login.desig.cm">Hon'ble Chief Minister</div>
         </div>
         <div class="dignitary-card">
           <img src="/static/monitor/img/dgp.png?v=4" alt="DGP Sri Harish Kumar Gupta, IPS" class="dignitary-img">
           <div class="dignitary-name">Sri Harish Kumar Gupta, IPS</div>
-          <div class="dignitary-desig">DGP, Andhra Pradesh</div>
+          <div class="dignitary-desig" data-i18n="portal.login.desig.dgp">DGP, Andhra Pradesh</div>
         </div>
         <div class="dignitary-card">
           <img src="/static/monitor/img/sp.png?v=4" alt="SP Sri D. Narasimha Kishore, IPS" class="dignitary-img">
           <div class="dignitary-name">Sri D. Narasimha Kishore, IPS</div>
-          <div class="dignitary-desig">SP, East Godavari</div>
+          <div class="dignitary-desig" data-i18n="portal.login.desig.sp">SP, East Godavari</div>
         </div>
       </div>
-    </header>
+    </div>
+
+    <!-- Hero: title and live figures -->
+    <div class="hero">
+      <img class="hero__drone" src="/static/monitor/img/drone.webp?v=2" alt="">
+      <div class="hero__top">
+        <div>
+          <h2 class="hero__title" data-i18n="admin.brand.portal">Drone Monitoring Portal</h2>
+          <p class="hero__tagline" data-i18n="admin.hero.tagline">Real-Time Surveillance for a Safer Pushkaralu</p>
+        </div>
+      </div>
+      <div class="hero__bottom">
+        <div class="hero__stats">
+          <div class="stat"><span class="stat__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11a2 2 0 012 2v1.5L22 6v12l-6-3.5V16a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg></span><div><span class="stat__value" id="stat-stations">–</span><span class="stat__label" data-i18n="admin.stat.stations">Total Stations</span></div></div>
+          <div class="stat"><span class="stat__icon stat__icon--live"></span><div><span class="stat__value" id="stat-live">–</span><span class="stat__label" data-i18n="admin.stat.live">Live Streams</span></div></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Navigation & Filter Control Bar -->
     <div class="nav-control-bar">
-      <!-- Section Tabs: Active Hub, Drone Analytics (Image 4), Recorded Videos -->
-      <div class="dashboard-views-bar">
-        <button id="view-tab-active-hub" class="view-tab-btn active" onclick="switchDashboardSection('active-hub')">
-          <svg style="width: 15px; height: 15px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span>Active Hub</span>
-          <span class="flying-badge" data-flying-badge hidden aria-live="polite"></span>
-        </button>
-        <button id="view-tab-drone-analytics" class="view-tab-btn" onclick="switchDashboardSection('drone-analytics')">
-          <svg style="width: 15px; height: 15px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          <span>Drone Analytics</span>
-        </button>
-        <button id="view-tab-recorded-videos" class="view-tab-btn" onclick="switchDashboardSection('recorded-videos')">
-          <svg style="width: 15px; height: 15px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>Recorded Videos</span>
-        </button>
-      </div>
-
       <div class="filter-group" id="hub-filter-group">
-        <button class="pill active" data-filter="All">All Streams</button>
-        <button class="pill" data-filter="Active">Active Feeds<span class="flying-badge" data-flying-badge hidden aria-live="polite"></span></button>
-        <button class="pill" data-filter="Pushkaralu">Pushkaralu</button>
-        <button class="pill" data-filter="Rjy">Rjy</button>
-        <button class="pill" data-filter="Custom">Custom Renamed</button>
-        <input type="text" id="tile-search-input" class="search-input-box" placeholder="🔍 Quick Filter Feeds..." oninput="onSearchInput(this.value)">
+        <button class="pill active" data-filter="All" data-i18n="admin.filter.all">All Streams</button>
+        <button class="pill" data-filter="Active"><span data-i18n="admin.filter.active">Active Feeds</span><span class="flying-badge" data-flying-badge hidden aria-live="polite"></span></button>
+        <input type="text" id="tile-search-input" class="search-input-box" placeholder="🔍 Quick Filter Feeds..." data-i18n-ph="admin.filter.search" aria-label="Filter feeds" data-i18n-aria="admin.filter.search_aria" oninput="onSearchInput(this.value)">
       </div>
 
       <div class="nav-right-group">
-        <!-- Switch to Normal Dashboard -->
-        <a href="/" class="btn-action" title="Open Normal Monitoring Dashboard">
-          <svg style="width: 15px; height: 15px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-          </svg>
-          <span>Viewer Mode</span>
+        <a href="/forecast/history.csv" download class="csv-btn">
+          <span aria-hidden="true">⤓</span> <span data-i18n="admin.csv">Download CSV</span>
         </a>
 
-        <a href="/forecast/history.csv" download class="csv-btn">
-          CSV Report
-        </a>
+        <button type="button" class="view-analytics" onclick="switchDashboardSection('drone-analytics')"><span data-i18n="admin.view_analytics">View Analytics</span> <span aria-hidden="true">→</span></button>
 
         <!-- Viewing / Counting Mode Toggle for Admin -->
-        <div class="mode-toggle-group">
-          <button id="btn-mode-viewing" class="mode-pill" onclick="changeGlobalMode('viewing')">
-            Viewing
-          </button>
-          <button id="btn-mode-counting" class="mode-pill active" onclick="changeGlobalMode('counting')">
-            Counting
-          </button>
+        <div class="mode-toggle-group" role="group" aria-label="Display mode" data-i18n-aria="admin.mode.group">
+          <button id="btn-mode-viewing" class="mode-pill" aria-pressed="false" data-i18n="admin.mode.viewing" onclick="changeGlobalMode('viewing')">Viewing</button>
+          <button id="btn-mode-counting" class="mode-pill active" aria-pressed="true" data-i18n="admin.mode.counting" onclick="changeGlobalMode('counting')">Counting</button>
         </div>
-
-        <!-- Logout Button -->
-        <a href="/logout" class="logout-btn" title="Sign Out">
-          <span>Logout</span>
-          <svg style="width: 14px; height: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-        </a>
       </div>
     </div>
   </div>
@@ -2369,11 +2376,11 @@
   <section id="section-active-hub" class="dashboard-section active">
     <main class="grid-container">
       <div class="empty-state hidden" id="empty-message">
-        <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
             d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
         </svg>
-        <p>No camera feeds match the selected filter</p>
+        <p data-i18n="admin.empty.feeds">No camera feeds match the selected filter</p>
       </div>
 
       <div class="grid" id="drone-grid">
@@ -2386,43 +2393,42 @@
   <section id="section-drone-analytics" class="dashboard-section hidden">
     <div class="analytics-container">
       <div class="analytics-portal-header">
-        <h1 class="analytics-portal-title">Centralised Drone Monitoring Portal</h1>
-        <div class="analytics-portal-sub">Drone Analytics</div>
+        <h1 class="analytics-portal-title" data-i18n="admin.tab.analytics">Drone Analytics</h1>
       </div>
 
       <!-- Date Range Filter -->
       <div class="analytics-filter-card">
         <div class="analytics-filter-item">
-          <label for="analytics-from-date">FROM</label>
+          <label for="analytics-from-date" data-i18n="admin.an.from">FROM</label>
           <input type="date" id="analytics-from-date" class="analytics-date-input">
         </div>
         <div class="analytics-filter-item">
-          <label for="analytics-to-date">TO</label>
+          <label for="analytics-to-date" data-i18n="admin.an.to">TO</label>
           <input type="date" id="analytics-to-date" class="analytics-date-input">
         </div>
-        <button type="button" class="btn-analytics-filter" onclick="filterDroneAnalytics()">Filter Data</button>
-        <button type="button" class="btn-analytics-reset" onclick="resetDroneAnalytics()">Reset</button>
+        <button type="button" class="btn-analytics-filter" data-i18n="admin.an.filter" onclick="filterDroneAnalytics()">Filter Data</button>
+        <button type="button" class="btn-analytics-reset" data-i18n="admin.an.reset" onclick="resetDroneAnalytics()">Reset</button>
       </div>
 
       <!-- KPI Summary Cards -->
       <div class="analytics-kpi-grid">
         <div class="analytics-kpi-card">
-          <div class="analytics-kpi-label">Today Total Flying Hours</div>
+          <div class="analytics-kpi-label" data-i18n="admin.an.kpi.today">Today Total Flying Hours</div>
           <div class="analytics-kpi-val" id="kpi-today-hours">0.0 hrs</div>
           <div class="analytics-kpi-sub" id="kpi-today-mins">0 total minutes</div>
         </div>
         <div class="analytics-kpi-card">
-          <div class="analytics-kpi-label">Last 7 Days Total Flying Hours</div>
+          <div class="analytics-kpi-label" data-i18n="admin.an.kpi.week">Last 7 Days Total Flying Hours</div>
           <div class="analytics-kpi-val" id="kpi-week-hours">102.5 hrs</div>
           <div class="analytics-kpi-sub" id="kpi-week-mins">6,150 total minutes</div>
         </div>
         <div class="analytics-kpi-card">
-          <div class="analytics-kpi-label">Active Monitored Fleet</div>
+          <div class="analytics-kpi-label" data-i18n="admin.an.kpi.fleet">Active Monitored Fleet</div>
           <div class="analytics-kpi-val" id="kpi-active-drones">0 / 60</div>
-          <div class="analytics-kpi-sub">Real-time status</div>
+          <div class="analytics-kpi-sub" data-i18n="admin.an.kpi.realtime">Real-time status</div>
         </div>
         <div class="analytics-kpi-card">
-          <div class="analytics-kpi-label">Total Drone Stations</div>
+          <div class="analytics-kpi-label" data-i18n="admin.an.kpi.stations">Total Drone Stations</div>
           <div class="analytics-kpi-val" id="kpi-total-stations">60 PS Stations</div>
           <div class="analytics-kpi-sub">East Godavari Division</div>
         </div>
@@ -2433,43 +2439,43 @@
       <!-- Selected Drone Inspector (shows how many hours a certain drone flied!) -->
       <div id="drone-inspector-panel" class="drone-flight-inspector hidden">
         <div>
-          <div class="inspector-stat-label">Selected Drone Flight Details</div>
+          <div class="inspector-stat-label" data-i18n="admin.an.insp.title">Selected Drone Flight Details</div>
           <div class="inspector-title" id="inspector-name">GUNADALA-PS</div>
         </div>
         <div class="inspector-stat">
-          <span class="inspector-stat-label">Today Flight Time</span>
+          <span class="inspector-stat-label" data-i18n="admin.an.insp.today">Today Flight Time</span>
           <span class="inspector-stat-val" id="inspector-today">0 mins (0.0 hrs)</span>
         </div>
         <div class="inspector-stat">
-          <span class="inspector-stat-label">Last 7 Days Flight Time</span>
+          <span class="inspector-stat-label" data-i18n="admin.an.insp.week">Last 7 Days Flight Time</span>
           <span class="inspector-stat-val" id="inspector-week">47 mins (0.8 hrs)</span>
         </div>
         <div class="inspector-stat">
-          <span class="inspector-stat-label">Current Status</span>
+          <span class="inspector-stat-label" data-i18n="admin.an.insp.status">Current Status</span>
           <span class="inspector-stat-val" id="inspector-status">OFFLINE</span>
         </div>
         <div class="inspector-stat">
-          <span class="inspector-stat-label">Battery Health</span>
+          <span class="inspector-stat-label" data-i18n="admin.an.insp.battery">Battery Health</span>
           <span class="inspector-stat-val" id="inspector-battery">96%</span>
         </div>
-        <button type="button" class="btn-analytics-reset" onclick="closeDroneInspector()" style="padding: 6px 12px; font-size: 12px;">Close</button>
+        <button type="button" class="btn-analytics-reset" data-i18n="admin.common.close" onclick="closeDroneInspector()" style="padding: 6px 12px; font-size: 12px;">Close</button>
       </div>
 
       <!-- Drone Wise Analytics Table -->
       <div class="analytics-table-card">
         <div class="table-card-header">
-          <div class="table-card-title">Drone Wise Analytics</div>
-          <input type="text" id="table-drone-search" class="table-search-input" placeholder="🔍 Search station / drone..." oninput="filterDroneTable(this.value)">
+          <div class="table-card-title" data-i18n="admin.an.table.title">Drone Wise Analytics</div>
+          <input type="text" id="table-drone-search" class="table-search-input" placeholder="🔍 Search station / drone..." data-i18n-ph="admin.an.table.search" aria-label="Search station or drone" data-i18n-aria="admin.an.table.search_aria" oninput="filterDroneTable(this.value)">
         </div>
         <div class="drone-table-wrapper">
           <table class="drone-analytics-table" id="drone-analytics-table">
             <thead>
               <tr>
-                <th>LOCATION</th>
-                <th>CURRENT STATUS</th>
-                <th>TODAY DRONE DURATION (MINUTES / HOURS)</th>
-                <th>LAST 7 DAYS DURATION (MINUTES / HOURS)</th>
-                <th>CONTACT</th>
+                <th scope="col" data-i18n="admin.an.th.location">LOCATION</th>
+                <th scope="col" data-i18n="admin.an.th.status">CURRENT STATUS</th>
+                <th scope="col" data-i18n="admin.an.th.today">TODAY DRONE DURATION (MINUTES / HOURS)</th>
+                <th scope="col" data-i18n="admin.an.th.week">LAST 7 DAYS DURATION (MINUTES / HOURS)</th>
+                <th scope="col" data-i18n="admin.an.th.contact">CONTACT</th>
               </tr>
             </thead>
             <tbody id="drone-analytics-tbody">
@@ -2486,22 +2492,22 @@
     <div class="recordings-container">
       <div class="recordings-header">
         <div class="recordings-title-group">
-          <h2>Surveillance Video Recordings & Mission Archives</h2>
-          <p>Browse, watch high-definition video archives, and download recorded drone patrol missions.</p>
+          <h2 data-i18n="admin.rec.title">Surveillance Video Recordings & Mission Archives</h2>
+          <p data-i18n="admin.rec.subtitle">Browse, watch high-definition video archives, and download recorded drone patrol missions.</p>
         </div>
       </div>
 
       <!-- Toolbar -->
       <div class="recordings-toolbar">
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-          <input type="text" id="recordings-search-input" class="table-search-input" placeholder="🔍 Search drone, location or date (2026-10-19 16:30)" oninput="filterRecordings()">
-          <select id="recordings-drone-filter" class="analytics-date-input" onchange="filterRecordings()">
-            <option value="">All Drone Feeds</option>
+          <input type="text" id="recordings-search-input" class="table-search-input" placeholder="🔍 Search drone, location or date (2026-10-19 16:30)" data-i18n-ph="admin.rec.search" aria-label="Search recordings" data-i18n-aria="admin.rec.search_aria" oninput="filterRecordings()">
+          <select id="recordings-drone-filter" class="analytics-date-input" aria-label="Filter by drone" data-i18n-aria="admin.rec.filter_aria" onchange="filterRecordings()">
+            <option value="" data-i18n="admin.rec.all_feeds">All Drone Feeds</option>
           </select>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span id="recordings-count-badge" class="pill" style="font-weight: 700;">Loading videos...</span>
-          <button type="button" class="btn-analytics-filter" onclick="loadRecordedVideos(recordingsPage, true)">↻ Refresh Archives</button>
+          <span id="recordings-count-badge" class="pill" role="status" style="font-weight: 700;">Loading videos...</span>
+          <button type="button" class="btn-analytics-filter" onclick="loadRecordedVideos(recordingsPage, true)"><span aria-hidden="true">↻</span> <span data-i18n="admin.rec.refresh">Refresh Archives</span></button>
         </div>
       </div>
 
@@ -2509,12 +2515,12 @@
       <div class="recordings-grid" id="recordings-cards-grid">
         <!-- Rendered dynamically by renderRecordings() -->
       </div>
-      <nav class="recordings-pager" id="recordings-pager" aria-label="Recordings pages"></nav>
+      <nav class="recordings-pager" id="recordings-pager" aria-label="Recordings pages" data-i18n-aria="admin.rec.pager_aria"></nav>
     </div>
   </section>
 
   <!-- Video Playback Modal -->
-  <div id="recording-player-modal" class="recording-player-modal hidden">
+  <div id="recording-player-modal" class="recording-player-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-video-title">
     <div class="recording-modal-backdrop" onclick="closeRecordingPlayer()"></div>
     <div class="recording-modal-card">
       <div class="recording-modal-header">
@@ -2522,7 +2528,7 @@
           <h3 id="modal-video-title" style="font-size: 16px; font-weight: 800; color: #38bdf8;">Video Playback</h3>
           <span id="modal-video-meta" style="font-size: 12px; color: #94a3b8;">Recorded Stream</span>
         </div>
-        <button type="button" class="modal-close-btn" onclick="closeRecordingPlayer()">&times;</button>
+        <button type="button" class="modal-close-btn" aria-label="Close" data-i18n-aria="admin.common.close" onclick="closeRecordingPlayer()">&times;</button>
       </div>
       <div class="recording-modal-video-wrapper">
         <video id="recording-video-player" controls playsinline preload="auto"></video>
@@ -2532,17 +2538,17 @@
       </div>
       <div class="recording-modal-footer">
         <div style="display: flex; align-items: center; gap: 14px; font-size: 12.5px;">
-          <span>⚡ Playback Speed:</span>
+          <span data-i18n="admin.rec.speed">⚡ Playback Speed:</span>
           <button type="button" class="pill" onclick="setRecordingSpeed(0.5)">0.5x</button>
           <button type="button" class="pill active" id="speed-1x-btn" onclick="setRecordingSpeed(1)">1.0x</button>
           <button type="button" class="pill" onclick="setRecordingSpeed(1.5)">1.5x</button>
           <button type="button" class="pill" onclick="setRecordingSpeed(2)">2.0x</button>
         </div>
         <a id="modal-video-download-btn" href="#" download class="btn-watch-video" title="One MP4 file of the whole flight">
-          <svg style="width: 14px; height: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg style="width: 14px; height: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
           </svg>
-          <span>Download Video</span>
+          <span data-i18n="admin.rec.download_video">Download Video</span>
         </a>
       </div>
       <details id="recording-segments" class="recording-segments hidden">
@@ -2554,36 +2560,34 @@
 
   <!-- Single Drone Quick-Rename Modal -->
   <div id="rename-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
       <div class="modal-header">
         <div class="modal-title">
-          <svg style="width: 18px; height: 18px; color: #0284c7;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg style="width: 18px; height: 18px; color: #0284c7;" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
-          <span>Rename Drone Feed</span>
+          <span id="rename-modal-title" data-i18n="admin.rename.title">Rename Drone Feed</span>
         </div>
-        <button onclick="closeRenameModal()" class="modal-close-btn">&times;</button>
+        <button type="button" onclick="closeRenameModal()" class="modal-close-btn" aria-label="Close" data-i18n-aria="admin.common.close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label">Drone Hardware ID</label>
+          <label class="form-label" for="rename-drone-id" data-i18n="admin.rename.id">Drone Hardware ID</label>
           <input type="text" id="rename-drone-id" class="form-input" readonly style="color: #64748b; background: #f1f5f9;">
         </div>
         <div class="form-group">
-          <label class="form-label">Custom Display Name</label>
-          <input type="text" id="rename-drone-name" class="form-input" placeholder="e.g. Rcpm Drone, Ghat VIP Drone">
-          <span style="font-size: 11px; color: #64748b;">This name will be immediately synchronized across all dashboards.</span>
+          <label class="form-label" for="rename-drone-name" data-i18n="admin.rename.name">Custom Display Name</label>
+          <input type="text" id="rename-drone-name" class="form-input" placeholder="e.g. Rcpm Drone, Ghat VIP Drone" data-i18n-ph="admin.rename.name_ph">
+          <span style="font-size: 11px; color: #64748b;" data-i18n="admin.rename.name_hint">This name will be immediately synchronized across all dashboards.</span>
         </div>
         <div class="form-group">
-          <label class="form-label">Deployment Location / Zone</label>
-          <input type="text" id="rename-drone-location" class="form-input" placeholder="e.g. Pushkaralu, Rjy, Kotilingala Ghat">
+          <label class="form-label" for="rename-drone-location" data-i18n="admin.rename.loc">Deployment Location / Zone</label>
+          <input type="text" id="rename-drone-location" class="form-input" placeholder="e.g. Pushkaralu, Rjy, Kotilingala Ghat" data-i18n-ph="admin.rename.loc_ph">
         </div>
       </div>
       <div class="modal-footer">
-        <button onclick="closeRenameModal()" class="btn-action">Cancel</button>
-        <button onclick="saveSingleRename()" id="rename-submit-btn" class="btn-action btn-action-primary">
-          💾 Save & Broadcast
-        </button>
+        <button type="button" onclick="closeRenameModal()" class="btn-action" data-i18n="admin.rename.cancel">Cancel</button>
+        <button type="button" onclick="saveSingleRename()" id="rename-submit-btn" class="btn-action btn-action-primary"><span aria-hidden="true">💾</span> <span id="rename-submit-label" data-i18n="admin.rename.save">Save & Broadcast</span></button>
       </div>
     </div>
   </div>
@@ -2592,22 +2596,22 @@
 
 
   <!-- Dedicated Full View Modal Overlay -->
-  <div id="full-view-modal" class="full-view-modal hidden">
+  <div id="full-view-modal" class="full-view-modal hidden" role="dialog" aria-modal="true" aria-labelledby="full-view-title">
     <div class="full-view-backdrop" onclick="closeFullViewModal()"></div>
     <div class="full-view-content">
       <div class="full-view-header">
         <div class="full-view-title-group">
-          <span class="full-view-badge">ADMIN MONITORING</span>
+          <span class="full-view-badge" data-i18n="admin.fv.badge">ADMIN MONITORING</span>
           <h2 id="full-view-title" class="full-view-title">Drone Feed Full View</h2>
         </div>
         <div class="full-view-actions">
-          <button class="full-view-btn" onclick="toggleNativeFullscreen()">
-            <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <button type="button" class="full-view-btn" onclick="toggleNativeFullscreen()">
+            <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
             </svg>
-            <span>Native Fullscreen</span>
+            <span data-i18n="admin.fv.fullscreen">Native Fullscreen</span>
           </button>
-          <button class="full-view-close-btn" onclick="closeFullViewModal()">✕</button>
+          <button type="button" class="full-view-close-btn" aria-label="Close" data-i18n-aria="admin.common.close" onclick="closeFullViewModal()">✕</button>
         </div>
       </div>
       <div id="full-view-body" class="full-view-body"></div>
@@ -2615,7 +2619,7 @@
   </div>
 
   <!-- Toast Containers -->
-  <div id="toast-container" class="toast-container"></div>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
   <!-- HLS.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.1"></script>
@@ -2625,6 +2629,12 @@
 
   <!-- Core Dashboard & Admin Scripts -->
   <script>
+    // Text for the chosen language; the English default is used until the i18n module has loaded.
+    const T = (k, en, v) => (window.aerisT ? window.aerisT(k, en, v) : en.replace(/\{(\w+)\}/g, (_, n) => (v || {})[n] ?? ""));
+    // Server zone words map to keys; the CSS class keeps the raw word.
+    const ZONES = ["SAFE", "WATCH", "WARNING", "ALERT", "HIGH", "CRITICAL", "STAMPEDE"];
+    const zoneLabel = z => { const u = String(z || "SAFE").toUpperCase(); return ZONES.includes(u) ? T(`admin.zone.${u.toLowerCase()}`, u) : z; };
+    const paxText = n => T("admin.tile.pax", "{n} pax", { n });
     let cameras = [];
     let activeFilter = "All";
     let searchQuery = "";
@@ -2720,7 +2730,7 @@
       const toast = document.createElement("div");
       toast.className = `toast ${type === "error" ? "error" : ""}`;
       toast.innerHTML = `
-        <span style="font-size: 16px;">${type === "error" ? "❌" : "✅"}</span>
+        <span style="font-size: 16px;" aria-hidden="true">${type === "error" ? "❌" : "✅"}</span>
         <span>${escapeHtml(message)}</span>
       `;
       container.appendChild(toast);
@@ -2740,7 +2750,7 @@
       document.querySelectorAll("[data-flying-badge]").forEach(badge => {
         badge.textContent = flying > 99 ? "99+" : String(flying);
         badge.hidden = flying === 0;
-        badge.title = `${flying} drone${flying === 1 ? "" : "s"} flying now`;
+        badge.title = flying === 1 ? T("admin.flying.one", "{n} drone flying now", { n: flying }) : T("admin.flying.many", "{n} drones flying now", { n: flying });
       });
       document.title = flying ? `(${flying}) ${baseDocumentTitle}` : baseDocumentTitle;
     }
@@ -2764,7 +2774,7 @@
     function getConnectionMessage(cam) {
       const backendMessage = cam.connection_message || cam.status_message || cam.message;
       if (backendMessage && backendMessage !== "Video feed disconnected") return backendMessage;
-      return "Waiting for drone camera stream...";
+      return T("admin.tile.waiting_stream", "Waiting for drone camera stream...");
     }
 
     function shouldShowPublishUrl(cam) {
@@ -2780,7 +2790,7 @@
     function forecastItemsMarkup(forecast) {
       if (!forecast || forecast.status !== "ready") return "";
       return (forecast.predictions || []).map(item => `
-        <div class="tile__forecast-item ${item.trusted ? "tile__forecast-item--trusted" : "tile__forecast-item--validating"}" title="${escapeHtml(item.trusted ? `Verified ${Number(item.accuracy_percent).toFixed(1)}% on ${item.validation_samples} past forecasts` : item.accuracy_percent == null ? "Validating" : `Below ${item.target_accuracy_percent || forecast.target_accuracy_percent || 90}% target: ${Number(item.accuracy_percent).toFixed(1)}%`)}">
+        <div class="tile__forecast-item ${item.trusted ? "tile__forecast-item--trusted" : "tile__forecast-item--validating"}" title="${escapeHtml(item.trusted ? T("admin.fc.tip_trusted", "Verified {pct}% on {n} past forecasts", { pct: Number(item.accuracy_percent).toFixed(1), n: item.validation_samples }) : item.accuracy_percent == null ? T("admin.fc.tip_validating", "Validating") : T("admin.fc.tip_below", "Below {target}% target: {pct}%", { target: item.target_accuracy_percent || forecast.target_accuracy_percent || 90, pct: Number(item.accuracy_percent).toFixed(1) }))}">
           <span class="tile__forecast-time">+${item.label || (item.minutes >= 60 ? `${item.minutes / 60}h` : `${item.minutes}m`)}</span>
           <span class="tile__forecast-count">${Math.round(item.people_count || 0)}</span>
           <span class="tile__forecast-range">${Math.round(item.lower_count ?? item.people_count ?? 0)}–${Math.round(item.upper_count ?? item.people_count ?? 0)}</span>
@@ -2819,17 +2829,17 @@
         const lstm = forecast.lstm_status === "active"
           ? " · LSTM"
           : forecast.lstm_status === "shadow validation" ? " · LSTM shadow" : "";
-        return `${forecast.trusted_predictions || 0}/${(forecast.predictions || []).length} >=${forecast.target_accuracy_percent || 90}% verified${lstm}`;
+        return T("admin.fc.verified", "{ok}/{total} >={pct}% verified", { ok: forecast.trusted_predictions || 0, total: (forecast.predictions || []).length, pct: forecast.target_accuracy_percent || 90 }) + lstm;
       }
       return forecast && forecast.accuracy_percent != null
-        ? `${Number(forecast.accuracy_percent).toFixed(1)}% measured`
-        : "validating…";
+        ? T("admin.fc.measured", "{pct}% measured", { pct: Number(forecast.accuracy_percent).toFixed(1) })
+        : T("admin.fc.validating", "validating…");
     }
 
     function forecastStatusText(forecast) {
-      const message = forecast?.message || "Waiting for crowd samples";
+      const message = forecast?.message || T("admin.fc.waiting", "Waiting for crowd samples");
       if (forecast?.raw_count == null || forecast?.stabilized_count == null) return message;
-      return `${message} Stabilized input: ${forecast.stabilized_count} (raw: ${forecast.raw_count}).`;
+      return `${message} ${T("admin.fc.stabilized", "Stabilized input: {stab} (raw: {raw}).", { stab: forecast.stabilized_count, raw: forecast.raw_count })}`;
     }
 
     function playerUsesPath(player, path) {
@@ -2939,11 +2949,11 @@
     // Text for a tile whose count is not live yet, by analyzer state.
     function analyticsStatusText(cam) {
       switch (cam.analytics_status) {
-        case "stale": return "Waiting for new count…";
-        case "queued": return "Counting queued";
-        case "restarting": return "Counting restarting…";
-        case "error": return "Counting unavailable";
-        default: return "Analysis starting…";
+        case "stale": return T("admin.tile.cs.stale", "Waiting for new count…");
+        case "queued": return T("admin.tile.cs.queued", "Counting queued");
+        case "restarting": return T("admin.tile.cs.restarting", "Counting restarting…");
+        case "error": return T("admin.tile.cs.error", "Counting unavailable");
+        default: return T("admin.tile.cs.starting", "Analysis starting…");
       }
     }
     // Why counting is not live (queued / restarting / unavailable), shown on the tile.
@@ -2951,6 +2961,19 @@
       return ["queued", "restarting", "error"].includes(cam.analytics_status)
         ? (cam.connection_message || "").replace(/^Live video connected\.\s*/, "")
         : "";
+    }
+
+    // Footer buttons are rebuilt from scratch, so they carry the text directly (the observer skips top-level nodes).
+    function tileFooterButtons(camId, isOnline) {
+      return `
+        <button type="button" class="btn-tile btn-tile-rename" onclick="openRenameModal('${camId}')" title="${T("admin.tile.rename_title", "Rename Drone")}">
+          <span aria-hidden="true">✏️</span> <span data-i18n="admin.tile.rename">${T("admin.tile.rename", "Rename")}</span>
+        </button>
+        ${isOnline
+          ? `<button type="button" class="btn-tile btn-tile-stop" onclick="stopStream('${camId}')" title="${T("admin.tile.stop_title", "Stop Stream Feed")}"><span aria-hidden="true">⏹</span> <span data-i18n="admin.tile.stop">${T("admin.tile.stop", "Stop Feed")}</span></button>`
+          : `<button type="button" class="btn-tile btn-tile-start" onclick="startStream('${camId}')" title="${T("admin.tile.start_title", "Start Live Stream")}"><span aria-hidden="true">▶</span> <span data-i18n="admin.tile.start">${T("admin.tile.start", "Start Feed")}</span></button>`
+        }
+      `;
     }
 
     function createTileCard(cam) {
@@ -2970,19 +2993,19 @@
         <header class="tile__header">
           <div class="tile__title-group">
             <span class="tile__name" id="name-${cam.id}">${escapeHtml(cam.name)}</span>
-            <button class="tile__rename-btn" onclick="openRenameModal('${cam.id}')" title="Rename Drone">
-              ✏️ Rename
+            <button type="button" class="tile__rename-btn" onclick="openRenameModal('${cam.id}')" title="${T("admin.tile.rename_title", "Rename Drone")}">
+              <span aria-hidden="true">✏️</span> <span data-i18n="admin.tile.rename">${T("admin.tile.rename", "Rename")}</span>
             </button>
-            <button class="tile__expand-btn" onclick="openFullViewModal('${cam.id}')" title="Full View Modal">
-              ⤢ Full View
+            <button type="button" class="tile__expand-btn" onclick="openFullViewModal('${cam.id}')" title="${T("admin.tile.fullview_title", "Full View Modal")}">
+              <span aria-hidden="true">⤢</span> <span data-i18n="admin.tile.fullview">${T("admin.tile.fullview", "Full View")}</span>
             </button>
           </div>
           <div class="tile__meta">
             <span class="tile__count ${isOnline && globalMode === 'counting' ? '' : 'hidden'}" id="count-${cam.id}" title="${escapeHtml(cam.connection_message || '')}">
-              ${analyticsStarting ? analyticsMessage : `${cam.people_count || 0} pax`}
+              ${analyticsStarting ? analyticsMessage : paxText(cam.people_count || 0)}
             </span>
             <span class="tile__zone-badge ${(cam.comp_zone || 'SAFE').toLowerCase()} ${analyticsReady ? '' : 'hidden'}" id="zone-${cam.id}">
-              ${cam.comp_zone || 'SAFE'}
+              ${zoneLabel(cam.comp_zone)}
             </span>
             <span class="tile__location" id="loc-${cam.id}">${escapeHtml(cam.location || 'Pushkaralu')}</span>
             <span class="tile__status-dot"></span>
@@ -2994,14 +3017,14 @@
           
           <div class="tile__live-badge ${isOnline ? '' : 'hidden'}" id="live-${cam.id}">
             <span class="tile__live-dot"></span>
-            <span class="tile__live-text">LIVE</span>
+            <span class="tile__live-text" data-i18n="admin.tile.live">LIVE</span>
           </div>
 
           <div class="tile__hud ${analyticsReady ? '' : 'hidden'}" id="hud-${cam.id}">
             <div class="tile__hud-row">
               <div class="tile__hud-metric">
                 <div class="tile__hud-value-container">
-                  <span class="tile__hud-label">Pressure</span>
+                  <span class="tile__hud-label" data-i18n="admin.tile.pressure">Pressure</span>
                   <span class="tile__hud-value" id="hud-pressure-${cam.id}">0%</span>
                 </div>
                 <div class="tile__hud-bar-bg">
@@ -3010,7 +3033,7 @@
               </div>
               <div class="tile__hud-metric">
                 <div class="tile__hud-value-container">
-                  <span class="tile__hud-label">Crowd Risk Index</span>
+                  <span class="tile__hud-label" data-i18n="admin.tile.risk">Crowd Risk Index</span>
                   <span class="tile__hud-value" id="hud-stampede-${cam.id}">0/100</span>
                 </div>
                 <div class="tile__hud-bar-bg">
@@ -3021,22 +3044,22 @@
 
             <div class="tile__hud-stats-grid">
               <div class="tile__hud-stat">
-                <span class="tile__hud-stat-name">Speed</span>
+                <span class="tile__hud-stat-name" data-i18n="admin.tile.speed">Speed</span>
                 <span class="tile__hud-stat-val" id="hud-flow-${cam.id}">0.00 m/s</span>
               </div>
               <div class="tile__hud-stat">
-                <span class="tile__hud-stat-name">Turbulence</span>
+                <span class="tile__hud-stat-name" data-i18n="admin.tile.turb">Turbulence</span>
                 <span class="tile__hud-stat-val" id="hud-turb-${cam.id}">0.00</span>
               </div>
               <div class="tile__hud-stat">
-                <span class="tile__hud-stat-name">Confidence</span>
+                <span class="tile__hud-stat-name" data-i18n="admin.tile.conf">Confidence</span>
                 <span class="tile__hud-stat-val" id="hud-conf-${cam.id}">100%</span>
               </div>
             </div>
 
             <div class="tile__forecast" id="forecast-${cam.id}">
               <div class="tile__forecast-header">
-                <span>Crowd forecast</span>
+                <span data-i18n="admin.tile.forecast">Crowd forecast</span>
                 <span class="tile__forecast-accuracy" id="forecast-accuracy-${cam.id}">${forecastAccuracyText(cam.forecast)}</span>
               </div>
               <div class="tile__forecast-grid" id="forecast-values-${cam.id}">${forecastItemsMarkup(cam.forecast)}</div>
@@ -3044,7 +3067,7 @@
             </div>
 
             <div class="tile__zone-grid" id="zone-grid-${cam.id}">
-              <div class="zone-grid-header">ZONE COUNTS</div>
+              <div class="zone-grid-header" data-i18n="admin.tile.zones">ZONE COUNTS</div>
               <div class="zone-grid-cells" id="zone-cells-${cam.id}"></div>
             </div>
           </div>
@@ -3070,13 +3093,7 @@
         <footer class="tile__footer">
           <span class="tile__id-tag">${cam.id}</span>
           <div class="tile__footer-actions">
-            <button class="btn-tile btn-tile-rename" onclick="openRenameModal('${cam.id}')" title="Rename Drone">
-              ✏️ Rename
-            </button>
-            ${isOnline
-              ? `<button class="btn-tile btn-tile-stop" onclick="stopStream('${cam.id}')" title="Stop Stream Feed">⏹ Stop Feed</button>`
-              : `<button class="btn-tile btn-tile-start" onclick="startStream('${cam.id}')" title="Start Live Stream">▶ Start Feed</button>`
-            }
+            ${tileFooterButtons(cam.id, isOnline)}
           </div>
         </footer>
       `;
@@ -3190,15 +3207,7 @@
       // Update start/stop buttons in footer
       const footerActions = card.querySelector(".tile__footer-actions");
       if (footerActions) {
-        footerActions.innerHTML = `
-          <button class="btn-tile btn-tile-rename" onclick="openRenameModal('${cam.id}')" title="Rename Drone">
-            ✏️ Rename
-          </button>
-          ${isOnline
-            ? `<button class="btn-tile btn-tile-stop" onclick="stopStream('${cam.id}')" title="Stop Stream Feed">⏹ Stop Feed</button>`
-            : `<button class="btn-tile btn-tile-start" onclick="startStream('${cam.id}')" title="Start Live Stream">▶ Start Feed</button>`
-          }
-        `;
+        footerActions.innerHTML = tileFooterButtons(cam.id, isOnline);
       }
 
       if (isOnline) {
@@ -3212,7 +3221,7 @@
         }
         updateLiveStats(cam);
       } else if (holding) {
-        holdLastFrame(cam, "Signal interrupted — reconnecting…");
+        holdLastFrame(cam, T("admin.tile.signal_lost", "Signal interrupted — reconnecting…"));
       } else if (hlsPlayers[cam.id] || EGDMSPlayer.hasHeldFrame(container)) {
         teardownVideoFeed(cam.id);
       }
@@ -3242,8 +3251,8 @@
       if (!container || container.querySelector(".tile__play-overlay")) return;
       const overlay = document.createElement("button");
       overlay.className = "tile__play-overlay";
-      overlay.setAttribute("aria-label", "Play live video");
-      overlay.innerHTML = `<span>▶ Click to Play</span>`;
+      overlay.setAttribute("aria-label", T("admin.tile.play_aria", "Play live video"));
+      overlay.innerHTML = `<span><span aria-hidden="true">▶</span> ${T("admin.tile.play", "Click to Play")}</span>`;
       overlay.style.cssText = "position:absolute;inset:0;margin:auto;width:140px;height:44px;z-index:20;background:rgba(0,0,0,0.75);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:6px;cursor:pointer;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(4px);";
       overlay.onclick = (e) => {
         e.stopPropagation();
@@ -3367,7 +3376,7 @@
           });
         } else {
           container.innerHTML = showSwitchingState
-            ? '<div class="tile__stream-switching">Switching video mode...</div>'
+            ? `<div class="tile__stream-switching">${T("admin.tile.switching", "Switching video mode...")}</div>`
             : '';
         }
       }
@@ -3399,7 +3408,7 @@
           sub.textContent = `${seconds}s`;
           const grace = Number(cam.stream_grace_seconds) || 20;
           const label = box.querySelector(".egdms-overlay__text");
-          if (label && seconds > grace) label.textContent = "Connection lost — still retrying";
+          if (label && seconds > grace) label.textContent = T("admin.tile.conn_lost", "Connection lost — still retrying");
         }, 1000);
       }
     }
@@ -3424,7 +3433,7 @@
     // Retry a failed player with bounded exponential backoff (1s, 2s, 4s,
     // 8s, then every 15s), one pending attempt per camera.
     function scheduleReconnect(cam, reason) {
-      holdLastFrame(cam, "Reconnecting…");
+      holdLastFrame(cam, T("admin.tile.reconnecting", "Reconnecting…"));
       const backoff = playerBackoff[cam.id] || (playerBackoff[cam.id] = new EGDMSPlayer.Backoff(1000, 15000));
       schedulePlayerRetry(cam, backoff.next());
     }
@@ -3908,7 +3917,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       const countEl = document.getElementById(`count-${cam.id}`);
       if (countEl) {
         countEl.textContent = analyticsReady
-          ? `${cam.people_count || 0} pax`
+          ? paxText(cam.people_count || 0)
           : analyticsStatusText(cam);
         countEl.title = cam.connection_message || "";
         if (globalMode === "counting") {
@@ -3929,7 +3938,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       // 2. Header zone badge
       const zoneEl = document.getElementById(`zone-${cam.id}`);
       if (zoneEl) {
-        zoneEl.textContent = cam.comp_zone || 'SAFE';
+        zoneEl.textContent = zoneLabel(cam.comp_zone);
         zoneEl.className = `tile__zone-badge ${(cam.comp_zone || 'SAFE').toLowerCase()}`;
         if (analyticsReady) {
           zoneEl.classList.remove("hidden");
@@ -4005,7 +4014,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
 
       let alertMsg = "";
       if (cam.gps_alerts && cam.gps_alerts.length > 0) {
-        alertMsg = cam.gps_alerts[0].message || "CRITICAL RISK DETECTED";
+        alertMsg = cam.gps_alerts[0].message || T("admin.alert.default", "CRITICAL RISK DETECTED");
       } else if (cam.opposing_alert) {
         alertMsg = cam.opposing_alert;
       } else if (cam.hotspot_alert) {
@@ -4013,9 +4022,9 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       }
 
       if (!alertMsg && cam.primary_causes && cam.primary_causes.length > 0 && (cam.comp_zone === "HIGH" || cam.comp_zone === "CRITICAL")) {
-        alertMsg = `CROWD RISK ${cam.comp_zone}: due to ${cam.primary_causes.join(", ")}`;
+        alertMsg = T("admin.alert.risk", "CROWD RISK {zone}: due to {causes}", { zone: zoneLabel(cam.comp_zone), causes: cam.primary_causes.join(", ") });
       } else if (alertMsg && cam.primary_causes && cam.primary_causes.length > 0) {
-        alertMsg += ` (Causes: ${cam.primary_causes.join(", ")})`;
+        alertMsg += " " + T("admin.alert.causes", "(Causes: {causes})", { causes: cam.primary_causes.join(", ") });
       }
 
       if (alertMsg && (cam.comp_zone === "HIGH" || cam.comp_zone === "CRITICAL") && globalMode === "counting") {
@@ -4029,46 +4038,52 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
     // --- Stream Start / Stop Operations ---
     async function startStream(camId) {
       try {
-        showToast(`Starting stream ${camId}...`);
+        showToast(T("admin.toast.starting", "Starting stream {id}...", { id: camId }));
         const res = await fetch(`/cameras/${camId}/start`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({})
         });
         if (res.ok) {
-          showToast(`Stream ${camId} started successfully.`);
+          showToast(T("admin.toast.started", "Stream {id} started successfully.", { id: camId }));
           await loadCamerasFromBackend();
         } else {
           const err = await res.json().catch(() => ({}));
-          showToast(err.detail || `Failed to start ${camId}`, "error");
+          showToast(err.detail || T("admin.toast.start_failed", "Failed to start {id}", { id: camId }), "error");
         }
       } catch (e) {
-        showToast(`Error starting ${camId}`, "error");
+        showToast(T("admin.toast.start_error", "Error starting {id}", { id: camId }), "error");
       }
     }
 
     async function stopStream(camId) {
       try {
-        showToast(`Stopping stream ${camId}...`);
+        showToast(T("admin.toast.stopping", "Stopping stream {id}...", { id: camId }));
         const res = await fetch(`/cameras/${camId}/stop`, { method: "POST" });
         if (res.ok) {
-          showToast(`Stream ${camId} stopped.`);
+          showToast(T("admin.toast.stopped", "Stream {id} stopped.", { id: camId }));
           teardownVideoFeed(camId);
           await loadCamerasFromBackend();
         } else {
           const err = await res.json().catch(() => ({}));
-          showToast(err.detail || `Failed to stop ${camId}`, "error");
+          showToast(err.detail || T("admin.toast.stop_failed", "Failed to stop {id}", { id: camId }), "error");
         }
       } catch (e) {
-        showToast(`Error stopping ${camId}`, "error");
+        showToast(T("admin.toast.stop_error", "Error stopping {id}", { id: camId }), "error");
       }
     }
 
     // --- Mode Change Logic ---
+    function markModeButtons(mode) {
+      for (const m of ["viewing", "counting"]) {
+        const b = document.getElementById(`btn-mode-${m}`);
+        b?.classList.toggle("active", mode === m);
+        b?.setAttribute("aria-pressed", String(mode === m));
+      }
+    }
     function applyGlobalMode(mode) {
       globalMode = mode;
-      document.getElementById("btn-mode-viewing")?.classList.toggle("active", mode === "viewing");
-      document.getElementById("btn-mode-counting")?.classList.toggle("active", mode === "counting");
+      markModeButtons(mode);
       cameras.forEach(cam => {
         const isOnline = isCameraPlayable(cam);
         const countEl = document.getElementById(`count-${cam.id}`);
@@ -4107,7 +4122,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         if (res.ok) {
           modeChangedAt = Date.now();
           applyGlobalMode(mode);
-          showToast(`System switched to ${mode.toUpperCase()} MODE`);
+          showToast(T("admin.toast.mode", "System switched to {mode} MODE", { mode: T(`admin.mode.${mode}`, mode[0].toUpperCase() + mode.slice(1)).toUpperCase() }));
         }
       } catch (e) {
         console.error("Error setting mode:", e);
@@ -4121,8 +4136,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         const data = await res.json();
         const mode = data.counting_mode ? "counting" : "viewing";
         globalMode = mode;
-        document.getElementById("btn-mode-viewing")?.classList.toggle("active", mode === "viewing");
-        document.getElementById("btn-mode-counting")?.classList.toggle("active", mode === "counting");
+        markModeButtons(mode);
       } catch (e) {
         console.error("Failed to sync mode:", e);
       }
@@ -4150,12 +4164,13 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       const btn = document.getElementById("rename-submit-btn");
 
       if (!newName) {
-        alert("Please enter a valid display name.");
+        alert(T("admin.rename.need_name", "Please enter a valid display name."));
         return;
       }
 
+      const label = document.getElementById("rename-submit-label");
       btn.disabled = true;
-      btn.textContent = "Saving...";
+      label.textContent = T("admin.rename.saving", "Saving...");
 
       try {
         const res = await fetch(`/api/cameras/${camId}/rename`, {
@@ -4176,16 +4191,16 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
           if (locEl) locEl.textContent = newLoc;
 
           closeRenameModal();
-          showToast(`Successfully renamed ${camId} to "${newName}"`);
+          showToast(T("admin.toast.renamed", 'Successfully renamed {id} to "{name}"', { id: camId, name: newName }));
         } else {
-          showToast(`Failed to update ${camId}`, "error");
+          showToast(T("admin.toast.rename_failed", "Failed to update {id}", { id: camId }), "error");
         }
       } catch (err) {
         console.error("Rename error:", err);
-        showToast("Error updating drone name", "error");
+        showToast(T("admin.toast.rename_error", "Error updating drone name"), "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "💾 Save & Broadcast";
+        label.textContent = T("admin.rename.save", "Save & Broadcast");
       }
     }
 
@@ -4223,9 +4238,11 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       const tabHub = document.getElementById("view-tab-active-hub");
       const tabAnalytics = document.getElementById("view-tab-drone-analytics");
       const tabRecordings = document.getElementById("view-tab-recorded-videos");
-      if (tabHub) tabHub.classList.toggle("active", sectionName === "active-hub");
-      if (tabAnalytics) tabAnalytics.classList.toggle("active", sectionName === "drone-analytics");
-      if (tabRecordings) tabRecordings.classList.toggle("active", sectionName === "recorded-videos");
+      [[tabHub, "active-hub"], [tabAnalytics, "drone-analytics"], [tabRecordings, "recorded-videos"]].forEach(([tab, name]) => {
+        if (!tab) return;
+        tab.classList.toggle("active", sectionName === name);
+        if (sectionName === name) tab.setAttribute("aria-current", "true"); else tab.removeAttribute("aria-current");
+      });
 
       // Show/Hide Sections
       const secHub = document.getElementById("section-active-hub");
@@ -4292,25 +4309,23 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
 
         // Update KPIs
         const summary = data.summary || {};
-        const kpiTodayHrs = document.getElementById("kpi-today-hours");
-        const kpiTodayMins = document.getElementById("kpi-today-mins");
-        const kpiWeekHrs = document.getElementById("kpi-week-hours");
-        const kpiWeekMins = document.getElementById("kpi-week-mins");
-        const kpiActive = document.getElementById("kpi-active-drones");
-        const kpiTotal = document.getElementById("kpi-total-stations");
-
-        if (kpiTodayHrs) kpiTodayHrs.textContent = `${summary.today_total_hours || 0} hrs`;
-        if (kpiTodayMins) kpiTodayMins.textContent = `${summary.today_total_minutes || 0} total minutes`;
-        if (kpiWeekHrs) kpiWeekHrs.textContent = `${summary.week_total_hours || 0} hrs`;
-        if (kpiWeekMins) kpiWeekMins.textContent = `${summary.week_total_minutes || 0} total minutes`;
-        if (kpiActive) kpiActive.textContent = `${summary.active_drones || 0} / ${summary.total_drones || 0} Online`;
-        if (kpiTotal) kpiTotal.textContent = `${summary.total_drones || 0} PS Stations`;
+        renderDroneKpis(summary);
 
         // Render Table
         renderDroneAnalyticsTable(data.drones || []);
       } catch (err) {
         console.error("Error loading drone analytics:", err);
       }
+    }
+
+    function renderDroneKpis(summary = {}) {
+      const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      set("kpi-today-hours", T("admin.an.kpi.hrs", "{n} hrs", { n: summary.today_total_hours || 0 }));
+      set("kpi-today-mins", T("admin.an.kpi.mins", "{n} total minutes", { n: summary.today_total_minutes || 0 }));
+      set("kpi-week-hours", T("admin.an.kpi.hrs", "{n} hrs", { n: summary.week_total_hours || 0 }));
+      set("kpi-week-mins", T("admin.an.kpi.mins", "{n} total minutes", { n: summary.week_total_minutes || 0 }));
+      set("kpi-active-drones", T("admin.an.kpi.online", "{active} / {total} Online", { active: summary.active_drones || 0, total: summary.total_drones || 0 }));
+      set("kpi-total-stations", T("admin.an.kpi.ps", "{n} PS Stations", { n: summary.total_drones || 0 }));
     }
 
     function renderDroneAnalyticsTable(drones) {
@@ -4324,11 +4339,11 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         tr.onclick = () => inspectDrone(d.drone_id);
 
         const statusBadge = d.is_online
-          ? `<span class="status-badge-online">● ONLINE</span>`
-          : `<span class="status-badge-offline">OFFLINE</span>`;
+          ? `<span class="status-badge-online">${T("admin.an.online", "● ONLINE")}</span>`
+          : `<span class="status-badge-offline">${T("admin.an.offline", "OFFLINE")}</span>`;
 
         tr.innerHTML = `
-          <td><span class="location-cell-link">${escapeHtml(d.location)}</span></td>
+          <td><button type="button" class="location-cell-link" style="background: none; border: 0; padding: 0; font-size: inherit; font-family: inherit; text-align: left;">${escapeHtml(d.location)}</button></td>
           <td>${statusBadge}</td>
           <td style="font-weight: 700; color: #0f172a;">${escapeHtml(d.today_duration_display || "0")}</td>
           <td style="font-weight: 700; color: #0284c7;">${escapeHtml(d.last_7_days_display || "0")}</td>
@@ -4363,6 +4378,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       renderDroneAnalyticsTable(filtered);
     };
 
+    let inspectedDroneId = null;
     window.inspectDrone = function(droneId) {
       if (!cachedDroneAnalytics || !cachedDroneAnalytics.drones) return;
       const drone = cachedDroneAnalytics.drones.find(d => d.drone_id === droneId);
@@ -4375,10 +4391,11 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       const row = document.getElementById(`row-${droneId}`);
       if (row) row.classList.add("selected");
 
+      inspectedDroneId = droneId;
       document.getElementById("inspector-name").textContent = drone.location;
-      document.getElementById("inspector-today").textContent = `${drone.today_minutes} mins (${drone.today_hours} hrs)`;
-      document.getElementById("inspector-week").textContent = `${drone.last_7_days_minutes} mins (${drone.last_7_days_hours} hrs)`;
-      document.getElementById("inspector-status").textContent = drone.status;
+      document.getElementById("inspector-today").textContent = T("admin.an.insp.dur", "{mins} mins ({hrs} hrs)", { mins: drone.today_minutes, hrs: drone.today_hours });
+      document.getElementById("inspector-week").textContent = T("admin.an.insp.dur", "{mins} mins ({hrs} hrs)", { mins: drone.last_7_days_minutes, hrs: drone.last_7_days_hours });
+      document.getElementById("inspector-status").textContent = drone.is_online ? T("admin.an.st.online", "ONLINE") : T("admin.an.offline", "OFFLINE");
       document.getElementById("inspector-status").style.color = drone.is_online ? "#22c55e" : "#94a3b8";
       document.getElementById("inspector-battery").textContent = drone.battery_health || "96%";
 
@@ -4386,6 +4403,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
     };
 
     window.closeDroneInspector = function() {
+      inspectedDroneId = null;
       const panel = document.getElementById("drone-inspector-panel");
       if (panel) panel.classList.add("hidden");
       document.querySelectorAll(".drone-analytics-table tr").forEach(r => r.classList.remove("selected"));
@@ -4443,7 +4461,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       if (drone) params.set("drone", drone);
       if (refresh) params.set("refresh", "1");
       try {
-        if (badge) badge.textContent = "Loading...";
+        if (badge) badge.textContent = T("admin.rec.loading", "Loading...");
         const res = await fetch(`/api/recordings?${params}`, { cache: "no-store" });
         if (!res.ok) throw new Error("Failed to load recordings");
         const data = await res.json();
@@ -4453,15 +4471,15 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         const total = data.summary?.total_flights ?? data.total;
         if (badge) {
           badge.textContent = data.total === total
-            ? `${total} flights · ${data.summary?.total_recordings ?? 0} files`
-            : `${data.total} of ${total} flights`;
+            ? T("admin.rec.count_all", "{flights} flights · {files} files", { flights: total, files: data.summary?.total_recordings ?? 0 })
+            : T("admin.rec.count_filtered", "{shown} of {total} flights", { shown: data.total, total });
         }
         populateRecordingDroneFilter(data.drones || []);
         renderRecordings(cachedRecordings);
         renderRecordingsPager(data.page, data.total_pages);
       } catch (err) {
         console.error("Error loading recordings:", err);
-        if (badge) badge.textContent = "Could not load recordings";
+        if (badge) badge.textContent = T("admin.rec.load_error", "Could not load recordings");
       }
     }
 
@@ -4469,7 +4487,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       const select = document.getElementById("recordings-drone-filter");
       if (!select) return;
       const current = select.value;
-      select.innerHTML = '<option value="">All Drone Feeds</option>';
+      select.innerHTML = `<option value="" data-i18n="admin.rec.all_feeds">${T("admin.rec.all_feeds", "All Drone Feeds")}</option>`;
       drones.forEach(({ id, location }) => {
         const option = document.createElement("option");
         option.value = id;
@@ -4486,7 +4504,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       if (flights.length === 0) {
         grid.innerHTML = `
           <div style="grid-column: 1 / -1; padding: 48px; text-align: center; color: #64748b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">
-            <p style="font-size: 15px; font-weight: 700;">No video recordings match your filter.</p>
+            <p style="font-size: 15px; font-weight: 700;">${T("admin.rec.none", "No video recordings match your filter.")}</p>
           </div>
         `;
         return;
@@ -4514,7 +4532,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         });
         pager.appendChild(b);
       };
-      button("‹ Prev", page - 1, { disabled: page <= 1, label: "Previous page" });
+      button(T("admin.rec.prev", "‹ Prev"), page - 1, { disabled: page <= 1, label: T("admin.rec.prev_aria", "Previous page") });
       const pages = new Set([1, totalPages, page - 1, page, page + 1]);
       let last = 0;
       Array.from(pages).filter(n => n >= 1 && n <= totalPages).sort((a, b) => a - b).forEach(n => {
@@ -4524,29 +4542,29 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
           gap.textContent = "…";
           pager.appendChild(gap);
         }
-        button(String(n), n, { current: n === page, label: `Page ${n}` });
+        button(String(n), n, { current: n === page, label: T("admin.rec.page_aria", "Page {n}", { n }) });
         last = n;
       });
-      button("Next ›", page + 1, { disabled: page >= totalPages, label: "Next page" });
+      button(T("admin.rec.next", "Next ›"), page + 1, { disabled: page >= totalPages, label: T("admin.rec.next_aria", "Next page") });
     }
 
     function createRecordingCard(flight) {
       const card = document.createElement("div");
       card.className = "recording-card";
       const parts = flight.segment_count > 1
-        ? `<span class="recording-tag" title="Joined from ${flight.segment_count} recorder files">🧩 ${flight.segment_count} parts</span>`
+        ? `<span class="recording-tag" title="${T("admin.rec.parts_title", "Joined from {n} recorder files", { n: flight.segment_count })}"><span aria-hidden="true">🧩</span> ${T("admin.rec.parts", "{n} parts", { n: flight.segment_count })}</span>`
         : "";
       const gaps = flight.gap_seconds >= 1
-        ? `<div style="font-size: 11.5px; color: #b45309; font-weight: 600;">⚠ ${formatSpan(flight.gap_seconds)} without signal during flight</div>`
+        ? `<div style="font-size: 11.5px; color: #b45309; font-weight: 600;">⚠ ${T("admin.rec.gap", "{span} without signal during flight", { span: formatSpan(flight.gap_seconds) })}</div>`
         : "";
-      const resolution = flight.height ? `${flight.height}p` : "Source";
+      const resolution = flight.height ? `${flight.height}p` : T("admin.rec.res_source", "Source");
       const downloadUrl = `/api/recordings/flights/${encodeURIComponent(flight.id)}/download`;
       card.innerHTML = `
         <div class="recording-thumb" data-action="play">
           <img alt="" loading="lazy" decoding="async"
                src="/api/recordings/thumbnail?path=${encodeURIComponent(flight.thumbnail_path)}">
           <div class="recording-play-overlay">
-            <svg style="width: 22px; height: 22px; margin-left: 2px;" fill="currentColor" viewBox="0 0 24 24">
+            <svg style="width: 22px; height: 22px; margin-left: 2px;" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 5v14l11-7z"/>
             </svg>
           </div>
@@ -4567,14 +4585,14 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         </div>
         <div class="recording-card-footer">
           <button type="button" class="btn-watch-video" data-action="play">
-            <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            <span>Watch Video</span>
+            <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <span data-i18n="admin.rec.watch">${T("admin.rec.watch", "Watch Video")}</span>
           </button>
           <a class="btn-download-video" href="${downloadUrl}" download>
-            <svg style="width: 13px; height: 13px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg style="width: 13px; height: 13px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
             </svg>
-            <span>Download</span>
+            <span data-i18n="admin.rec.download">${T("admin.rec.download", "Download")}</span>
           </a>
         </div>
       `;
@@ -4611,6 +4629,21 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       }
     }
 
+    let playingFlight = null;
+    let playingSegCount = 0;
+    function fillRecordingMeta() {
+      const flight = playingFlight;
+      if (!flight) return;
+      document.getElementById("modal-video-title").textContent = flightTitle(flight);
+      document.getElementById("modal-video-meta").textContent =
+        T("admin.rec.recorded_meta", "{dur} recorded · {start} → {end}", { dur: formatSpan(flight.duration_seconds), start: formatClock(flight.start_epoch), end: formatClock(flight.end_epoch).slice(11) }) +
+        (flight.segment_count > 1 ? ` · ${T("admin.rec.joined", "{n} recorder files played as one video", { n: flight.segment_count })}` : "");
+      if (playingSegCount) {
+        document.getElementById("recording-segments-summary").textContent =
+          T("admin.rec.originals", "Original recorder files ({n}) — unmodified evidence copies", { n: playingSegCount });
+      }
+    }
+
     window.playRecordedVideo = async function(flightId) {
       const flight = cachedRecordings.find(f => f.id === flightId);
       if (!flight) return;
@@ -4618,10 +4651,9 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       const player = document.getElementById("recording-video-player");
       const base = `/api/recordings/flights/${encodeURIComponent(flightId)}`;
 
-      document.getElementById("modal-video-title").textContent = flightTitle(flight);
-      document.getElementById("modal-video-meta").textContent =
-        `${formatSpan(flight.duration_seconds)} recorded · ${formatClock(flight.start_epoch)} → ${formatClock(flight.end_epoch).slice(11)}` +
-        (flight.segment_count > 1 ? ` · ${flight.segment_count} recorder files played as one video` : "");
+      playingFlight = flight;
+      playingSegCount = 0;
+      fillRecordingMeta();
       document.getElementById("modal-video-download-btn").href = `${base}/download`;
 
       const segBox = document.getElementById("recording-segments");
@@ -4631,7 +4663,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
 
       stopRecordingPlayer();
       modal.classList.remove("hidden");
-      setRecordingStatus("Loading video…");
+      setRecordingStatus(T("admin.rec.loading_video", "Loading video…"));
       player.addEventListener("playing", () => setRecordingStatus(null), { once: true });
 
       const playlistUrl = `${base}/playlist.m3u8`;
@@ -4651,7 +4683,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
             hls.recoverMediaError();
             return;
           }
-          setRecordingStatus("This flight could not be played here. Use Download, or the original files below.");
+          setRecordingStatus(T("admin.rec.play_error", "This flight could not be played here. Use Download, or the original files below."));
           segBox.open = true;
         });
         hls.loadSource(playlistUrl);
@@ -4675,8 +4707,8 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
           li.appendChild(a);
           segList.appendChild(li);
         });
-        document.getElementById("recording-segments-summary").textContent =
-          `Original recorder files (${details.segments.length}) — unmodified evidence copies`;
+        playingSegCount = details.segments.length;
+        fillRecordingMeta();
         segBox.classList.remove("hidden");
       } catch (err) {
         console.error("Could not load flight files:", err);
@@ -4684,6 +4716,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
     };
 
     window.closeRecordingPlayer = function() {
+      playingFlight = null;
       stopRecordingPlayer();
       setRecordingStatus(null);
       const modal = document.getElementById("recording-player-modal");
@@ -4698,6 +4731,59 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       });
     };
 
+    // ==========================================
+    // LANGUAGE: re-label what scripts wrote; no video is restarted
+    // ==========================================
+    // portal-header.js writes the English status word every 15 s; show it in the chosen language.
+    const SYSTEM_STATUS = { "Checking…": "checking", "System Online": "online", "System Offline": "offline" };
+    let systemState = "checking";
+    function showSystemStatus() {
+      const el = document.getElementById("system-status");
+      if (!el) return;
+      const text = T(`admin.status.${systemState}`, Object.keys(SYSTEM_STATUS).find(k => SYSTEM_STATUS[k] === systemState));
+      if (el.textContent !== text) el.textContent = text;
+    }
+    const systemStatusEl = document.getElementById("system-status");
+    if (systemStatusEl) {
+      new MutationObserver(() => {
+        if (SYSTEM_STATUS[systemStatusEl.textContent]) systemState = SYSTEM_STATUS[systemStatusEl.textContent];
+        showSystemStatus();
+      }).observe(systemStatusEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    document.addEventListener("aeris:lang", () => {
+      showSystemStatus();
+      updateFlyingCount();
+      document.getElementById("modal-video-download-btn").title = T("admin.rec.download_title", "One MP4 file of the whole flight");
+      cameras.forEach(cam => {
+        const card = document.querySelector(`.tile[data-id="${cam.id}"]`);
+        if (!card) return;
+        const isOnline = isCameraPlayable(cam);
+        card.querySelector(".tile__rename-btn")?.setAttribute("title", T("admin.tile.rename_title", "Rename Drone"));
+        card.querySelector(".tile__expand-btn")?.setAttribute("title", T("admin.tile.fullview_title", "Full View Modal"));
+        const footer = card.querySelector(".tile__footer-actions");
+        if (footer) footer.innerHTML = tileFooterButtons(cam.id, isOnline);
+        const placeholderText = document.getElementById(`placeholder-text-${cam.id}`);
+        if (placeholderText) placeholderText.textContent = getConnectionMessage(cam);
+        if (isOnline) updateLiveStats(cam);
+      });
+      if (cachedDroneAnalytics) {
+        renderDroneKpis(cachedDroneAnalytics.summary);
+        filterDroneTable(document.getElementById("table-drone-search")?.value || "");
+        if (inspectedDroneId) inspectDrone(inspectedDroneId);
+      }
+      if (currentDashboardSection === "recorded-videos") loadRecordedVideos(recordingsPage);
+      fillRecordingMeta();
+    });
+
+    // Escape closes whichever dialog is open.
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("recording-player-modal").classList.contains("hidden")) closeRecordingPlayer();
+      else if (!document.getElementById("rename-modal").classList.contains("hidden")) closeRenameModal();
+      else if (activeFullViewCamId) closeFullViewModal();
+    });
+
     // Initialize Page
     async function init() {
       await syncModeFromServer();
@@ -4707,6 +4793,8 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
 
     init();
   </script>
+  <script src="/static/monitor/js/portal-header.js?v=c53d131622"></script>
+  <script type="module" src="/static/i18n/page.js"></script>
 </body>
 
 </html>

@@ -1396,7 +1396,7 @@ async def unhandled_error(request: Request, exc: Exception):
 def login_page(request: Request, redirect: Optional[str] = None, role: Optional[str] = None, error: Optional[str] = None):
     user = get_current_user(request)
     if user:
-        home = "/admin" if user["role"] == "admin" else "/"
+        home = {"admin": "/admin", "field_staff": "/field"}.get(user["role"], "/")
         target = sanitize_redirect_target(redirect, default=home)
         if decide("GET", target.split("?")[0], user) == "allow":
             return RedirectResponse(url=target, status_code=307)
@@ -1431,7 +1431,7 @@ async def login_submit(request: Request):
 
     role = user["role"]
     token = ops_api.OPS.users.issue(user, ttl=SESSION_MAX_AGE_SECONDS)
-    home = "/admin" if role == "admin" else "/"
+    home = {"admin": "/admin", "field_staff": "/field"}.get(role, "/")
     dest = sanitize_redirect_target(redirect_target, default=home)
     if decide("GET", dest.split("?")[0], user) != "allow":
         dest = home

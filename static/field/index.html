@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AERIS field staff tasks">
+<meta name="theme-color" content="#0b1014">
+<title>AERIS Field</title>
+<link rel="manifest" href="/static/field/manifest.webmanifest">
+<link rel="icon" href="/static/field/icon-192.png">
+<link rel="apple-touch-icon" href="/static/field/icon-192.png">
+<link rel="stylesheet" href="/static/ops/app.css">
+<script type="module" src="/static/field/field.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>AERIS</b><span data-i18n="field.title">AERIS Field</span></div>
+  <span class="pill" role="status"><span class="dot" id="conn"></span><span id="state">…</span></span>
+  <select id="lang" class="btn" aria-label="Language">
+    <option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option>
+  </select>
+  <a class="btn" href="/logout" data-i18n="nav.logout" style="text-decoration:none;display:inline-flex;align-items:center">Log out</a>
+</header>
+<main id="main" style="display:grid;gap:12px;max-width:640px;margin:0 auto">
+  <h1 class="sec" id="hello"></h1>
+  <button class="btn primary huge" id="sound" type="button" data-i18n="field.enableSound">Tap to enable sound and voice</button>
+  <button class="btn huge" id="install" type="button" hidden data-i18n="field.install">Install app</button>
+  <div id="tasks" style="display:grid;gap:12px" aria-live="assertive"></div>
+  <p class="empty" id="empty" data-i18n="field.waiting">No tasks right now. Keep this screen open.</p>
+</main>
+</body>
+</html>

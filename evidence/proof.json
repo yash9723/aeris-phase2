@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-19T11:33:34",
-  "passed": 22,
-  "total": 22,
+  "generated_at": "2026-12-19T12:40:26",
+  "passed": 24,
+  "total": 24,
   "checks": [
     {
       "id": "R1.1",
@@ -119,8 +119,8 @@
       "id": "R5.2",
       "title": "Alerts use icon + colour + voice",
       "passed": true,
-      "measured": "1/1 tests pass",
-      "evidence": "tests/test_i18n.py"
+      "measured": "2/2 tests pass",
+      "evidence": "tests/test_e2e_browser.py, tests/test_i18n.py"
     },
     {
       "id": "R5.3",
@@ -128,6 +128,13 @@
       "passed": true,
       "measured": "1/1 tests pass",
       "evidence": "tests/test_e2e_browser.py"
+    },
+    {
+      "id": "R5.3b",
+      "title": "Lighthouse accessibility at least 90 on a 360 px phone, every page and language",
+      "passed": true,
+      "measured": "9 runs (login, ops, field x en/te/hi) at 360 px with live content: lowest accessibility 100, best practices 100, performance 96, SEO 100",
+      "evidence": "evidence/lighthouse/summary.json"
     },
     {
       "id": "R5.4",
@@ -140,8 +147,15 @@
       "id": "NFR.1",
       "title": "Alert reaches the control room in under 5 s (target 1 s)",
       "passed": true,
-      "measured": "2/2 tests pass",
+      "measured": "3/3 tests pass",
       "evidence": "tests/test_ops_edges.py, tests/test_ops_flow.py"
+    },
+    {
+      "id": "NFR.1b",
+      "title": "Alerts stay under 5 s with the server under load (one uvicorn worker)",
+      "passed": true,
+      "measured": "demo (3 feeds, 5 screens, 20 phones; full rate): alert p95 0.0308 s, 0 lost; event day (10 feeds, 20 screens, 100 phones; server-bound at 7.7 Hz/feed): alert p95 0.1188 s, 0 lost; stress (20 feeds, 50 screens, 200 phones; server-bound at 3.2 Hz/feed): alert p95 0.2138 s, 0 lost",
+      "evidence": "evidence/load_test.json, eval/load_test.py"
     },
     {
       "id": "NFR.2",
@@ -159,6 +173,6 @@
     }
   ],
   "not_automated": [
-    "R1.4 grid view and Lighthouse score: see screenshots/ and evidence/lighthouse/"
+    "R1.4 grid view: see screenshots/"
   ]
 }

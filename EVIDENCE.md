@@ -1,6 +1,6 @@
 # AERIS Phase 2: evidence
 
-Generated 2026-12-19T11:33:34 by `scripts/build_proof.py` from test results and measured artefacts. **22/22 checks pass.** Rows marked SIMULATED use a labelled simulation.
+Generated 2026-12-19T12:40:26 by `scripts/build_proof.py` from test results and measured artefacts. **24/24 checks pass.** Rows marked SIMULATED use a labelled simulation.
 
 | Req | Check | Result | Measured | Evidence |
 |---|---|---|---|---|
@@ -20,11 +20,13 @@ Generated 2026-12-19T11:33:34 by `scripts/build_proof.py` from test results and 
 | R4.3 | bcrypt passwords, secrets in .env, no leaks | PASS | 6/6 tests pass | `tests/test_auth.py` |
 | R4.4 | Append-only audit log, admin only | PASS | 3/3 tests pass | `tests/test_auth.py` |
 | R5.1 | English, Telugu, Hindi complete | PASS | 3/3 tests pass | `tests/test_i18n.py` |
-| R5.2 | Alerts use icon + colour + voice | PASS | 1/1 tests pass | `tests/test_i18n.py` |
+| R5.2 | Alerts use icon + colour + voice | PASS | 2/2 tests pass | `tests/test_e2e_browser.py, tests/test_i18n.py` |
 | R5.3 | Usable on a 360 px phone screen (no sideways scrolling) | PASS | 1/1 tests pass | `tests/test_e2e_browser.py` |
+| R5.3b | Lighthouse accessibility at least 90 on a 360 px phone, every page and language | PASS | 9 runs (login, ops, field x en/te/hi) at 360 px with live content: lowest accessibility 100, best practices 100, performance 96, SEO 100 | `evidence/lighthouse/summary.json` |
 | R5.4 | Onboarding in 5 steps or fewer, replayable | PASS | 1/1 tests pass | `tests/test_i18n.py` |
-| NFR.1 | Alert reaches the control room in under 5 s (target 1 s) | PASS | 2/2 tests pass | `tests/test_ops_edges.py, tests/test_ops_flow.py` |
+| NFR.1 | Alert reaches the control room in under 5 s (target 1 s) | PASS | 3/3 tests pass | `tests/test_ops_edges.py, tests/test_ops_flow.py` |
+| NFR.1b | Alerts stay under 5 s with the server under load (one uvicorn worker) | PASS | demo (3 feeds, 5 screens, 20 phones; full rate): alert p95 0.0308 s, 0 lost; event day (10 feeds, 20 screens, 100 phones; server-bound at 7.7 Hz/feed): alert p95 0.1188 s, 0 lost; stress (20 feeds, 50 screens, 200 phones; server-bound at 3.2 Hz/feed): alert p95 0.2138 s, 0 lost | `evidence/load_test.json, eval/load_test.py` |
 | NFR.2 | Test coverage at least 60% | PASS | 71.1% line coverage of src/ + vision_worker (spec 60, target 70) | `evidence/coverage.json` |
 | NFR.3 | End-to-end in a real browser: alert -> ack -> dispatch -> phone | PASS | 1/1 tests pass | `tests/test_e2e_browser.py` |
 
-Not automated: R1.4 grid view and Lighthouse score: see screenshots/ and evidence/lighthouse/
+Not automated: R1.4 grid view: see screenshots/

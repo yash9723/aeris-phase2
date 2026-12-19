@@ -86,6 +86,29 @@ def coverage():
     return pct >= 60, f"{pct:.1f}% line coverage of src/ + vision_worker (spec 60, target 70)", "evidence/coverage.json"
 
 
+def lighthouse():
+    lh = load(os.path.join("lighthouse", "summary.json"))
+    if not lh:
+        return False, "not run", "python scripts/lighthouse_audit.py"
+    m, n = lh["min"], len(lh["runs"])
+    ok = m["accessibility"] >= 90 and lh["all_languages_loaded"]
+    return ok, (f"{n} runs (login, ops, field x en/te/hi) at 360 px with live content: lowest accessibility "
+                f"{m['accessibility']}, best practices {m['best-practices']}, performance {m['performance']}, SEO {m['seo']}"
+                f"{'' if lh['all_languages_loaded'] else ' - a te/hi string file did not load'}"), "evidence/lighthouse/summary.json"
+
+
+def load_test():
+    lt = load("load_test.json")
+    if not lt:
+        return False, "not run", "python eval/load_test.py"
+    parts = []
+    for name, st in lt["stages"].items():
+        a, how = st["alert_s"], "full rate" if st["full_rate"] else f"{st['bound_by']}-bound at {st['ingest_hz_per_feed']} Hz/feed"
+        parts.append(f"{name.split(' (')[0]} ({st['feeds']} feeds, {st['screens']} screens, {st['phones']} phones; {how}): "
+                     f"alert p95 {a['p95']} s, {a['lost']} lost")
+    return lt["pass"], "; ".join(parts), "evidence/load_test.json, eval/load_test.py"
+
+
 CHECKS = [
     ("R1.1", "At least 3 camera feeds processed at once", feeds),
     ("R1.2", "Zones with capacity and live density", lambda: tests_for("R1.2")),
@@ -105,8 +128,10 @@ CHECKS = [
     ("R5.1", "English, Telugu, Hindi complete", lambda: tests_for("R5.1")),
     ("R5.2", "Alerts use icon + colour + voice", lambda: tests_for("R5.2")),
     ("R5.3", "Usable on a 360 px phone screen (no sideways scrolling)", lambda: tests_for("R5.3")),
+    ("R5.3b", "Lighthouse accessibility at least 90 on a 360 px phone, every page and language", lighthouse),
     ("R5.4", "Onboarding in 5 steps or fewer, replayable", lambda: tests_for("R5.4")),
     ("NFR.1", "Alert reaches the control room in under 5 s (target 1 s)", lambda: tests_for("NFR.1")),
+    ("NFR.1b", "Alerts stay under 5 s with the server under load (one uvicorn worker)", load_test),
     ("NFR.2", "Test coverage at least 60%", coverage),
     ("NFR.3", "End-to-end in a real browser: alert -> ack -> dispatch -> phone", lambda: tests_for("NFR.3")),
 ]
@@ -119,7 +144,7 @@ def main():
         checks.append({"id": cid, "title": title, "passed": passed, "measured": measured, "evidence": evidence})
     out = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "passed": sum(c["passed"] for c in checks),
            "total": len(checks), "checks": checks,
-           "not_automated": ["R1.4 grid view and Lighthouse score: see screenshots/ and evidence/lighthouse/"]}
+           "not_automated": ["R1.4 grid view: see screenshots/"]}
     with open(os.path.join(EV, "proof.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
     lines = ["# AERIS Phase 2: evidence", "",

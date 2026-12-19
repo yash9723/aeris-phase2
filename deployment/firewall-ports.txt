@@ -9,12 +9,13 @@ Required Open Ports for Host Firewall (UFW):
    - 80/tcp  : HTTP Dashboard (Nginx Reverse Proxy)
    - 443/tcp : HTTPS Dashboard (Nginx TLS)
 
-2. MediaMTX Video Streaming Protocols (Internal / Edge Feeds):
-   - 8554/tcp : RTSP Ingest & Playback
-   - 1935/tcp : RTMP Ingest & Playback
-   - 8888/tcp : HLS Stream Output
-   - 8889/tcp : WebRTC Low-Latency Signalling
+2. Drone video ingest:
+   - 1935/tcp : RTMP publish (drones log in with MTX_AUTHINTERNALUSERS_1_USER/_PASS from .env)
    - 8189/udp : WebRTC Media Transport
+
+   Do NOT open 8554, 8888, 8889 or 9997. docker-compose.yml no longer publishes them: viewers get
+   HLS/WebRTC through nginx on 80/443 after logging in. Docker-published ports bypass UFW, so
+   removing them from docker-compose.yml (not the firewall) is what actually closes them.
 
 UFW Configuration Commands:
 
@@ -25,7 +26,6 @@ sudo ufw allow OpenSSH
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
 sudo ufw allow 1935/tcp
-sudo ufw allow 8889/tcp
 sudo ufw allow 8189/udp
 sudo ufw enable
 sudo ufw status

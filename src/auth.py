@@ -42,6 +42,9 @@ POLICY = [
     # live video: control room only (R4.3 "video feeds are protected")
     ({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}, r"/(hls|webrtc|stream)/.*", STAFF),
     ({"GET"}, r"/abr/.*", STAFF),
+    # nginx auth_request target for /hls/ and /webrtc/ (deployment/nginx.conf). Kept outside /api/ so
+    # the 240/min API limit never answers 429 to a video segment. 2xx here = same roles as the video rows.
+    ({"GET"}, r"/auth/video", STAFF),
     ({"GET"}, r"/(Videos|recordings)/.*", ("supervisor", "admin")),
     ({"GET"}, r"/api/feeds(/[\w-]+/(mjpeg|frame\.jpg))?", STAFF),
 
@@ -85,6 +88,12 @@ def rule_for(method, path):
         if method in methods and rx.match(path):
             return roles
     return None  # deny by default
+
+
+def client_ip(peer, forwarded, trusted):
+    """Real client address. X-Real-IP is believed only when the TCP peer is a trusted proxy (nginx),
+    otherwise any caller could rotate the header to dodge the login limiter."""
+    return forwarded if forwarded and peer in trusted else peer
 
 
 def is_internal_caller(client_host, worker_token, expected_token):

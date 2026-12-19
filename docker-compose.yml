@@ -42,7 +42,9 @@ services:
       timeout: 3s
       retries: 20
       start_period: 10s
-    networks: [aeris]
+    networks:
+      aeris:
+        ipv4_address: 172.31.77.10   # fixed: deployment/mediamtx.yml trusts exactly this address
 
   worker-gpu:
     <<: *worker
@@ -77,14 +79,22 @@ services:
     # The config folder is mounted (not the single file) so that replacing
     # mediamtx.yml on the host is always seen. MediaMTX reloads it on save:
     # write a complete new file and `mv` it into place, never edit in place.
+    # An EMPTY drone password would let anyone publish (an absent one is safe), so clear both
+    # variables when it is empty and the unusable placeholder user in mediamtx.yml stays in force.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - '[ -n "$$MTX_AUTHINTERNALUSERS_1_PASS" ] || unset MTX_AUTHINTERNALUSERS_1_USER MTX_AUTHINTERNALUSERS_1_PASS; exec /mediamtx "$$@"'
+      - sh
     command: ["/config/mediamtx.yml"]
     env_file: .env
+    # Only drone ingest is published. HLS (8888), WebRTC signalling (8889), RTSP (8554) and the API
+    # (9997) stay on the internal network: viewers reach video through nginx after login.
+    # Drone login comes from .env (MTX_AUTHINTERNALUSERS_1_USER/_PASS, see .env.example); drones
+    # publish to rtmp://HOST:1935/live/droneN?user=USER&pass=PASSWORD
     ports:
-      - "8554:8554"   # RTSP
-      - "1935:1935"   # RTMP
-      - "8888:8888"   # HLS
-      - "8889:8889"   # WebRTC Signalling
-      - "8189:8189/udp" # WebRTC Media
+      - "1935:1935"   # RTMP ingest (password required)
+      - "8189:8189/udp" # WebRTC media
     volumes:
       - ./deployment:/config:ro
       - ./data/recordings:/recordings
@@ -109,8 +119,16 @@ services:
       - ./config/certificates:/etc/nginx/certificates:ro
     depends_on:
       - app
-    networks: [aeris]
+    networks:
+      aeris:
+        ipv4_address: 172.31.77.11   # fixed: trusted by mediamtx.yml and by TRUSTED_PROXY_IPS
 
 networks:
   aeris:
     driver: bridge
+    # app (.10) and nginx (.11) are fixed; ip_range keeps every other container (workers,
+    # mediamtx) out of the low addresses so none can take a trusted one.
+    ipam:
+      config:
+        - subnet: 172.31.77.0/24
+          ip_range: 172.31.77.128/25

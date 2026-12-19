@@ -9,6 +9,7 @@ import pytest
 with patch("subprocess.Popen"):
     import lite_server
 
+_ANON = type("Req", (), {"state": type("S", (), {"user": None})()})()  # get_cameras reads request.state.user
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ["admin_dashboard.html", "lite_dashboard.html"]
 
@@ -39,19 +40,19 @@ def camera():
 
 def test_cameras_poll_carries_the_mode_so_every_dashboard_follows_a_switch(camera):
     lite_server.set_mode(lite_server.ModeRequest(mode="counting"))
-    assert lite_server.get_cameras().headers["X-Counting-Mode"] == "1"
+    assert lite_server.get_cameras(_ANON).headers["X-Counting-Mode"] == "1"
     lite_server.update_stats(_stats(1, count=12))
     assert camera["people_count"] == 12
 
     lite_server.set_mode(lite_server.ModeRequest(mode="viewing"))
-    assert lite_server.get_cameras().headers["X-Counting-Mode"] == "0"
+    assert lite_server.get_cameras(_ANON).headers["X-Counting-Mode"] == "0"
     assert camera["people_count"] == 0                     # Viewing mode carries no counts
     lite_server.set_mode(lite_server.ModeRequest(mode="counting"))
 
 
 def test_cameras_payload_carries_no_forecast_for_cameras_without_a_live_count(camera):
     lite_server.update_stats(_stats(1))
-    body = json.loads(lite_server.get_cameras().body)
+    body = json.loads(lite_server.get_cameras(_ANON).body)
     live = next(c for c in body if c["id"] == "drone-1")
     idle = next(c for c in body if c["id"] == "drone-2")
     assert live["forecast"]["status"] in ("collecting", "ready")
@@ -67,7 +68,7 @@ def test_there_are_no_head_dots_anywhere(camera):
     )
     assert not hasattr(old, "heads_b64")
     lite_server.update_stats(old)
-    live = next(c for c in json.loads(lite_server.get_cameras().body) if c["id"] == "drone-1")
+    live = next(c for c in json.loads(lite_server.get_cameras(_ANON).body) if c["id"] == "drone-1")
     assert not any(key.startswith("heads") for key in live)
     assert not any("/heads" in getattr(route, "path", "") for route in lite_server.app.routes)
 

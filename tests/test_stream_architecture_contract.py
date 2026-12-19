@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 
@@ -63,3 +64,49 @@ def test_ui_deployment_never_recreates_mediamtx():
     assert "mediamtx_container_after" in deploy_script
     assert "mediamtx_container_before" in deploy_script
     assert "docker compose up -d mediamtx" not in deploy_script
+
+
+# --- Role-based access and protection of video feeds: file reads only, run by the CI job ---
+
+def test_nginx_checks_login_before_hls_and_webrtc_in_both_server_blocks():
+    nginx = _read("deployment/nginx.conf")
+    assert nginx.count("location = /_auth") == 2
+    assert nginx.count("auth_request /_auth;") == 4          # /hls/ and /webrtc/, :80 and :443
+    assert nginx.count("proxy_pass http://app:8000/auth/video;") == 2
+    assert nginx.count('proxy_set_header Accept "application/json";') == 2
+    assert nginx.count("proxy_method GET;") == 2
+    assert nginx.count("location = /cameras/state { return 403; }") == 2
+    assert nginx.count("location = /cameras/update_stats { return 403; }") == 2
+
+
+def test_media_ports_are_not_published_and_app_nginx_have_fixed_ips():
+    compose = _read("docker-compose.yml")
+    published = set(re.findall(r'^\s+- "(\d+):\d+(?:/udp)?"', compose, re.M))
+    assert published == {"8000", "1935", "8189", "80", "443"}
+    assert "ipv4_address: 172.31.77.10" in compose and "ipv4_address: 172.31.77.11" in compose
+    assert "ip_range: 172.31.77.128/25" in compose
+    assert "${DRONE" not in compose  # no required-variable interpolation: it would break `up` for every profile
+
+
+def test_mediamtx_trusts_only_app_and_nginx_and_drones_can_only_publish():
+    cfg = _read("deployment/mediamtx.yml").replace("\r\n", "\n")
+    any_user = cfg.split("- user: any")[1].split("- user:")[0]
+    assert "ips: []" not in any_user
+    assert "172.31.77.0/24" not in any_user and "172.31.77.1'" not in any_user   # gateway never trusted
+    assert "172.31.77.10" in any_user and "172.31.77.11" in any_user
+    drone = cfg.split("- user: drone-placeholder")[1].split("\n\n")[0]
+    assert "pass: sha256:" in drone and "- action: publish" in drone
+    assert "action: read" not in drone and "action: api" not in drone
+    assert "X-Worker-Token: $WORKER_TOKEN" in cfg                                # hooks keep their token
+
+
+def test_drone_password_is_generated_and_never_committed():
+    assert "MTX_AUTHINTERNALUSERS_1_PASS" in _read("scripts/init_env.py")
+    env_example = _read(".env.example")
+    assert not re.search(r"(?m)^MTX_AUTHINTERNALUSERS_1_PASS=", env_example)     # absent => nobody can publish
+
+
+def test_empty_drone_password_cannot_open_publishing():
+    compose = _read("docker-compose.yml")
+    # MediaMTX treats an empty password as "no password": the entrypoint must clear the override then
+    assert '[ -n "$$MTX_AUTHINTERNALUSERS_1_PASS" ] || unset MTX_AUTHINTERNALUSERS_1_USER MTX_AUTHINTERNALUSERS_1_PASS; exec /mediamtx "$$@"' in compose

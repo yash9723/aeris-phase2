@@ -26,7 +26,7 @@ import config
 import numpy as np
 from src.crowd_forecast import CrowdForecaster
 from src import ops_api
-from src.auth import RateLimiter, decide
+from src.auth import RateLimiter, client_ip, decide
 from src import geo_alert
 from src.mission_control import (
     MissionControlError,
@@ -1326,6 +1326,13 @@ ops_api.init(os.getenv("AERIS_DB", os.path.join(config.BASE_DIR, "data", "aeris.
              get_secret_key(), demo_password=os.getenv("DEMO_PASSWORD") or None)
 rate_limiter = RateLimiter()
 WORKER_TOKEN = os.getenv("WORKER_TOKEN", "")
+# Behind nginx every request arrives from nginx's address; believe X-Real-IP only from these peers
+# (nginx's fixed compose address; set TRUSTED_PROXY_IPS if nginx runs elsewhere).
+TRUSTED_PROXIES = {x.strip() for x in os.getenv("TRUSTED_PROXY_IPS", "172.31.77.11").split(",") if x.strip()}
+
+def real_ip(request: Request) -> str:
+    peer = request.client.host if request.client else ""
+    return client_ip(peer, request.headers.get("x-real-ip", ""), TRUSTED_PROXIES)
 
 def verify_session_token(token: Optional[str]) -> Optional[dict]:
     return ops_api.OPS.users.check(token)
@@ -1357,9 +1364,10 @@ async def auth_middleware(request: Request, call_next):
     path, method = request.url.path, request.method
     user = get_current_user(request)
     request.state.user = user
-    client = request.client.host if request.client else ""
+    client = request.client.host if request.client else ""   # TCP peer: decides "internal", never spoofable
+    who = real_ip(request)                                      # real client behind nginx: limiter + audit
 
-    wait = rate_limiter.check(method, path, (user or {}).get("username") or client)
+    wait = rate_limiter.check(method, path, (user or {}).get("username") or who)
     if wait:
         return JSONResponse(status_code=429, headers={"Retry-After": str(wait)},
                             content={"detail": "Too many requests. Please slow down."})
@@ -1371,7 +1379,7 @@ async def auth_middleware(request: Request, call_next):
         return JSONResponse(status_code=401, content={"detail": "Unauthenticated. Please log in."})
     if verdict == "forbid":
         if path.startswith("/api/") or (user is not None and method != "GET"):
-            ops_api.OPS.audit.record(user, "access.denied", f"{method} {path}", {}, client)
+            ops_api.OPS.audit.record(user, "access.denied", f"{method} {path}", {}, who)
         return JSONResponse(status_code=403, content={"detail": "Forbidden for your role."})
     return await call_next(request)
 
@@ -1415,7 +1423,7 @@ async def login_submit(request: Request):
         except Exception:
             pass
 
-    client = request.client.host if request.client else ""
+    client = real_ip(request)
     user = ops_api.OPS.users.verify(username[:32], password[:72])
     if not user:
         ops_api.OPS.audit.record({"username": username[:32]}, "login.failed", username[:32], {}, client)
@@ -1438,10 +1446,16 @@ async def login_submit(request: Request):
 def logout(request: Request):
     user = get_current_user(request)
     if user:
-        ops_api.OPS.audit.record(user, "logout", user["username"], {}, request.client.host if request.client else "")
+        ops_api.OPS.audit.record(user, "logout", user["username"], {}, real_ip(request))
     response = RedirectResponse(url="/login", status_code=303)
     response.delete_cookie(SESSION_COOKIE_NAME)
     return response
+
+@app.get("/auth/video", status_code=204)
+def auth_video():
+    """nginx auth_request target. The middleware has already answered 401/403 for anyone the
+    POLICY row (src/auth.py) does not allow, so reaching here means "may watch video"."""
+    return Response(status_code=204)
 
 @app.get("/api/auth/check")
 def check_auth(request: Request):
@@ -2061,7 +2075,7 @@ def download_crowd_history():
     )
 
 @app.get("/cameras")
-def get_cameras():
+def get_cameras(request: Request):
     refresh_camera_health()
     publish_host = get_lan_ip()
     abr_available = abr_manager.enabled
@@ -2079,9 +2093,15 @@ def get_cameras():
     # with cameras configured. The mode rides along in a header so every open
     # dashboard follows a Viewing/Counting switch (counts, zone grid and risk
     # appear or vanish) on its next poll, without an extra request.
+    admin = (getattr(request.state, "user", None) or {}).get("role") == "admin"
     return FastJSONResponse(
         content=[
-            camera if camera.get("analytics_status") == "active" else {**camera, "forecast": None}
+            {
+                **camera,
+                **({} if camera.get("analytics_status") == "active" else {"forecast": None}),
+                # the upload address lets its holder feed video in: admins only (copy; shared dict untouched)
+                **({} if admin else {"publish_url": None}),
+            }
             for camera in cameras_db
         ],
         headers={"X-Counting-Mode": "1" if global_counting_mode else "0"},

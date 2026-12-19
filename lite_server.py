@@ -1396,11 +1396,11 @@ async def unhandled_error(request: Request, exc: Exception):
 def login_page(request: Request, redirect: Optional[str] = None, role: Optional[str] = None, error: Optional[str] = None):
     user = get_current_user(request)
     if user:
-        home = "/field" if user["role"] == "field_staff" else "/ops"
+        home = "/admin" if user["role"] == "admin" else "/"
         target = sanitize_redirect_target(redirect, default=home)
         if decide("GET", target.split("?")[0], user) == "allow":
             return RedirectResponse(url=target, status_code=307)
-    return FileResponse("static/ops/login.html")
+    return FileResponse("login.html")
 
 @app.post("/login")
 async def login_submit(request: Request):
@@ -1431,7 +1431,7 @@ async def login_submit(request: Request):
 
     role = user["role"]
     token = ops_api.OPS.users.issue(user, ttl=SESSION_MAX_AGE_SECONDS)
-    home = "/field" if role == "field_staff" else "/ops"
+    home = "/admin" if role == "admin" else "/"
     dest = sanitize_redirect_target(redirect_target, default=home)
     if decide("GET", dest.split("?")[0], user) != "allow":
         dest = home

@@ -8,7 +8,7 @@ import pytest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 I18N = os.path.join(ROOT, "static", "i18n")
 LANGS = {k: json.load(open(os.path.join(I18N, f"{k}.json"), encoding="utf-8")) for k in ("en", "te", "hi")}
-UI = ["static/ops/index.html", "static/ops/login.html", "static/ops/ops.js", "static/field/index.html", "static/field/field.js"]
+UI = ["login.html", "lite_dashboard.html", "admin_dashboard.html", "stream_diagnostics.html", "static/ops/index.html", "static/ops/login.html", "static/ops/ops.js", "static/field/index.html", "static/field/field.js"]
 SCRIPT = {"te": r"[\u0C00-\u0C7F]", "hi": r"[\u0900-\u097F]"}   # Telugu / Devanagari Unicode blocks
 
 

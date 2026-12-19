@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Drone Monitoring Portal - Login</title>
+  <title data-i18n="portal.login.title">Drone Monitoring Portal - Login</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -28,7 +28,7 @@
 
     body {
       min-height: 100vh;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: "Inter", system-ui, sans-serif;
       background: radial-gradient(circle at top left, #1e293b, #0b1120 85%);
       display: flex;
       align-items: center;
@@ -294,31 +294,37 @@
       letter-spacing: 0.2px;
     }
   </style>
+  <link rel="stylesheet" href="/static/monitor/css/theme.css?v=6e1a7b9e78">
 </head>
-<body>
+<body class="login-page">
+  <div style="position: fixed; top: 12px; right: 12px; z-index: 10;">
+    <label class="sr-only" for="lang-picker" data-i18n="portal.login.lang.label">Language</label>
+    <select id="lang-picker" class="lang-picker"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+  </div>
+  <img class="login-drone" src="/static/monitor/img/drone.webp?v=2" alt="">
   <div class="login-card">
     <div class="login-header">
       <img src="/static/monitor/img/ap_police_logo.png" alt="AP Police Logo" class="brand-logo">
       <div>
-        <h1 class="brand-title">Drone Monitoring Portal</h1>
+        <h1 class="brand-title" data-i18n="portal.login.brand.title">Drone Monitoring Portal</h1>
         <div class="brand-subtitle" id="headerSubtitle">Surveillance & Drone Fleet Operations</div>
       </div>
     </div>
 
     <!-- Role Selection Tabs -->
     <div class="role-tabs">
-      <button type="button" id="tabViewer" class="role-tab active" onclick="setLoginRole('viewer')">
-        <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <button type="button" id="tabViewer" class="role-tab active" aria-pressed="true" onclick="setLoginRole('viewer')">
+        <svg aria-hidden="true" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
         </svg>
-        <span>Viewer Login</span>
+        <span data-i18n="portal.login.tab.viewer">Viewer Login</span>
       </button>
-      <button type="button" id="tabAdmin" class="role-tab" onclick="setLoginRole('admin')">
-        <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <button type="button" id="tabAdmin" class="role-tab" aria-pressed="false" onclick="setLoginRole('admin')">
+        <svg aria-hidden="true" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
         </svg>
-        <span>Administrator Login</span>
+        <span data-i18n="portal.login.tab.admin">Administrator Login</span>
       </button>
     </div>
 
@@ -326,30 +332,30 @@
       <!-- Active Role Info Banner -->
       <div id="roleInfoBanner" class="role-badge-container">
         <span class="role-badge-label" id="roleBadgeLabel">
-          <span style="width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; display: inline-block;"></span>
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block;"></span>
           Viewer Portal
         </span>
         <span class="role-badge-desc" id="roleBadgeDesc">Read-Only Live Video & Analytics</span>
       </div>
 
       <form id="loginForm" class="login-form" method="POST" action="/login">
-        <div id="errorAlert" class="error-alert">
-          <svg style="width: 20px; height: 20px; flex-shrink: 0;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div id="errorAlert" class="error-alert" role="alert">
+          <svg aria-hidden="true" style="width: 20px; height: 20px; flex-shrink: 0;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <span id="errorMessage">Invalid username or password</span>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="username">Username</label>
+          <label class="form-label" for="username" data-i18n="portal.login.username.label">Username</label>
           <input type="text" id="username" name="username" class="form-input" placeholder="Enter viewer username" required autofocus autocomplete="username">
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="password">Password</label>
+          <label class="form-label" for="password" data-i18n="portal.login.password.label">Password</label>
           <div class="password-wrapper">
-            <input type="password" id="password" name="password" class="form-input" placeholder="Enter password" required autocomplete="current-password">
-            <button type="button" id="togglePasswordBtn" class="password-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
+            <input type="password" id="password" name="password" class="form-input" placeholder="Enter password" data-i18n-ph="portal.login.password.ph" required autocomplete="current-password">
+            <button type="button" id="togglePasswordBtn" class="password-toggle-btn" onclick="togglePasswordVisibility()" aria-controls="password">
               <span id="passwordToggleText">Show</span>
               <svg id="eyeIcon" style="width: 15px; height: 15px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -361,7 +367,7 @@
 
         <button type="submit" class="submit-btn" id="submitBtn">
           <span id="submitBtnText">Sign In to Viewer Portal</span>
-          <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg aria-hidden="true" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
           </svg>
         </button>
@@ -369,12 +375,31 @@
     </div>
 
     <div class="login-footer">
-      <div>East Godavari Police Department &bull; Official Surveillance Portal</div>
-      <div class="powered-by">Powered by <span>Aditya University</span></div>
+      <div data-i18n="portal.login.footer.dept">East Godavari Police Department &bull; Official Surveillance Portal</div>
+      <div class="powered-by"><span style="font-weight: inherit; color: inherit; letter-spacing: inherit;" data-i18n="portal.login.footer.powered">Powered by</span> <span>Nerv Tech</span></div>
     </div>
   </div>
 
+      <div class="login-dignitaries">
+        <div class="dignitary-card">
+          <img src="/static/monitor/img/cm.png?v=4" alt="Hon'ble CM Sri N. Chandrababu Naidu">
+          <div class="dignitary-name">Sri N. Chandrababu Naidu</div>
+          <div class="dignitary-desig" data-i18n="portal.login.desig.cm">Hon'ble Chief Minister</div>
+        </div>
+        <div class="dignitary-card">
+          <img src="/static/monitor/img/dgp.png?v=4" alt="DGP Sri Harish Kumar Gupta, IPS">
+          <div class="dignitary-name">Sri Harish Kumar Gupta, IPS</div>
+          <div class="dignitary-desig" data-i18n="portal.login.desig.dgp">DGP, Andhra Pradesh</div>
+        </div>
+        <div class="dignitary-card">
+          <img src="/static/monitor/img/sp.png?v=4" alt="SP Sri D. Narasimha Kishore, IPS">
+          <div class="dignitary-name">Sri D. Narasimha Kishore, IPS</div>
+          <div class="dignitary-desig" data-i18n="portal.login.desig.sp">SP, East Godavari</div>
+        </div>
+      </div>
+
   <script>
+    const T = (k, en, v) => (window.aerisT ? window.aerisT(k, en, v) : en.replace(/\{(\w+)\}/g, (_, n) => (v||{})[n] ?? ""));
     const urlParams = new URLSearchParams(window.location.search);
     let currentRole = "viewer";
 
@@ -387,23 +412,27 @@
       const submitBtnText = document.getElementById("submitBtnText");
       const userInput = document.getElementById("username");
       const headerSub = document.getElementById("headerSubtitle");
+      const dot = `<span style="width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block;"></span> `;
+      const setLabel = txt => { roleBadgeLabel.innerHTML = dot; roleBadgeLabel.append(txt); };
+      tabViewer.setAttribute("aria-pressed", role !== "admin");
+      tabAdmin.setAttribute("aria-pressed", role === "admin");
 
       if (role === "admin") {
         tabViewer.classList.remove("active");
         tabAdmin.classList.add("active", "admin-tab");
-        roleBadgeLabel.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background: #a855f7; display: inline-block;"></span> Administrator Portal`;
-        roleBadgeDesc.textContent = "Fleet Management & Camera Controls";
-        submitBtnText.textContent = "Sign In as Administrator";
-        userInput.placeholder = "Enter admin username";
-        headerSub.textContent = "Fleet Management Console";
+        setLabel(T("portal.login.role.admin.label", "Administrator Portal"));
+        roleBadgeDesc.textContent = T("portal.login.role.admin.desc", "Fleet Management & Camera Controls");
+        submitBtnText.textContent = T("portal.login.submit.admin", "Sign In as Administrator");
+        userInput.placeholder = T("portal.login.username.ph.admin", "Enter admin username");
+        headerSub.textContent = T("portal.login.subtitle.admin", "Fleet Management Console");
       } else {
         tabAdmin.classList.remove("active", "admin-tab");
         tabViewer.classList.add("active");
-        roleBadgeLabel.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; display: inline-block;"></span> Viewer Portal`;
-        roleBadgeDesc.textContent = "Read-Only Live Video & Analytics";
-        submitBtnText.textContent = "Sign In to Viewer Portal";
-        userInput.placeholder = "Enter viewer username";
-        headerSub.textContent = "Surveillance & Drone Live Monitoring";
+        setLabel(T("portal.login.role.viewer.label", "Viewer Portal"));
+        roleBadgeDesc.textContent = T("portal.login.role.viewer.desc", "Read-Only Live Video & Analytics");
+        submitBtnText.textContent = T("portal.login.submit.viewer", "Sign In to Viewer Portal");
+        userInput.placeholder = T("portal.login.username.ph.viewer", "Enter viewer username");
+        headerSub.textContent = T("portal.login.subtitle.viewer", "Surveillance & Drone Live Monitoring");
       }
     }
 
@@ -418,17 +447,24 @@
       setLoginRole("viewer");
     }
 
+    // Current error text as a function so it can be re-rendered when the language changes.
+    let errorText = null;
+    function showError(fn) {
+      errorText = fn;
+      document.getElementById("errorMessage").textContent = fn();
+      document.getElementById("errorAlert").style.display = "flex";
+    }
+
     if (requestedError) {
-      const alertEl = document.getElementById("errorAlert");
-      const msgEl = document.getElementById("errorMessage");
       if (requestedError === "invalid") {
-        msgEl.textContent = "Invalid username or password.";
+        showError(() => T("portal.login.err.invalid", "Invalid username or password."));
       } else if (requestedError === "expired") {
-        msgEl.textContent = "Session expired. Please log in again.";
+        showError(() => T("portal.login.err.expired", "Session expired. Please log in again."));
       } else if (requestedError === "admin_required") {
-        msgEl.textContent = "Administrator privileges required to access this resource.";
+        showError(() => T("portal.login.err.adminRequired", "Administrator privileges required to access this resource."));
+      } else {
+        showError(() => T("portal.login.err.invalid", "Invalid username or password."));
       }
-      alertEl.style.display = "flex";
     }
 
     function togglePasswordVisibility() {
@@ -437,11 +473,11 @@
       const eyeIcon = document.getElementById("eyeIcon");
       if (pwd.type === "password") {
         pwd.type = "text";
-        toggleText.textContent = "Hide";
+        toggleText.textContent = T("portal.login.password.hide", "Hide");
         eyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />`;
       } else {
         pwd.type = "password";
-        toggleText.textContent = "Show";
+        toggleText.textContent = T("portal.login.password.show", "Show");
         eyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />`;
       }
     }
@@ -450,8 +486,8 @@
       e.preventDefault();
       const form = e.target;
       const alertEl = document.getElementById("errorAlert");
-      const msgEl = document.getElementById("errorMessage");
       alertEl.style.display = "none";
+      errorText = null;
 
       const defaultDest = (currentRole === "admin") ? "/admin" : "/";
       const redirectParam = urlParams.get("redirect") || defaultDest;
@@ -479,14 +515,21 @@
           window.location.href = dest;
         } else {
           const data = await res.json().catch(() => ({}));
-          msgEl.textContent = data.detail || "Invalid username or password.";
-          alertEl.style.display = "flex";
+          showError(() => data.detail || T("portal.login.err.invalid", "Invalid username or password."));
         }
       } catch (err) {
-        msgEl.textContent = "Connection error. Please try again.";
-        alertEl.style.display = "flex";
+        showError(() => T("portal.login.err.connection", "Connection error. Please try again."));
       }
     });
+
+    // Language picker (page.js) fires this after strings load: redraw the text that JS sets.
+    document.addEventListener("aeris:lang", () => {
+      setLoginRole(currentRole);
+      const showing = document.getElementById("password").type === "text";
+      document.getElementById("passwordToggleText").textContent = showing ? T("portal.login.password.hide", "Hide") : T("portal.login.password.show", "Show");
+      if (errorText) document.getElementById("errorMessage").textContent = errorText();
+    });
   </script>
+  <script type="module" src="/static/i18n/page.js"></script>
 </body>
 </html>

@@ -2,9 +2,9 @@
 
 Team **HWA26-FGDS "Git Push Kar na Bhai"** · HackWithAditya Level 2 · CodeForge
 
-AERIS watches camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises alerts before a zone becomes unsafe. Faces are blurred and never identified. The user interface is the Phase 1 **AP Police Drone Monitoring Portal**, with all **60 drone stations** on the dashboard and in the admin analytics.
+AERIS watches camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises alerts before a zone becomes unsafe. Faces are blurred and never identified. The user interface is the **AP Police Drone Monitoring Portal** (all **60 drone stations** on the dashboard and in the admin analytics) plus the Phase 2 control room and field app, in English, Telugu and Hindi.
 
-> **UI rollback, 19 Dec 2026.** The Phase 2 control room (`/ops`), field phone app (`/field`) and English/Telugu/Hindi files were removed, and the Phase 1 portal is the UI again. The backend (vision worker, zone counts, forecasts, alerts, tasks, roles, audit log) is unchanged and still tested. Checks that needed the removed UI now fail in [EVIDENCE.md](EVIDENCE.md) and say why. The Phase 2 UI is in commit `1b4da76` (`git checkout 1b4da76`).
+> **UI restored.** The Phase 2 control room (`/ops`), field phone app (`/field`) and the English/Telugu/Hindi files are back, next to the Phase 1 portal (viewer `/`, admin `/admin`, `/login`), which now uses the current portal theme and has the same three languages. Pick a language with the Language menu on each page; the choice is kept in the browser. [EVIDENCE.md](EVIDENCE.md), `scripts/build_proof.py` and the screenshots still describe the 19 Dec rollback and have not been regenerated.
 
 Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists every check with the number measured, and `/api/proof` (admin) returns the same data as JSON.
 

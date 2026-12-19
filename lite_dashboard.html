@@ -1282,6 +1282,7 @@
       display: none;
     }
   </style>
+  <link rel="stylesheet" href="/static/monitor/css/theme.css?v=6e1a7b9e78">
 </head>
 
 <body>
@@ -1295,17 +1296,39 @@
           <img src="/static/monitor/img/ap_police_logo.png" alt="AP Police Logo" class="brand-logo">
         </div>
         <div>
-          <h1 class="brand-title">Andhra Pradesh Police Department</h1>
-          <div class="brand-subtitle">Drone Monitoring Portal</div>
+          <h1 class="brand-title" data-i18n="viewer.brand.dept">Andhra Pradesh Police Department</h1>
+          <div class="brand-subtitle" data-i18n="viewer.brand.sub">Drone Monitoring Portal</div>
         </div>
       </div>
 
+      <nav class="dashboard-views-bar" aria-label="Sections" data-i18n-aria="viewer.nav.label">
+        <a href="/" class="view-tab-btn active" aria-current="page"><svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z"/></svg><span data-i18n="viewer.nav.hub">Active Hub</span></a>
+      </nav>
+
+      <div class="header__actions">
+        <label class="sr-only" for="lang-picker" data-i18n="viewer.lang.label">Language</label>
+        <select id="lang-picker" class="lang-picker"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+        <span class="system-status" id="system-status" role="status" data-i18n="viewer.sys.checking">Checking…</span>
+        <details class="user-menu">
+          <summary aria-label="Account menu" data-i18n-aria="viewer.user.menu">
+            <span class="user-menu__avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.500-4-6-9-6z"/></svg></span>
+            <span class="user-menu__name" data-i18n="viewer.user.name">District Control Room</span>
+          </summary>
+          <div class="user-menu__list">
+            <a href="/logout" class="logout" title="Sign Out" data-i18n="viewer.user.logout">Logout</a>
+          </div>
+        </details>
+        <img class="vendor-logo" src="/static/monitor/img/nerv-tech.webp" alt="Powered by Nerv Tech" title="Powered by Nerv Tech">
+      </div>
+    </header>
+
+    <div class="officers">
       <!-- Portrait Dignitaries aligned horizontally -->
       <div class="dignitaries-group">
         <div class="dignitary-card">
           <img src="/static/monitor/img/cm.png?v=4" alt="Hon'ble CM Sri N. Chandrababu Naidu" class="dignitary-img">
           <div class="dignitary-name">Sri N. Chandrababu Naidu</div>
-          <div class="dignitary-desig">Hon'ble Chief Minister</div>
+          <div class="dignitary-desig" data-i18n="viewer.officer.cm">Hon'ble Chief Minister</div>
         </div>
         <div class="dignitary-card">
           <img src="/static/monitor/img/dgp.png?v=4" alt="DGP Sri Harish Kumar Gupta, IPS" class="dignitary-img">
@@ -1318,39 +1341,42 @@
           <div class="dignitary-desig">SP, East Godavari</div>
         </div>
       </div>
-    </header>
+    </div>
+
+    <!-- Hero: title and live figures -->
+    <div class="hero">
+      <img class="hero__drone" src="/static/monitor/img/drone.webp?v=2" alt="">
+      <div class="hero__top">
+        <div>
+          <h2 class="hero__title" data-i18n="viewer.brand.sub">Drone Monitoring Portal</h2>
+          <p class="hero__tagline" data-i18n="viewer.hero.tagline">Real-Time Surveillance for a Safer Pushkaralu</p>
+        </div>
+      </div>
+      <div class="hero__bottom">
+        <div class="hero__stats">
+          <div class="stat"><span class="stat__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11a2 2 0 012 2v1.5L22 6v12l-6-3.5V16a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg></span><div><span class="stat__value" id="stat-stations">–</span><span class="stat__label" data-i18n="viewer.stat.stations">Total Stations</span></div></div>
+          <div class="stat"><span class="stat__icon stat__icon--live"></span><div><span class="stat__value" id="stat-live">–</span><span class="stat__label" data-i18n="viewer.stat.live">Live Streams</span></div></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Navigation & Filter Control Bar -->
     <div class="nav-control-bar">
       <div class="filter-group">
-        <button class="pill active" data-filter="All">All Streams</button>
-        <button class="pill" data-filter="Active">Active Feeds<span class="flying-badge" data-flying-badge hidden aria-live="polite"></span></button>
-        <button class="pill" data-filter="Pushkaralu">Pushkaralu</button>
-        <button class="pill" data-filter="Rjy">Rjy</button>
+        <button class="pill active" data-filter="All" aria-pressed="true" data-i18n="viewer.filter.all">All Streams</button>
+        <button class="pill" data-filter="Active" aria-pressed="false"><span data-i18n="viewer.filter.active">Active Feeds</span><span class="flying-badge" data-flying-badge hidden aria-live="polite"></span></button>
       </div>
 
       <div class="nav-right-group">
         <a href="/forecast/history.csv" download class="csv-btn">
-          Download Forecast CSV
+          <span aria-hidden="true">⤓</span> <span data-i18n="viewer.csv">Download CSV</span>
         </a>
 
         <!-- Viewing / Counting Mode Toggle -->
-        <div class="mode-toggle-group">
-          <button id="btn-mode-viewing" class="mode-pill" onclick="changeGlobalMode('viewing')">
-            Viewing
-          </button>
-          <button id="btn-mode-counting" class="mode-pill active" onclick="changeGlobalMode('counting')">
-            Counting
-          </button>
+        <div class="mode-toggle-group" role="group" aria-label="Display mode" data-i18n-aria="viewer.mode.label">
+          <button id="btn-mode-viewing" class="mode-pill" aria-pressed="false" onclick="changeGlobalMode('viewing')" data-i18n="viewer.mode.viewing">Viewing</button>
+          <button id="btn-mode-counting" class="mode-pill active" aria-pressed="true" onclick="changeGlobalMode('counting')" data-i18n="viewer.mode.counting">Counting</button>
         </div>
-
-        <!-- Logout Button -->
-        <a href="/logout" class="logout-btn" title="Sign Out">
-          <span>Logout</span>
-          <svg style="width: 14px; height: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-        </a>
       </div>
     </div>
   </div>
@@ -1362,7 +1388,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
           d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
       </svg>
-      <p>No camera feeds match the selected filter</p>
+      <p data-i18n="viewer.empty">No camera feeds match the selected filter</p>
     </div>
 
     <div class="grid" id="drone-grid">
@@ -1376,6 +1402,32 @@
   <script src="/static/monitor/js/egdms-player.js?v=82e561db19"></script>
 
   <script>
+    // English default stays here; aerisT (static/i18n/page.js) swaps in the chosen language.
+    const T = (k, en, v) => (window.aerisT ? window.aerisT(k, en, v) : en.replace(/\{(\w+)\}/g, (_, n) => (v||{})[n] ?? ""));
+    // Server messages that reach the screen: English text -> key. Unlisted ones show as sent.
+    const MSG = {
+      "Waiting for drone camera stream...": ["viewer.msg.wait_drone"],
+      "Waiting for camera stream...": ["viewer.msg.wait_cam"],
+      "Waiting for drone camera stream to resume...": ["viewer.msg.resume"],
+      "Signal interrupted — reconnecting…": ["viewer.msg.signal"],
+      "Reconnecting…": ["viewer.msg.reconnecting"],
+      "Disconnected by the operator.": ["viewer.msg.operator"],
+      "Video is available but disconnected by the operator.": ["viewer.msg.operator_video"],
+    };
+    const trMsg = en => (MSG[en] ? T(MSG[en][0], en) : en);
+    const ZONE_KEYS = { SAFE: "viewer.zone.safe", WARNING: "viewer.zone.warning", HIGH: "viewer.zone.high", CRITICAL: "viewer.zone.critical" };
+    const zoneLabel = z => (ZONE_KEYS[z] ? T(ZONE_KEYS[z], z) : z);
+    // portal-header.js writes the English status; translate it as it lands.
+    const sysEl = document.getElementById("system-status");
+    const SYS_KEYS = { "System Online": "viewer.sys.online", "System Offline": "viewer.sys.offline" };
+    new MutationObserver(() => {
+      const key = SYS_KEYS[sysEl.textContent];
+      if (!key) return;
+      sysEl.dataset.i18n = key;
+      const text = T(key, sysEl.textContent);
+      if (text !== sysEl.textContent) sysEl.textContent = text;
+    }).observe(sysEl, { childList: true });
+    const fullViewLabel = cam => T("viewer.tile.fullview_cam", "Full View: {name}", { name: cam.name });
     let cameras = [];
     let activeFilter = "All";
     let globalMode = "counting"; // ponytail: dynamic global mode state
@@ -1408,7 +1460,7 @@
       document.querySelectorAll("[data-flying-badge]").forEach(badge => {
         badge.textContent = flying > 99 ? "99+" : String(flying);
         badge.hidden = flying === 0;
-        badge.title = `${flying} drone${flying === 1 ? "" : "s"} flying now`;
+        badge.title = flying === 1 ? T("viewer.flying.one", "{n} drone flying now", { n: flying }) : T("viewer.flying.many", "{n} drones flying now", { n: flying });
       });
       document.title = flying ? `(${flying}) ${baseDocumentTitle}` : baseDocumentTitle;
     }
@@ -1434,6 +1486,7 @@
       if (backendMessage && backendMessage !== "Video feed disconnected") return backendMessage;
       return "Waiting for drone camera stream...";
     }
+    const connectionText = cam => trMsg(getConnectionMessage(cam));
 
     function shouldShowPublishUrl(cam) {
       return false;
@@ -1448,7 +1501,7 @@
     function forecastItemsMarkup(forecast) {
       if (!forecast || forecast.status !== "ready") return "";
       return (forecast.predictions || []).map(item => `
-        <div class="tile__forecast-item ${item.trusted ? "tile__forecast-item--trusted" : "tile__forecast-item--validating"}" title="${escapeHtml(item.trusted ? `Verified ${Number(item.accuracy_percent).toFixed(1)}% on ${item.validation_samples} past forecasts` : item.accuracy_percent == null ? "Validating" : `Below ${item.target_accuracy_percent || forecast.target_accuracy_percent || 90}% target: ${Number(item.accuracy_percent).toFixed(1)}%`)}">
+        <div class="tile__forecast-item ${item.trusted ? "tile__forecast-item--trusted" : "tile__forecast-item--validating"}" title="${escapeHtml(item.trusted ? T("viewer.fc.tip_ok", "Verified {pct}% on {n} past forecasts", { pct: Number(item.accuracy_percent).toFixed(1), n: item.validation_samples }) : item.accuracy_percent == null ? T("viewer.fc.tip_validating", "Validating") : T("viewer.fc.tip_below", "Below {t}% target: {pct}%", { t: item.target_accuracy_percent || forecast.target_accuracy_percent || 90, pct: Number(item.accuracy_percent).toFixed(1) }))}">
           <span class="tile__forecast-time">+${item.label || (item.minutes >= 60 ? `${item.minutes / 60}h` : `${item.minutes}m`)}</span>
           <span class="tile__forecast-count">${Math.round(item.people_count || 0)}</span>
           <span class="tile__forecast-range">${Math.round(item.lower_count ?? item.people_count ?? 0)}–${Math.round(item.upper_count ?? item.people_count ?? 0)}</span>
@@ -1486,17 +1539,17 @@
       if (forecast?.status === "ready") {
         const lstm = forecast.lstm_status === "active"
           ? " · LSTM"
-          : forecast.lstm_status === "shadow validation" ? " · LSTM shadow" : "";
-        return `${forecast.trusted_predictions || 0}/${(forecast.predictions || []).length} >=${forecast.target_accuracy_percent || 90}% verified${lstm}`;
+          : forecast.lstm_status === "shadow validation" ? T("viewer.fc.lstm_shadow", " · LSTM shadow") : "";
+        return T("viewer.fc.verified", "{ok}/{total} >={pct}% verified{lstm}", { ok: forecast.trusted_predictions || 0, total: (forecast.predictions || []).length, pct: forecast.target_accuracy_percent || 90, lstm });
       }
       return forecast && forecast.accuracy_percent != null
-        ? `${Number(forecast.accuracy_percent).toFixed(1)}% measured`
-        : "validating…";
+        ? T("viewer.fc.measured", "{pct}% measured", { pct: Number(forecast.accuracy_percent).toFixed(1) })
+        : T("viewer.fc.validating", "validating…");
     }
     function forecastStatusText(forecast) {
-      const message = forecast?.message || "Waiting for crowd samples";
+      const message = forecast?.message || T("viewer.fc.waiting", "Waiting for crowd samples");
       if (forecast?.raw_count == null || forecast?.stabilized_count == null) return message;
-      return `${message} Stabilized input: ${forecast.stabilized_count} (raw: ${forecast.raw_count}).`;
+      return `${message} ${T("viewer.fc.stab", "Stabilized input: {s} (raw: {r}).", { s: forecast.stabilized_count, r: forecast.raw_count })}`;
     }
 
     function playerUsesPath(player, path) {
@@ -1539,9 +1592,11 @@
       ? new EGDMSPlayer.QualityGovernor({ isFocused: id => activeFullViewCamId === id })
       : null;
 
+    let fullViewOpener = null;
     window.openFullViewModal = function(camId) {
       const cam = cameras.find(c => c.id === camId);
       if (!cam) return;
+      fullViewOpener = document.activeElement;
 
       const container = document.getElementById(`player-container-${camId}`);
       const fullViewBody = document.getElementById("full-view-body");
@@ -1552,6 +1607,7 @@
         fullViewTitle.textContent = `${cam.name} — ${cam.location}`;
         fullViewBody.appendChild(container);
         fullViewModal.classList.remove("hidden");
+        fullViewModal.querySelector(".full-view-close-btn")?.focus();
         activeFullViewCamId = camId;
         gridPausedForFullView = false;
         clearTimeout(gridPauseTimer);
@@ -1587,6 +1643,8 @@
       if (fullViewModal) {
         fullViewModal.classList.add("hidden");
       }
+      if (fullViewOpener && fullViewOpener.isConnected) fullViewOpener.focus();
+      fullViewOpener = null;
       activeFullViewCamId = null;
       clearTimeout(gridPauseTimer);
       const resumeGrid = gridPausedForFullView;
@@ -1602,6 +1660,8 @@
       }
       if (qualityGovernor) qualityGovernor.apply();
     };
+
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeFullViewModal(); });
 
     window.toggleNativeFullscreen = function() {
       const body = document.getElementById("full-view-body");
@@ -1633,11 +1693,11 @@
     // Text for a tile whose count is not live yet, by analyzer state.
     function analyticsStatusText(cam) {
       switch (cam.analytics_status) {
-        case "stale": return "Waiting for new count…";
-        case "queued": return "Counting queued";
-        case "restarting": return "Counting restarting…";
-        case "error": return "Counting unavailable";
-        default: return "Analysis starting…";
+        case "stale": return T("viewer.an.stale", "Waiting for new count…");
+        case "queued": return T("viewer.an.queued", "Counting queued");
+        case "restarting": return T("viewer.an.restarting", "Counting restarting…");
+        case "error": return T("viewer.an.error", "Counting unavailable");
+        default: return T("viewer.an.starting", "Analysis starting…");
       }
     }
     // Why counting is not live (queued / restarting / unavailable), shown on the tile.
@@ -1664,11 +1724,11 @@
         <header class="tile__header">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span class="tile__name">${cam.name}</span>
-            <button class="tile__expand-btn" onclick="openFullViewModal('${cam.id}')" title="Full View Modal">⤢ Full View</button>
+            <button class="tile__expand-btn" onclick="openFullViewModal('${cam.id}')" title="${escapeHtml(fullViewLabel(cam))}" aria-label="${escapeHtml(fullViewLabel(cam))}"><span aria-hidden="true">⤢</span> <span data-i18n="viewer.tile.fullview">Full View</span></button>
           </div>
           <div class="tile__meta">
-            <span class="tile__count ${isOnline && globalMode === 'counting' ? '' : 'hidden'}" id="count-${cam.id}" title="${escapeHtml(cam.connection_message || '')}">${analyticsStarting ? analyticsMessage : `${cam.people_count || 0} pax`}</span>
-            <span class="tile__zone-badge ${(cam.comp_zone || 'SAFE').toLowerCase()} ${analyticsReady ? '' : 'hidden'}" id="zone-${cam.id}">${cam.comp_zone || 'SAFE'}</span>
+            <span class="tile__count ${isOnline && globalMode === 'counting' ? '' : 'hidden'}" id="count-${cam.id}" title="${escapeHtml(cam.connection_message || '')}">${analyticsStarting ? analyticsMessage : T("viewer.tile.pax", "{n} pax", { n: cam.people_count || 0 })}</span>
+            <span class="tile__zone-badge ${(cam.comp_zone || 'SAFE').toLowerCase()} ${analyticsReady ? '' : 'hidden'}" id="zone-${cam.id}">${zoneLabel(cam.comp_zone || 'SAFE')}</span>
             <span class="tile__location">${cam.location}</span>
             <span class="tile__status-dot"></span>
           </div>
@@ -1678,14 +1738,14 @@
           
           <div class="tile__live-badge ${isOnline ? '' : 'hidden'}" id="live-${cam.id}">
             <span class="tile__live-dot"></span>
-            <span class="tile__live-text">LIVE</span>
+            <span class="tile__live-text" data-i18n="viewer.tile.live">LIVE</span>
           </div>
 
           <div class="tile__hud ${analyticsReady ? '' : 'hidden'}" id="hud-${cam.id}">
             <div class="tile__hud-row">
               <div class="tile__hud-metric">
                 <div class="tile__hud-value-container">
-                  <span class="tile__hud-label">Pressure</span>
+                  <span class="tile__hud-label" data-i18n="viewer.hud.pressure">Pressure</span>
                   <span class="tile__hud-value" id="hud-pressure-${cam.id}">0%</span>
                 </div>
                 <div class="tile__hud-bar-bg">
@@ -1694,7 +1754,7 @@
               </div>
               <div class="tile__hud-metric">
                 <div class="tile__hud-value-container">
-                  <span class="tile__hud-label">Crowd Risk Index</span>
+                  <span class="tile__hud-label" data-i18n="viewer.hud.risk">Crowd Risk Index</span>
                   <span class="tile__hud-value" id="hud-stampede-${cam.id}">0/100</span>
                 </div>
                 <div class="tile__hud-bar-bg">
@@ -1704,24 +1764,24 @@
             </div>
             <div class="tile__hud-stats-grid">
               <div class="tile__hud-stat">
-                <span class="tile__hud-stat-name">Flow Speed</span>
+                <span class="tile__hud-stat-name" data-i18n="viewer.hud.flow">Flow Speed</span>
                 <span class="tile__hud-stat-val" id="hud-flow-${cam.id}">0.0</span>
               </div>
               <div class="tile__hud-stat">
-                <span class="tile__hud-stat-name">Turbulence</span>
+                <span class="tile__hud-stat-name" data-i18n="viewer.hud.turb">Turbulence</span>
                 <span class="tile__hud-stat-val" id="hud-turb-${cam.id}">0.0</span>
               </div>
             </div>
             <div class="tile__forecast" id="forecast-${cam.id}">
               <div class="tile__forecast-header">
-                <span>Crowd forecast</span>
+                <span data-i18n="viewer.hud.forecast">Crowd forecast</span>
                 <span class="tile__forecast-accuracy" id="forecast-accuracy-${cam.id}">${forecastAccuracyText(cam.forecast)}</span>
               </div>
               <div class="tile__forecast-grid" id="forecast-values-${cam.id}">${forecastItemsMarkup(cam.forecast)}</div>
               <div class="tile__forecast-status" id="forecast-status-${cam.id}">${escapeHtml(forecastStatusText(cam.forecast))}</div>
             </div>
             <div class="tile__zone-grid" id="zone-grid-${cam.id}">
-              <div class="zone-grid-header">ZONE COUNTS</div>
+              <div class="zone-grid-header" data-i18n="viewer.hud.zones">ZONE COUNTS</div>
               <div class="zone-grid-cells" id="zone-cells-${cam.id}"></div>
             </div>
           </div>
@@ -1734,7 +1794,7 @@
           
           <div class="tile__placeholder ${isOnline ? 'hidden' : ''}" id="placeholder-${cam.id}">
             <p class="tile__error-text" id="placeholder-text-${cam.id}">
-              ${escapeHtml(getConnectionMessage(cam))}
+              ${escapeHtml(connectionText(cam))}
             </p>
             <div class="bouncing-loader ${isOnline ? 'hidden' : ''}" id="loader-${cam.id}">
               <div></div>
@@ -1836,7 +1896,7 @@
       loader?.classList.toggle("hidden", showVideo);
 
       if (placeholderText) {
-        placeholderText.textContent = getConnectionMessage(cam);
+        placeholderText.textContent = connectionText(cam);
       }
 
       if (isOnline) {
@@ -1880,8 +1940,8 @@
       if (!container || container.querySelector(".tile__play-overlay")) return;
       const overlay = document.createElement("button");
       overlay.className = "tile__play-overlay";
-      overlay.setAttribute("aria-label", "Play live video");
-      overlay.innerHTML = `<span>▶ Click to Play</span>`;
+      overlay.setAttribute("aria-label", T("viewer.tile.play_aria", "Play live video"));
+      overlay.innerHTML = `<span>▶ ${T("viewer.tile.play", "Click to Play")}</span>`;
       overlay.style.cssText = "position:absolute;inset:0;margin:auto;width:140px;height:44px;z-index:20;background:rgba(0,0,0,0.75);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:6px;cursor:pointer;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(4px);";
       overlay.onclick = (e) => {
         e.stopPropagation();
@@ -2005,7 +2065,7 @@
           });
         } else {
           container.innerHTML = showSwitchingState
-            ? '<div class="tile__stream-switching">Switching video mode...</div>'
+            ? `<div class="tile__stream-switching">${T("viewer.tile.switching", "Switching video mode...")}</div>`
             : '';
         }
       }
@@ -2026,7 +2086,7 @@
       }
       if (hlsPlayers[cam.id]) teardownVideoFeed(cam.id, false, true);
       const elapsed = Math.round((Date.now() - reconnectStartedAt[cam.id]) / 1000);
-      EGDMSPlayer.setOverlay(container, message, elapsed > 0 ? `${elapsed}s` : "");
+      EGDMSPlayer.setOverlay(container, trMsg(message), elapsed > 0 ? `${elapsed}s` : "");
       if (!overlayTimers[cam.id]) {
         overlayTimers[cam.id] = setInterval(() => {
           const started = reconnectStartedAt[cam.id];
@@ -2037,7 +2097,7 @@
           sub.textContent = `${seconds}s`;
           const grace = Number(cam.stream_grace_seconds) || 20;
           const label = box.querySelector(".egdms-overlay__text");
-          if (label && seconds > grace) label.textContent = "Connection lost — still retrying";
+          if (label && seconds > grace) label.textContent = T("viewer.msg.lost", "Connection lost — still retrying");
         }, 1000);
       }
     }
@@ -2539,7 +2599,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       const countEl = document.getElementById(`count-${cam.id}`);
       if (countEl) {
         countEl.textContent = analyticsReady
-          ? `${cam.people_count || 0} pax`
+          ? T("viewer.tile.pax", "{n} pax", { n: cam.people_count || 0 })
           : analyticsStatusText(cam);
         countEl.title = cam.connection_message || "";
         if (globalMode === "counting") {
@@ -2560,7 +2620,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       // 2. Header zone badge
       const zoneEl = document.getElementById(`zone-${cam.id}`);
       if (zoneEl) {
-        zoneEl.textContent = cam.comp_zone || 'SAFE';
+        zoneEl.textContent = zoneLabel(cam.comp_zone || 'SAFE');
         zoneEl.className = `tile__zone-badge ${(cam.comp_zone || 'SAFE').toLowerCase()}`;
         if (analyticsReady) {
           zoneEl.classList.remove("hidden");
@@ -2633,7 +2693,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         if (hudEl && !document.getElementById(`zone-grid-${cam.id}`)) {
           hudEl.insertAdjacentHTML('beforeend', `
             <div class="tile__zone-grid" id="zone-grid-${cam.id}">
-              <div class="zone-grid-header">PER-ZONE HEAD COUNT</div>
+              <div class="zone-grid-header" data-i18n="viewer.hud.perzone">PER-ZONE HEAD COUNT</div>
               <div class="zone-grid-cells"></div>
             </div>
           `);
@@ -2648,7 +2708,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
 
       let alertMsg = "";
       if (cam.gps_alerts && cam.gps_alerts.length > 0) {
-        alertMsg = cam.gps_alerts[0].message || "CRITICAL RISK DETECTED";
+        alertMsg = cam.gps_alerts[0].message || T("viewer.alert.crit", "CRITICAL RISK DETECTED");
       } else if (cam.opposing_alert) {
         alertMsg = cam.opposing_alert;
       } else if (cam.hotspot_alert) {
@@ -2656,9 +2716,9 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
       }
 
       if (!alertMsg && cam.primary_causes && cam.primary_causes.length > 0 && (cam.comp_zone === "HIGH" || cam.comp_zone === "CRITICAL")) {
-        alertMsg = `CROWD RISK ${cam.comp_zone}: due to ${cam.primary_causes.join(", ")}`;
+        alertMsg = T("viewer.alert.risk", "CROWD RISK {zone}: due to {causes}", { zone: zoneLabel(cam.comp_zone), causes: cam.primary_causes.join(", ") });
       } else if (alertMsg && cam.primary_causes && cam.primary_causes.length > 0) {
-        alertMsg += ` (Causes: ${cam.primary_causes.join(", ")})`;
+        alertMsg += ` ${T("viewer.alert.causes", "(Causes: {causes})", { causes: cam.primary_causes.join(", ") })}`;
       }
 
       if (alertMsg && (cam.comp_zone === "HIGH" || cam.comp_zone === "CRITICAL") && globalMode === "counting") {
@@ -2670,10 +2730,18 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
     }
 
     // --- Mode Change & Sync Logic ---
+    function markModeButtons(mode) {
+      ["viewing", "counting"].forEach(m => {
+        const btn = document.getElementById(`btn-mode-${m}`);
+        if (!btn) return;
+        btn.classList.toggle("active", mode === m);
+        btn.setAttribute("aria-pressed", String(mode === m));
+      });
+    }
+
     function applyGlobalMode(mode) {
       globalMode = mode;
-      document.getElementById("btn-mode-viewing")?.classList.toggle("active", mode === "viewing");
-      document.getElementById("btn-mode-counting")?.classList.toggle("active", mode === "counting");
+      markModeButtons(mode);
       cameras.forEach(cam => {
         const isOnline = isCameraPlayable(cam);
         const countEl = document.getElementById(`count-${cam.id}`);
@@ -2727,8 +2795,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         if (globalMode !== mode) {
           applyGlobalMode(mode);
         } else {
-          document.getElementById("btn-mode-viewing")?.classList.toggle("active", mode === "viewing");
-          document.getElementById("btn-mode-counting")?.classList.toggle("active", mode === "counting");
+          markModeButtons(mode);
         }
       } catch (e) {
         console.error("[CDMP] Failed to sync mode from server:", e);
@@ -2741,6 +2808,7 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
         if (pill.classList.contains("pill--logout")) return;
         document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
         pill.classList.add("active");
+        document.querySelectorAll(".pill").forEach(p => p.setAttribute("aria-pressed", String(p === pill)));
         activeFilter = pill.getAttribute("data-filter");
         renderGrid();
       });
@@ -2754,16 +2822,32 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
     }
 
     init();
+
+    // Language switch: re-write the text this script sets with textContent.
+    document.addEventListener("aeris:lang", () => {
+      updateFlyingCount();
+      cameras.forEach(cam => {
+        const card = document.querySelector(`.tile[data-id="${cam.id}"]`);
+        if (!card) return;
+        const label = fullViewLabel(cam);
+        const expand = card.querySelector(".tile__expand-btn");
+        if (expand) { expand.title = label; expand.setAttribute("aria-label", label); }
+        const placeholderText = document.getElementById(`placeholder-text-${cam.id}`);
+        if (placeholderText) placeholderText.textContent = connectionText(cam);
+        if (isCameraPlayable(cam)) updateLiveStats(cam);
+      });
+    });
   </script>
+  <script src="/static/monitor/js/portal-header.js?v=c53d131622"></script>
 
 
   <!-- Dedicated Full View Modal Overlay -->
-  <div id="full-view-modal" class="full-view-modal hidden">
+  <div id="full-view-modal" class="full-view-modal hidden" role="dialog" aria-modal="true" aria-labelledby="full-view-title">
     <div class="full-view-backdrop" onclick="closeFullViewModal()"></div>
     <div class="full-view-content">
       <div class="full-view-header">
         <div class="full-view-title-group">
-          <span class="full-view-badge">LIVE MONITORING</span>
+          <span class="full-view-badge" data-i18n="viewer.modal.live">LIVE MONITORING</span>
           <h2 id="full-view-title" class="full-view-title">Camera Feed</h2>
         </div>
         <div class="full-view-actions">
@@ -2771,14 +2855,15 @@ function setupHlsPlayback(cam, video, playbackPath, getMediaRecoveries) {
             <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
             </svg>
-            <span>Native Fullscreen</span>
+            <span data-i18n="viewer.modal.fullscreen">Native Fullscreen</span>
           </button>
-          <button class="full-view-close-btn" onclick="closeFullViewModal()">✕</button>
+          <button class="full-view-close-btn" onclick="closeFullViewModal()" aria-label="Close" data-i18n-aria="viewer.modal.close">✕</button>
         </div>
       </div>
       <div id="full-view-body" class="full-view-body"></div>
     </div>
   </div>
+  <script type="module" src="/static/i18n/page.js"></script>
 </body>
 
 </html>

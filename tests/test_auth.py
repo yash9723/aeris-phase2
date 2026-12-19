@@ -19,7 +19,7 @@ anon = TestClient(lite_server.app)
 
 @pytest.mark.req("R4.1")
 @pytest.mark.parametrize("user,role,home", [("operator1", "operator", "/"), ("supervisor1", "supervisor", "/"),
-                                            ("field1", "field_staff", "/"), ("admin1", "admin", "/admin")])
+                                            ("field1", "field_staff", "/field"), ("admin1", "admin", "/admin")])
 def test_each_role_logs_in_to_its_home(user, role, home):
     c = TestClient(lite_server.app)
     r = c.post("/login", json={"username": user, "password": DEMO_PASSWORD})
@@ -31,7 +31,7 @@ def test_each_role_logs_in_to_its_home(user, role, home):
 def test_redirect_param_cannot_escalate():
     c = TestClient(lite_server.app)
     r = c.post("/login", json={"username": "field1", "password": DEMO_PASSWORD, "redirect": "/admin"})
-    assert r.json()["redirect"] == "/"
+    assert r.json()["redirect"] == "/field"
     r = c.post("/login", json={"username": "operator1", "password": DEMO_PASSWORD, "redirect": "https://evil.example/x"})
     assert r.json()["redirect"] == "/"
 

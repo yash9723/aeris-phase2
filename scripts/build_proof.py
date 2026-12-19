@@ -113,6 +113,7 @@ CHECKS = [
     ("R1.1", "At least 3 camera feeds processed at once", feeds),
     ("R1.2", "Zones with capacity and live density", lambda: tests_for("R1.2")),
     ("R1.3", "At least 5 fps per feed", fps),
+    ("R1.4", "Grid shows every feed with its zone counts; one column on a 360 px phone", lambda: tests_for("R1.4")),
     ("R2.1", "Counting accuracy (MAE) on ShanghaiTech", mae),
     ("R2.2", "5-10 min forecast per zone beats 'no change'", forecast),
     ("R2.3", "Forecast alert fires before the limit is crossed", lead),
@@ -143,8 +144,7 @@ def main():
         passed, measured, evidence = judge()
         checks.append({"id": cid, "title": title, "passed": passed, "measured": measured, "evidence": evidence})
     out = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "passed": sum(c["passed"] for c in checks),
-           "total": len(checks), "checks": checks,
-           "not_automated": ["R1.4 grid view: see screenshots/"]}
+           "total": len(checks), "checks": checks}
     with open(os.path.join(EV, "proof.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
     lines = ["# AERIS Phase 2: evidence", "",
@@ -153,7 +153,7 @@ def main():
              "| Req | Check | Result | Measured | Evidence |", "|---|---|---|---|---|"]
     lines += [f"| {c['id']} | {c['title']} | {'PASS' if c['passed'] else '**FAIL**'} | {c['measured']} | `{c['evidence']}` |"
               for c in checks]
-    lines += ["", "Not automated: " + "; ".join(out["not_automated"]), ""]
+    lines += ["", "Screenshots of each step from a live GPU run: `screenshots/` (`python scripts/capture_screenshots.py`).", ""]
     with open(os.path.join(ROOT, "EVIDENCE.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
     print(f"{out['passed']}/{out['total']} checks pass")

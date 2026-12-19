@@ -140,3 +140,33 @@ def test_alarm_waiting_at_page_load_plays_on_first_tap(server, browser):
     page.mouse.click(180, 700)                                              # the user's first tap anywhere
     page.wait_for_function("window.__spoke > 0", timeout=3000)
     assert spoke_before == 0                                                # nothing was spoken into the void
+
+
+@pytest.mark.req("R1.4")
+def test_control_room_shows_feeds_as_a_grid(server, browser):
+    import cv2
+    ok, img = cv2.imencode(".jpg", cv2.resize(cv2.imread(os.path.join(ROOT, "static", "field", "icon-512.png")), (960, 540)))
+    hdr = {"X-Worker-Token": os.environ["WORKER_TOKEN"]}
+    for i in range(3):
+        fid = f"grid-{i}"
+        requests.post(server + "/api/vision/update", headers=hdr, json={
+            "feed_id": fid, "name": f"Grid {i}", "captured_at": time.time(), "fps": 16, "count": 120 + i, "frame_w": 960,
+            "frame_h": 540, "blur": True,
+            "zones": [{"id": "Z1", "name": "Steps", "count": 120 + i, "density": 1.2, "area_m2": 100, "safe": 3.5}]}).raise_for_status()
+        requests.post(f"{server}/api/vision/frame/{fid}", data=img.tobytes(), headers=hdr).raise_for_status()
+    page = login(browser, server, "operator1")
+    page.evaluate("localStorage.setItem('aeris.onb', '1')")
+    for width, min_cols, max_cols in ((1440, 2, 9), (360, 1, 1)):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.reload()
+        page.wait_for_function("""[0,1,2].every(i => { const im = document.querySelector('#tile-grid-' + i + ' img');
+                                   return im && im.naturalWidth > 0; })""", timeout=10_000)
+        tiles = page.evaluate("""[0,1,2].map(i => { const t = document.querySelector('#tile-grid-' + i), r = t.getBoundingClientRect();
+                                  return {x: Math.round(r.left), text: t.innerText}; })""")
+        cols = len({t["x"] for t in tiles})
+        assert min_cols <= cols <= max_cols, (width, cols)
+        assert all("Steps" in t["text"] for t in tiles)                       # zone rows with counts in every tile
+    # a frame fetch that fails (server busy, Wi-Fi blip) must keep the last good picture, not blank the tile
+    page.route("**/frame.jpg*", lambda route: route.abort())
+    page.wait_for_timeout(2500)
+    assert page.evaluate("[0,1,2].every(i => document.querySelector('#tile-grid-' + i + ' img:not([hidden])').naturalWidth > 0)")

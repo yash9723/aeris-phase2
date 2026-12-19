@@ -39,17 +39,27 @@ function tile(f) {
   return el;
 }
 
-function pumpFrame(img, id) {   // pull the newest annotated frame only after the last one loaded (no backlog)
-  const next = () => setTimeout(() => { img.src = `/api/feeds/${encodeURIComponent(id)}/frame.jpg?t=${Date.now()}`; }, 90);
-  img.onload = next;
-  img.onerror = () => setTimeout(next, 1500);
-  next();
+function pumpFrame(img, id) {   // newest annotated frame, one at a time (no backlog), double-buffered: the next frame
+  const twin = img.cloneNode();   // loads into a hidden twin that is shown only once it loaded, so a failed fetch keeps
+  twin.hidden = true;             // the last good frame instead of blanking the tile while it retries
+  img.after(twin);
+  let shown = img, loading = img;
+  const next = ms => setTimeout(() => { loading.src = `/api/feeds/${encodeURIComponent(id)}/frame.jpg?t=${Date.now()}`; }, ms);
+  for (const el of [img, twin]) {
+    el.onload = () => {
+      if (el !== shown) { el.hidden = false; shown.hidden = true; [shown, loading] = [el, shown]; }
+      else loading = twin;          // the very first frame lands in the visible img
+      next(90);
+    };
+    el.onerror = () => next(1500);
+  }
+  next(0);
 }
 
 function renderFeed(f) {
   const el = tile(f);
   el.dataset.level = f.level;
-  el.querySelector("img").alt = `${f.name}: ${Math.round(f.count)} ${t("feed.people")}`;
+  el.querySelectorAll("img").forEach(i => { i.alt = `${f.name}: ${Math.round(f.count)} ${t("feed.people")}`; });
   el.querySelector("h2").textContent = f.name;
   const b = el.querySelector(".badge");
   b.className = "badge " + f.level;

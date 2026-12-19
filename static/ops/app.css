@@ -66,6 +66,7 @@ h1.sec { font-size: 1.1rem; margin: 4px 0 10px; }
 .tile[data-level="critical"] { border-left-color: var(--critical); }
 .tile .frame { position: relative; aspect-ratio: 16 / 9; background: #000; }
 .tile .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .frame img[hidden] { display: none; }
 .tile .frame .off { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 .tile .head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .tile .head h2 { margin-right: auto; }

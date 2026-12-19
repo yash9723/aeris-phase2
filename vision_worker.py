@@ -143,8 +143,9 @@ class Worker:
         self.masks = {}  # built from the real density-map shape on first use (VGG pooling floors odd sizes)
         self.face = None
         yunet = ROOT / "dm_count/pretrained_models/face_yunet.onnx"
-        if a.blur and yunet.exists():
-            self.face = cv2.FaceDetectorYN.create(str(yunet), "", (self.ow, self.oh), 0.6, 0.3, 50)
+        if a.blur and yunet.exists():  # one detector per feed: FaceDetectorYN is not thread-safe (shared one
+            self.face = {f.id: cv2.FaceDetectorYN.create(str(yunet), "", (self.ow, self.oh), 0.6, 0.3, 50)
+                         for f in self.feeds}  # corrupted the heap when two feeds annotated at once)
         self.pending, self.cv = {}, threading.Condition()  # newest payload per endpoint
         for _ in range(3):
             threading.Thread(target=self._sender, daemon=True).start()
@@ -246,7 +247,7 @@ class Worker:
         img = frame.copy()
         if self.face is not None:  # R3.4 privacy: blur faces, never identify
             if f.processed % 3 == 0 or not len(f.faces):  # faces move slowly: detect every 3rd frame
-                _, det = self.face.detect(img)
+                _, det = self.face[f.id].detect(img)
                 f.faces = [] if det is None else det[:, :4].astype(int)
             for x, y, w, h in f.faces:
                 x0, y0, x1, y1 = max(x - w // 4, 0), max(y - h // 4, 0), x + w * 5 // 4, y + h * 5 // 4

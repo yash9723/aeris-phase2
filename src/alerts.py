@@ -9,10 +9,11 @@ Unacknowledged alerts re-notify every RENOTIFY_S seconds.
 Safe density comes from Fruin level-of-service: SAFE_DENSITY persons/m2 by default,
 per-zone override via `safe`.  Levels are ratios of the safe density.
 """
-import sqlite3
 import threading
 import time
 import uuid
+
+from src.db import connect
 
 SAFE_DENSITY = 3.5          # p/m2, Fruin queuing LoS E/F boundary
 RENOTIFY_S = 120
@@ -48,8 +49,7 @@ class AlertError(ValueError):
 class AlertEngine:
     def __init__(self, db_path=":memory:", clock=time.time, renotify_s=RENOTIFY_S):
         self.clock, self.renotify_s = clock, renotify_s
-        self.db = sqlite3.connect(db_path, check_same_thread=False)
-        self.db.row_factory = sqlite3.Row
+        self.db = connect(db_path)
         self.db.executescript(SCHEMA)
         self.lock = threading.Lock()
 
@@ -160,7 +160,8 @@ class AlertEngine:
     # ---------- queries ----------
     def alerts(self, open_only=False, limit=200):
         q = "SELECT * FROM alerts" + (" WHERE state!='resolved'" if open_only else "") + " ORDER BY raised_at DESC LIMIT ?"
-        return [dict(r) for r in self.db.execute(q, (limit,))]
+        with self.lock:
+            return [dict(r) for r in self.db.execute(q, (limit,))]
 
     def tasks_for(self, assignee=None, open_only=True):
         q, args = "SELECT * FROM tasks WHERE 1=1", []
@@ -168,14 +169,16 @@ class AlertEngine:
             q, args = q + " AND assignee=?", [assignee]
         if open_only:
             q += " AND done_at IS NULL"
-        return [dict(r) for r in self.db.execute(q + " ORDER BY created_at DESC", args)]
+        with self.lock:
+            return [dict(r) for r in self.db.execute(q + " ORDER BY created_at DESC", args)]
 
     def report(self):
         """R3.3: peak per zone and the time of every alert."""
-        peaks = [dict(r) for r in self.db.execute("SELECT * FROM zone_peaks ORDER BY camera_id, zone")]
-        alerts = [dict(r) for r in self.db.execute(
-            "SELECT id,camera_id,zone,kind,level,state,message,raised_at,acked_at,acked_by,note,resolved_at,notify_count "
-            "FROM alerts ORDER BY raised_at")]
+        with self.lock:
+            peaks = [dict(r) for r in self.db.execute("SELECT * FROM zone_peaks ORDER BY camera_id, zone")]
+            alerts = [dict(r) for r in self.db.execute(
+                "SELECT id,camera_id,zone,kind,level,state,message,raised_at,acked_at,acked_by,note,resolved_at,notify_count "
+                "FROM alerts ORDER BY raised_at")]
         return {"generated_at": self.clock(), "zone_peaks": peaks, "alerts": alerts}
 
     # ---------- internals ----------

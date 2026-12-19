@@ -3,9 +3,10 @@
 Sensitive values (passwords, tokens, secrets) are never written: detail keys are filtered.
 """
 import json
-import sqlite3
 import threading
 import time
+
+from src.db import connect
 
 _BLOCKED = ("password", "token", "secret", "cookie", "authorization")
 
@@ -13,8 +14,7 @@ _BLOCKED = ("password", "token", "secret", "cookie", "authorization")
 class AuditLog:
     def __init__(self, db_path, clock=time.time):
         self.clock = clock
-        self.db = sqlite3.connect(db_path, check_same_thread=False)
-        self.db.row_factory = sqlite3.Row
+        self.db = connect(db_path)
         self.db.executescript(
             "CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, username TEXT, role TEXT,"
             " action TEXT, target TEXT, detail TEXT, ip TEXT);"
@@ -34,4 +34,5 @@ class AuditLog:
         q, a = "SELECT * FROM audit", []
         if action:
             q, a = q + " WHERE action=?", [action]
-        return [dict(r) for r in self.db.execute(q + " ORDER BY id DESC LIMIT ?", (*a, min(int(limit), 1000)))]
+        with self.lock:
+            return [dict(r) for r in self.db.execute(q + " ORDER BY id DESC LIMIT ?", (*a, min(int(limit), 1000)))]

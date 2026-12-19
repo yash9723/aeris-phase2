@@ -18,6 +18,8 @@ import time
 
 import bcrypt
 
+from src.db import connect
+
 ROLES = ("operator", "supervisor", "field_staff", "admin")
 STAFF = ("operator", "supervisor", "admin")          # control-room roles
 ANY = ROLES                                          # any logged-in user
@@ -148,8 +150,7 @@ class UserStore:
         if len(secret or "") < 32:
             raise RuntimeError("SECRET_KEY must be at least 32 characters (set it in .env)")
         self.secret = secret.encode()
-        self.db = sqlite3.connect(db_path, check_same_thread=False)
-        self.db.row_factory = sqlite3.Row
+        self.db = connect(db_path)
         self.db.execute("CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY, role TEXT NOT NULL, "
                         "pw_hash BLOB NOT NULL, display_name TEXT, created_at REAL)")
         self.lock = threading.Lock()
@@ -170,7 +171,8 @@ class UserStore:
             raise ValueError("username already exists") from None
 
     def verify(self, username, password):
-        row = self.db.execute("SELECT * FROM users WHERE username=?", (username or "",)).fetchone()
+        with self.lock:
+            row = self.db.execute("SELECT * FROM users WHERE username=?", (username or "",)).fetchone()
         # always spend a bcrypt check so a wrong username is not faster than a wrong password
         h = row["pw_hash"] if row else _DUMMY_HASH
         ok = bcrypt.checkpw((password or "").encode()[:72], h)
@@ -180,19 +182,22 @@ class UserStore:
         q, a = "SELECT username, role, display_name FROM users", ()
         if role:
             q, a = q + " WHERE role=?", (role,)
-        return [dict(r) for r in self.db.execute(q + " ORDER BY username", a)]
+        with self.lock:
+            return [dict(r) for r in self.db.execute(q + " ORDER BY username", a)]
 
     def seed(self, password, users):
         """Create fictional demo users if the table is empty. users: [(username, role, display)]"""
-        if self.db.execute("SELECT COUNT(*) FROM users").fetchone()[0]:
-            return False
+        with self.lock:
+            if self.db.execute("SELECT COUNT(*) FROM users").fetchone()[0]:
+                return False
         for u, r, d in users:
             self.create(u, password, r, d)
         return True
 
     # ----- sessions -----
     def _fingerprint(self, username):
-        row = self.db.execute("SELECT pw_hash FROM users WHERE username=?", (username,)).fetchone()
+        with self.lock:
+            row = self.db.execute("SELECT pw_hash FROM users WHERE username=?", (username,)).fetchone()
         return hashlib.sha256(row["pw_hash"]).hexdigest()[:16] if row else None
 
     def issue(self, user, ttl=8 * 3600):
@@ -214,7 +219,8 @@ class UserStore:
         good = hmac.new(self.secret, f"{username}:{role}:{exp}:{fp}".encode(), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(sig, good):
             return None
-        row = self.db.execute("SELECT role, display_name FROM users WHERE username=?", (username,)).fetchone()
+        with self.lock:
+            row = self.db.execute("SELECT role, display_name FROM users WHERE username=?", (username,)).fetchone()
         if row is None or row["role"] != role:
             return None
         return {"username": username, "role": role, "display_name": row["display_name"]}

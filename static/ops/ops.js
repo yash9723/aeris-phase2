@@ -46,9 +46,11 @@ function pumpFrame(img, id) {   // newest annotated frame, one at a time (no bac
   let shown = img, loading = img;
   const next = ms => setTimeout(() => { loading.src = `/api/feeds/${encodeURIComponent(id)}/frame.jpg?t=${Date.now()}`; }, ms);
   for (const el of [img, twin]) {
-    el.onload = () => {
-      if (el !== shown) { el.hidden = false; shown.hidden = true; [shown, loading] = [el, shown]; }
-      else loading = twin;          // the very first frame lands in the visible img
+    el.onload = async () => {
+      if (el !== shown) {           // decoded before it is shown: an undecoded image can paint as an empty tile
+        await el.decode().catch(() => {});
+        el.hidden = false; shown.hidden = true; [shown, loading] = [el, shown];
+      } else loading = twin;        // the very first frame lands in the visible img
       next(90);
     };
     el.onerror = () => next(1500);

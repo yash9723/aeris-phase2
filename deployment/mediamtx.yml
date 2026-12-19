@@ -4,19 +4,29 @@ logDestinations: [stdout]
 api: yes
 apiAddress: :9997
 
-# Default internal auth only allows the 'api' action from 127.0.0.1/::1.
-# The app container calls this API from a different IP on the internal
-# docker network (port 9997 is not published to the host or internet),
-# so we explicitly allow publish/read/playback/api for any caller here.
+# Access control. The first user whose ips and credentials match decides.
+#  1. Internal, no password: only the app (172.31.77.10) and nginx (172.31.77.11) at the fixed
+#     addresses set in docker-compose.yml, plus loopback. Covers the analyzer, ABR, API calls, the
+#     hook curls and viewer HLS/WebRTC through nginx. The host's own bridge address is NOT
+#     trusted: Docker relays published-port traffic (for example IPv6 clients) through it.
+#  2. Drone publishers: any address, publish only, with a password. The real password is
+#     MTX_AUTHINTERNALUSERS_1_USER / _PASS in .env (scripts/init_env.py generates it). The
+#     placeholder below is a hash of a discarded random value, so if the override is missing
+#     nobody can publish.
 authInternalUsers:
   - user: any
     pass:
-    ips: []
+    ips: ['172.31.77.10', '172.31.77.11', '127.0.0.1', '::1']
     permissions:
       - action: publish
       - action: read
       - action: playback
       - action: api
+  - user: drone-placeholder
+    pass: sha256:oSb/8O69LuSM7TiEbr8j0vZ6yRiVlYBH0Uxg3dTXzGM=
+    ips: []
+    permissions:
+      - action: publish
 
 
 # Drone 4G uplinks can stall for 10-20 s and then resume. Keep the publisher

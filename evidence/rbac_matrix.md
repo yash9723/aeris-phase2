@@ -24,6 +24,7 @@
 | `GET /api/recordings/thumbnail` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ |
 | `GET /api/smoke_test` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ |
 | `GET /api/stream-diagnostics` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ |
+| `GET /auth/video` | 🔒 | ✅ | ✅ | ⛔ | ✅ |
 | `GET /cameras` | 🔒 | ✅ | ✅ | ⛔ | ✅ |
 | `GET /commercial` | 🔒 | ✅ | ✅ | ⛔ | ✅ |
 | `GET /forecast/history.csv` | 🔒 | ✅ | ✅ | ⛔ | ✅ |

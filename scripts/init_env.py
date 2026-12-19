@@ -11,7 +11,7 @@ import secrets
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FRESH = ("SECRET_KEY", "WORKER_TOKEN", "DEMO_PASSWORD")
+FRESH = ("SECRET_KEY", "WORKER_TOKEN", "DEMO_PASSWORD", "MTX_AUTHINTERNALUSERS_1_PASS")
 
 
 def init_env(root=ROOT):
@@ -19,7 +19,7 @@ def init_env(root=ROOT):
     if os.path.exists(env):
         return None
     text = open(example, encoding="utf-8").read()
-    values = {k: secrets.token_urlsafe(36 if k != "DEMO_PASSWORD" else 12) for k in FRESH}
+    values = {k: secrets.token_urlsafe(12 if k == "DEMO_PASSWORD" else 24 if k.startswith("MTX_") else 36) for k in FRESH}
     for k, v in values.items():
         text, n = re.subn(rf"(?m)^{k}=.*$", f"{k}={v}", text)
         if not n:
@@ -34,3 +34,4 @@ if __name__ == "__main__":
     if pw is None:
         sys.exit(".env already exists - left unchanged.")
     print(f"Wrote .env with new secrets.\nDemo users operator1, supervisor1, field1, field2, admin1 - password: {pw}")
+    print("Drone upload login: user 'drone', password in .env (MTX_AUTHINTERNALUSERS_1_PASS).")

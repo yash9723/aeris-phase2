@@ -27,11 +27,11 @@ class TunnelSupervisor:
         self.mediamtx_reachable = False
 
     def check_mediamtx(self) -> bool:
-        """Check if MediaMTX RTSP port is locally listening."""
+        """Check if MediaMTX RTMP ingest (the tunnelled port) is locally listening."""
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
                 s.settimeout(1.0)
-                s.connect(("127.0.0.1", 8554))
+                s.connect(("127.0.0.1", 1935))
                 return True
         except Exception:
             return False

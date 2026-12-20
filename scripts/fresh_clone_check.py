@@ -1,6 +1,6 @@
 """Outside judge for NFR.4: clone the committed code into an empty folder and start it with one command.
 
-    python scripts/fresh_clone_check.py            # python run.py  and  python run.py --docker
+    python scripts/fresh_clone_check.py            # python run.py, python run.py --docker, python scripts/setup.py
     python scripts/fresh_clone_check.py --no-docker
 
 Each run passes when GET /login answers 200. The weights (not in git) are copied in, as README step 3 asks.
@@ -30,11 +30,12 @@ def kill(proc):
     proc.wait()
 
 
-def start_and_probe(label, args, cwd, port, timeout, log):
+def start_and_probe(label, args, cwd, port, timeout, log, script="run.py", extra_env=None):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("BACKEND_", "AERIS_", "VIRTUAL_ENV"))}
+    env.update(extra_env or {})
     t0, status = time.time(), None
     with open(log, "w", encoding="utf-8", errors="replace") as fh:
-        proc = subprocess.Popen([sys.executable, "run.py", *args], cwd=cwd, env=env, stdout=fh, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen([sys.executable, script, *args], cwd=cwd, env=env, stdout=fh, stderr=subprocess.STDOUT)
         try:
             while time.time() - t0 < timeout and proc.poll() is None:
                 try:
@@ -62,7 +63,11 @@ def main():
         runs.append(start_and_probe("python run.py --docker --port 8012  (docker compose up --build)", ["--docker", "--port", "8012"], clone, 8012, 2400,
                                     os.path.join(tmp, "docker.log")))
         subprocess.call(["docker", "compose", "down"], cwd=clone, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    out = {"pass": all(r["status"] == 200 for r in runs), "commit": commit, "date": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        runs.append(start_and_probe("AERIS_PORT=8013 python scripts/setup.py --no-worker  (weights sha256 checked, docker compose up --build)",
+                                    ["--no-worker"], clone, 8013, 2400, os.path.join(tmp, "setup_py.log"),
+                                    script=os.path.join("scripts", "setup.py"), extra_env={"AERIS_PORT": "8013"}))
+        subprocess.call(["docker", "compose", "down"], cwd=clone, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    out ={"pass": all(r["status"] == 200 for r in runs), "commit": commit, "date": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "os": f"{platform.system()} {platform.release()}", "python": platform.python_version(),
            "clone": "git clone of the committed code into an empty temp folder; weights copied in (README step 3)",
            "runs": runs}

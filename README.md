@@ -29,9 +29,12 @@ These steps were run from a fresh clone of the tag on 20 Dec 2026 (Windows 11, P
 python run.py              # creates .venv, installs requirements, writes .env, starts http://localhost:8000/login
 python run.py --worker     # same, plus the vision worker counting the 3 demo feeds (needs the weights, step 3)
 python run.py --docker     # writes .env, then docker compose up --build
+python scripts/setup.py    # Docker, all-in-one: .env, weight sha256 check, worker picked for you, docker compose up --build
 ```
 
-`run.py` uses only the Python standard library, skips steps already done and never overwrites `.env`. It prints the demo password the first time. [`scripts/fresh_clone_check.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/fresh_clone_check.py) proves it: it clones the code into an empty folder, runs `python run.py` and `python run.py --docker`, and records `/login` answering 200 in [`evidence/setup_check.json`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/evidence/setup_check.json). The steps below are what `run.py` does, for anyone who prefers to run them by hand.
+`scripts/setup.py` needs only Python 3 and Docker. It writes `.env` (never overwriting one) and prints the demo password, checks both weight files against the sha256 in step 3 and downloads the YuNet face detector if it is missing. Then it picks the worker: GPU if `nvidia-smi` works, otherwise CPU (about 1 fps per feed). Without the DM-Count weights it starts the control room only. Flags: `-d` runs in the background, `--check` does all of that but only prints the Docker command, and `--gpu`, `--cpu` or `--no-worker` force a profile. `AERIS_PORT=8013 python scripts/setup.py` uses another host port if 8000 is taken.
+
+`run.py` uses only the Python standard library, skips steps already done and never overwrites `.env`. It prints the demo password the first time. [`scripts/fresh_clone_check.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/fresh_clone_check.py) proves it: it clones the code into an empty folder, runs `python run.py`, `python run.py --docker` and `python scripts/setup.py`, and records `/login` answering 200 in [`evidence/setup_check.json`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/evidence/setup_check.json). The steps below are what `run.py` does, for anyone who prefers to run them by hand.
 
 **1. Get the code and install**
 
@@ -188,7 +191,7 @@ flowchart LR
 | Wrong role gets 403 | every route × every role, **187 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
 | Phone accessibility | Lighthouse accessibility **100** on login, `/ops` and `/field` at 360 px, in English, Telugu and Hindi (spec 90) | `scripts/lighthouse_audit.py` → `evidence/lighthouse/` |
 | Alerts under load | p95 **0.01 s** (3 feeds, 5 screens, 20 phones), **0.04 s** (10 feeds, 20 screens, 100 phones), **0.09 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
-| One-command setup | `python run.py` and `python run.py --docker` from a fresh clone both serve `/login` (200) | `scripts/fresh_clone_check.py` → `evidence/setup_check.json` |
+| One-command setup | `python run.py`, `python run.py --docker` and `python scripts/setup.py` from a fresh clone all serve `/login` (200) | `scripts/fresh_clone_check.py` → `evidence/setup_check.json` |
 | Test coverage | **71 %** of `src/` + `vision_worker.py` (spec 60 %) | `pytest --cov` |
 
 **Limits we found.** One server worker keeps up fully with the demo setup (3 feeds at 16 updates/s). At 10 feeds and 20 control-room screens the server is the limit: ingest drops to about 10 updates/s per feed and live tiles to about 1.5 frames/s, though alerts still arrive in under 0.1 s. A bigger event needs video through the MediaMTX path, not JPEG polling. The forecast trades early warning for zero false alarms on steady crowds: even a perfect counter with an undamped trend warns only 62 % of surges 2 minutes early and raises false alarms on half the steady crowds. The selection rule is written in `eval/forecast_backtest.py`.

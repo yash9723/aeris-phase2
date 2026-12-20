@@ -33,7 +33,9 @@ HEAVY = ("screenshot-thumbnails", "final-screenshot", "full-page-screenshot")   
 def chromium():
     if os.environ.get("CHROME_PATH"):
         return os.environ["CHROME_PATH"]
-    found = sorted(glob.glob(os.path.expanduser(r"~\AppData\Local\ms-playwright\chromium-*\chrome-win*\chrome.exe")))
+    found = sorted(glob.glob(os.path.expanduser(r"~\AppData\Local\ms-playwright\chromium-*\chrome-win*\chrome.exe"))
+                   + glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome"))
+                   + glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chromium-*/chrome-mac*/*.app/Contents/MacOS/*")))
     if not found:
         sys.exit("No Chromium found: set CHROME_PATH or run `python -m playwright install chromium`")
     return found[-1]
@@ -102,7 +104,8 @@ def main():
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
                 chrome = subprocess.Popen([chromium(), "--headless=new", f"--remote-debugging-port={port}",
                                            f"--user-data-dir={prof}", f"--lang={lang}", "--no-first-run",
-                                           "--no-default-browser-check", "about:blank"])
+                                           "--no-default-browser-check", "about:blank"],
+                                          env={**os.environ, "LANGUAGE": lang})   # Linux ignores --lang; it reads LANGUAGE
                 try:
                     for _ in range(50):
                         try:

@@ -129,6 +129,28 @@ def main():
         op = page("operator1", {"width": 720, "height": 90})
         op.goto(url + "/api/audit")
         shot(op, "13_operator_gets_403_on_audit_log")
+
+        adm.goto(url + "/ops#audit")                       # R4.4: the ack above, with user, time and action
+        adm.wait_for_function("document.querySelector('#audit table')")
+        shot(adm, "14_admin_audit_log_shows_ack")
+
+        onb = page("supervisor1")                          # R5.4: onboarding replayed from Help
+        onb.goto(url + "/ops")
+        onb.locator("#help").click()
+        onb.locator("#onb[open]").wait_for()
+        shot(onb, "16_onboarding_replay")
+
+        flood = page(None, {"width": 900, "height": 300})  # R4.2: last, every login above is already done
+        flood.goto(url + "/login")
+        codes = flood.evaluate("""async () => { const out = [];
+          for (let i = 0; i < 7; i++) out.push((await fetch('/login', {method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username: 'intruder', password: 'wrong-' + i})})).status);
+          return out; }""")
+        flood.set_content("<pre style='font:28px Consolas;padding:30px'>POST /login x 7 with a wrong password\n"
+                          f"status: {' '.join(map(str, codes))}</pre>")
+        assert codes[-1] == 429, codes
+        shot(flood, "15_login_flood_gets_429")
         b.close()
 
 

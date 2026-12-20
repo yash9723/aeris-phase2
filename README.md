@@ -5,6 +5,8 @@ Code: [github.com/yash9723/aeris-phase2](https://github.com/yash9723/aeris-phase
 
 AERIS watches drone and camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises an alert before a zone becomes unsafe. A supervisor acknowledges the alert with a note and sends a task to a field volunteer's phone, which speaks it aloud. Faces are blurred and never identified. Every page works in English, Telugu and Hindi.
 
+**Demo video** (`HWA26-FGDS_demo.mp4`, under 3 minutes, on the submission portal): the team's opening, then the real system with each part captioned by requirement: R1 three live feeds, R2 MAE and a forecast alert, R3 acknowledge and dispatch to a phone, R4 403, audit log and 429, R5 Telugu, Hindi, 360 px and onboarding replay, NFR one-command setup and test results. Recorded by [`scripts/record_demo.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/record_demo.py).
+
 ## What you get
 
 | Page | Who | What it shows |
@@ -131,7 +133,7 @@ python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/covera
 python scripts/build_proof.py                            # rebuilds EVIDENCE.md from the run
 ```
 
-The suite starts its own servers on free ports with a throwaway database and fixed test users, so it never uses your `.env` logins. The last full run: 290 passed, 2 skipped, 0 failed. Tests that prove a requirement are tagged `@pytest.mark.req("R3.2")`; `build_proof.py` combines their results with the measured files in `evidence/`, so [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md) is never written by hand.
+The suite starts its own servers on free ports with a throwaway database and fixed test users, so it never uses your `.env` logins. The last full run: 291 passed, 2 skipped, 0 failed. Tests that prove a requirement are tagged `@pytest.mark.req("R3.2")`; `build_proof.py` combines their results with the measured files in `evidence/`, so [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md) is never written by hand.
 
 Other measurements: `python eval/load_test.py` (load test, ~4 min), `python scripts/lighthouse_audit.py` (accessibility at 360 px), `python eval/shanghaitech_mae.py` (needs the ShanghaiTech dataset in `data/`), `python vision_worker.py --perf --seconds 60` (fps), `python scripts/capture_screenshots.py` (screenshots).
 
@@ -219,7 +221,7 @@ flowchart LR
 | `static/ops`, `static/field`, `static/i18n` | Control room, phone app, English/Telugu/Hindi strings |
 | `lite_dashboard.html`, `admin_dashboard.html`, `login.html` | Drone portal pages |
 | `eval/`, `evidence/` | Measurement scripts and their results |
-| `tests/` | 292 tests, including browser tests with Playwright |
+| `tests/` | 293 tests, including browser tests with Playwright |
 
 ## Team and modules
 

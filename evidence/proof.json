@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T11:27:40",
+  "generated_at": "2026-12-20T11:48:27",
   "passed": 26,
   "total": 26,
   "checks": [
@@ -84,8 +84,8 @@
       "id": "R3.4",
       "title": "No face recognition; privacy blur option.",
       "passed": true,
-      "measured": "1/1 tests pass",
-      "evidence": "tests/test_ops_flow.py"
+      "measured": "2/2 tests pass",
+      "evidence": "tests/test_ops_flow.py, tests/test_pipeline_units.py"
     },
     {
       "id": "R4.1",
@@ -168,7 +168,7 @@
       "id": "NFR.2",
       "title": "Automated tests cover the new Phase-2 code (coverage >= 60% of the main backend/logic) and run with one command.",
       "passed": true,
-      "measured": "71.3% line coverage of src/ + vision_worker (spec 60, target 70)",
+      "measured": "71.4% line coverage of src/ + vision_worker (spec 60, target 70)",
       "evidence": "evidence/coverage.json"
     },
     {

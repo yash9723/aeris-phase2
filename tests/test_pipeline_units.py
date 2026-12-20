@@ -57,6 +57,25 @@ def test_each_feed_frame_carries_its_density_map():
     assert img[40:, :140].mean() > 40 and img[40:, 180:].mean() < 5        # heatmap follows the density
 
 
+@pytest.mark.req("R3.4")
+def test_privacy_blur_removes_face_detail_and_can_be_switched_off():
+    frame = np.indices((180, 320)).sum(axis=0) % 2 * 255                 # checkerboard: maximum fine detail
+    frame = np.repeat(frame[..., None], 3, axis=2).astype(np.uint8)
+    box = np.array([[120, 60, 40, 40, 0.9]], np.float32)                  # one detected face (x, y, w, h, score)
+
+    def face_detail(blur_on):
+        w = _worker()
+        w.face = {"f1": SimpleNamespace(detect=lambda img: (1, box))} if blur_on else None
+        feed = SimpleNamespace(id="f1", name="Feed 1", processed=3, faces=[])
+        img = vw.cv2.imdecode(np.frombuffer(w.annotate(feed, frame, np.zeros((45, 80), np.float32), [], [], 16.0, 0.0),
+                                            np.uint8), 0)
+        return float(img[65:95, 125:155].std()), float(img[130:170, 20:60].std())   # face box, background
+
+    (face_on, bg_on), (face_off, bg_off) = face_detail(True), face_detail(False)
+    assert face_on < 0.2 * face_off                                       # --blur (default): face detail gone
+    assert bg_on > 0.8 * bg_off                                           # the rest of the frame is untouched
+
+
 def test_drill_only_touches_the_named_zone():
     w = _worker(drill={"f1": "Z1"})
     assert w.drill_extra("f1", {"id": "Z2", "safe": 3.5, "area_m2": 100}) == 0.0

@@ -1,5 +1,7 @@
 # AERIS Phase 2: requirement-by-requirement verification
 
+> **Update, 20 Dec 2026 12:30 (current `phase2-final`).** `scripts/setup.py` is back as the Docker one-command setup (sha256-checked weights, YuNet download, GPU/CPU auto-pick, `-d`, `--check`, `AERIS_PORT`), next to `python run.py`. A fresh clone started with `python run.py`, `python run.py --docker` and `python scripts/setup.py`, and each served `/login` (`evidence/setup_check.json`). The suite is now **291 passed, 2 skipped, 0 failed**, 26/26 checks ([EVIDENCE.md](../EVIDENCE.md)). The report below is unchanged from its original run.
+
 Re-checked 2026-12-20 on a Linux laptop with **no NVIDIA GPU**, Docker, and a Python 3.12 venv (`uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt && .venv/bin/python -m playwright install chromium`). Scope: only the six graded requirements.
 
 > **Basis.** The live checks (API probe, docker setup, Lighthouse, load test) were run on a checkout of commit `b85d4d7`, which was 20 commits behind `origin/main`. The same test suite was then re-run on current `origin/main` (`1aa8d5c`): **288 passed, 2 skipped, 0 failed**. Upstream has since added `run.py` (one-command setup), `AERIS_HTTP_PORT` and its own `tests/test_setup.py`; I did **not** run `run.py` or re-run the live probe against that code, so those rows describe the older `scripts/setup.py` path.

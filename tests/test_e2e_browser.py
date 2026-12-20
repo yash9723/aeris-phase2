@@ -205,10 +205,12 @@ def test_control_room_shows_feeds_as_a_grid(server, browser):
         page.wait_for_function("""[0,1,2].every(i => { const im = document.querySelector('#tile-grid-' + i + ' img');
                                    return im && im.naturalWidth > 0; })""", timeout=10_000)
         tiles = page.evaluate("""[0,1,2].map(i => { const t = document.querySelector('#tile-grid-' + i), r = t.getBoundingClientRect();
-                                  return {x: Math.round(r.left), text: t.innerText}; })""")
+                                  return {x: Math.round(r.left), text: t.innerText, level: t.dataset.level,
+                                          badge: t.querySelector('.badge').textContent.trim()}; })""")
         cols = len({t["x"] for t in tiles})
         assert min_cols <= cols <= max_cols, (width, cols)
         assert all("Steps" in t["text"] for t in tiles)                       # zone rows with counts in every tile
+        assert all(t["level"] in ("normal", "watch", "warning", "critical") and t["badge"] for t in tiles), tiles  # alert level per tile
     # a frame fetch that fails (server busy, Wi-Fi blip) must keep the last good picture, not blank the tile
     page.route("**/frame.jpg*", lambda route: route.abort())
     page.wait_for_timeout(2500)

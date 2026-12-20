@@ -47,6 +47,16 @@ def test_publish_sends_zone_density_and_annotated_frame():
     assert jpath == "/api/vision/frame/f1" and jpg[:2] == b"\xff\xd8" and not feed.busy
 
 
+@pytest.mark.req("R1.1")
+def test_each_feed_frame_carries_its_density_map():
+    w, feed = _worker(), SimpleNamespace(id="f1", name="Feed 1", processed=1, faces=[])
+    dm = np.zeros((45, 80), np.float32)
+    dm[:, :40] = 0.2                                                       # crowd only on the left half
+    jpg = w.annotate(feed, np.zeros((180, 320, 3), np.uint8), dm, [], [], 16.0, float(dm.sum()))
+    img = vw.cv2.imdecode(np.frombuffer(jpg, np.uint8), 1)                # the JPEG the control room shows
+    assert img[40:, :140].mean() > 40 and img[40:, 180:].mean() < 5        # heatmap follows the density
+
+
 def test_drill_only_touches_the_named_zone():
     w = _worker(drill={"f1": "Z1"})
     assert w.drill_extra("f1", {"id": "Z2", "safe": 3.5, "area_m2": 100}) == 0.0

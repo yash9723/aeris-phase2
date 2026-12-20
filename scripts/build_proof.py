@@ -46,7 +46,17 @@ def fps():
 def feeds():
     rows = load("perf.csv") or []
     n = len({r["feed_id"] for r in rows})
-    return n >= 3, f"{n} feeds processed simultaneously", "evidence/perf.csv, config/feeds.json"
+    ok, measured, ev = tests_for("R1.1")        # the density map (heatmap) drawn on each feed's frame
+    return n >= 3 and ok, f"{n} feeds processed simultaneously · density map: {measured}", ev + ", evidence/perf.csv, config/feeds.json"
+
+
+def setup():
+    ok, measured, ev = tests_for("NFR.4")
+    sc = load("setup_check.json")
+    if not sc:
+        return False, measured + " · fresh-clone run missing", ev + ", scripts/fresh_clone_check.py"
+    runs = "; ".join(f"`{r['command']}` -> /login {r['status']} in {r['seconds']} s" for r in sc["runs"])
+    return ok and sc["pass"], f"{measured} · fresh clone of the tag: {runs}", ev + ", evidence/setup_check.json"
 
 
 def mae():
@@ -109,32 +119,33 @@ def load_test():
     return lt["pass"], "; ".join(parts), "evidence/load_test.json, eval/load_test.py"
 
 
-CHECKS = [
-    ("R1.1", "At least 3 camera feeds processed at once", feeds),
-    ("R1.2", "Zones with capacity and live density", lambda: tests_for("R1.2")),
-    ("R1.3", "At least 5 fps per feed", fps),
-    ("R1.4", "Grid shows every feed with its zone counts; one column on a 360 px phone", lambda: tests_for("R1.4")),
-    ("R2.1", "Counting accuracy (MAE) on ShanghaiTech", mae),
-    ("R2.2", "5 and 10 min forecast per zone; the 5 min forecast beats 'no change'", forecast),
-    ("R2.3", "Forecast alert fires before the limit is crossed", lead),
-    ("R2.4", "Flow arrows show movement, drone drift removed", lambda: tests_for("R2.4")),
-    ("R3.1", "Acknowledge with note; repeat every 2 min until acked", lambda: tests_for("R3.1")),
-    ("R3.2", "Field task reaches the phone in under 10 s", lambda: tests_for("R3.2")),
-    ("R3.3", "Event report with peaks and alert times", lambda: tests_for("R3.3")),
-    ("R3.4", "No face recognition; faces blurred", lambda: tests_for("R3.4")),
-    ("R4.1", "Roles (operator, supervisor, field staff, admin, viewer); wrong role gets 403 (route x role matrix)", lambda: tests_for("R4.1")),
-    ("R4.2", "Input validation (422) and rate limits (429)", lambda: tests_for("R4.2")),
-    ("R4.3", "bcrypt passwords, secrets in .env, no leaks", lambda: tests_for("R4.3")),
-    ("R4.4", "Append-only audit log, admin only", lambda: tests_for("R4.4")),
-    ("R5.1", "English, Telugu, Hindi complete", lambda: tests_for("R5.1")),
-    ("R5.2", "Alerts use icon + colour + voice", lambda: tests_for("R5.2")),
-    ("R5.3", "Usable on a 360 px phone screen (no sideways scrolling)", lambda: tests_for("R5.3")),
-    ("R5.3b", "Lighthouse accessibility at least 90 on a 360 px phone, every page and language", lighthouse),
-    ("R5.4", "Onboarding in 5 steps or fewer, replayable", lambda: tests_for("R5.4")),
-    ("NFR.1", "Alert reaches the control room in under 5 s (target 1 s)", lambda: tests_for("NFR.1")),
-    ("NFR.1b", "Alerts stay under 5 s with the server under load (one uvicorn worker)", load_test),
-    ("NFR.2", "Test coverage at least 60%", coverage),
-    ("NFR.3", "End-to-end in a real browser: alert -> ack -> dispatch -> phone", lambda: tests_for("NFR.3")),
+CHECKS = [   # titles are the official Phase-2 "Done when" text, word for word
+    ("R1.1", "At least 3 video feeds processed; count and density map per feed.", feeds),
+    ("R1.2", "Zones drawn per camera with capacity.", lambda: tests_for("R1.2")),
+    ("R1.3", "Runs >= 5 fps per feed on laptop GPU/CPU.", fps),
+    ("R1.4", "Operators see all feeds in a grid view with the count and alert level on each tile.", lambda: tests_for("R1.4")),
+    ("R2.1", "Count MAE reported on ShanghaiTech/own labelled frames.", mae),
+    ("R2.2", "Short-term forecast (5-10 min) of density per zone.", forecast),
+    ("R2.3", "Alerts when forecast crosses safe density.", lead),
+    ("R2.4", "Crowd flow direction is estimated with optical flow and shown as arrows on each feed.", lambda: tests_for("R2.4")),
+    ("R3.1", "Operators acknowledge each alert and add action notes; unacknowledged alerts repeat after 2 minutes.", lambda: tests_for("R3.1")),
+    ("R3.2", "Field staff receive dispatched tasks on a mobile app within 10 seconds.", lambda: tests_for("R3.2")),
+    ("R3.3", "An event report shows peak counts per zone and the time of each alert.", lambda: tests_for("R3.3")),
+    ("R3.4", "No face recognition; privacy blur option.", lambda: tests_for("R3.4")),
+    ("R4.1", "Login with at least these roles: operator, supervisor, field staff, admin; each API/action checks the role and returns 403 for a wrong role.", lambda: tests_for("R4.1")),
+    ("R4.2", "All inputs are validated and the main endpoints are rate-limited (return 429 when exceeded); errors never crash the app.", lambda: tests_for("R4.2")),
+    ("R4.3", "Video feeds are protected: passwords hashed, secrets only in .env, sensitive fields not exposed in API responses or logs.", lambda: tests_for("R4.3")),
+    ("R4.4", "Critical actions are written to an audit log with user, time and action, viewable by the admin role.", lambda: tests_for("R4.4")),
+    ("R5.1", "All dashboard screens are available in English, Telugu and Hindi with a language switch; no hard-coded English on the main screens.", lambda: tests_for("R5.1")),
+    ("R5.2", "Alerts are clear without reading: icons, colours and a buzzer/voice cue for event and venue staff.", lambda: tests_for("R5.2")),
+    ("R5.3", "The dashboard works on a 360 px wide phone screen without horizontal scrolling", lambda: tests_for("R5.3")),
+    ("R5.3b", "... and passes a Lighthouse/Accessibility Scanner check (score >= 90 or no critical issues).", lighthouse),
+    ("R5.4", "A first-run onboarding of at most 5 steps explains the main flow and can be replayed.", lambda: tests_for("R5.4")),
+    ("NFR.1", "Alert within 5 seconds of crossing threshold.", lambda: tests_for("NFR.1")),
+    ("NFR.1b", "Alert within 5 seconds of crossing threshold, also with the server under load (eval/load_test.py).", load_test),
+    ("NFR.2", "Automated tests cover the new Phase-2 code (coverage >= 60% of the main backend/logic) and run with one command.", coverage),
+    ("NFR.3", "At least one end-to-end or integration test walks through the main user flow.", lambda: tests_for("NFR.3")),
+    ("NFR.4", "One-command setup (docker compose up or a start script) and a README with run steps, environment variables and test commands.", setup),
 ]
 
 

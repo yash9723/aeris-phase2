@@ -23,6 +23,16 @@ These steps were run from a fresh clone of the tag on 20 Dec 2026 (Windows 11, P
 
 **You need:** Python 3.12 and Git. An NVIDIA GPU is optional; without one the counting runs on CPU at a few fps.
 
+**One command** (after `git clone --branch phase2-final https://github.com/yash9723/aeris-phase2` and `cd aeris-phase2`):
+
+```bash
+python run.py              # creates .venv, installs requirements, writes .env, starts http://localhost:8000/login
+python run.py --worker     # same, plus the vision worker counting the 3 demo feeds (needs the weights, step 3)
+python run.py --docker     # writes .env, then docker compose up --build
+```
+
+`run.py` uses only the Python standard library, skips steps already done and never overwrites `.env`. It prints the demo password the first time. [`scripts/fresh_clone_check.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/fresh_clone_check.py) proves it: it clones the code into an empty folder, runs `python run.py` and `python run.py --docker`, and records `/login` answering 200 in [`evidence/setup_check.json`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/evidence/setup_check.json). The steps below are what `run.py` does, for anyone who prefers to run them by hand.
+
 **1. Get the code and install**
 
 ```bash
@@ -82,11 +92,34 @@ docker compose --profile gpu up --build         # + vision worker on an NVIDIA G
 docker compose --profile cpu up --build         # + vision worker on CPU (a few fps)
 ```
 
-The compose file mounts `demo/`, `config/` and the weights into the workers. We checked the Docker files against the current code but did not re-run Docker after 19 Dec; the steps above are the tested path. The Phase 1 production stack (MediaMTX drone ingest, nginx with TLS) is `--profile live --profile prod`; see [docs/PHASE1_README.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/PHASE1_README.md).
+The compose file mounts `demo/`, `config/` and the weights into the workers. `docker compose up --build` from a fresh clone is part of the fresh-clone check above. The Phase 1 production stack (MediaMTX drone ingest, nginx with TLS) is `--profile live --profile prod`; see [docs/PHASE1_README.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/PHASE1_README.md).
 
 **Optional logins from `.env`.** Setting `ADMIN_USERNAME`/`ADMIN_PASSWORD` or `VIEWER_USERNAME`/`VIEWER_PASSWORD` creates (or resets) an admin or a read-only viewer at every start. A plain password is stored as a bcrypt hash. `*_PASSWORD_HASH` accepts an unsalted SHA-256 hex digest for compatibility with the Phase 1 deployment; it is weaker, so prefer the plain password.
 
+## Environment variables
+
+`.env` is created by `python run.py` (or `python scripts/init_env.py`) from [`.env.example`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/.env.example) with fresh random secrets. It is gitignored. The variables Phase 2 uses:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `SECRET_KEY` | random, written by `init_env.py` | Signs session cookies (HMAC). Changing it logs everyone out. |
+| `WORKER_TOKEN` | random, written by `init_env.py` | Shared secret the vision worker sends as `X-Worker-Token` to the internal routes. |
+| `DEMO_PASSWORD` | random, written by `init_env.py` | First start only: password of the fictional demo users `operator1`, `supervisor1`, `field1`, `field2`, `admin1`. Leave empty in production. |
+| `AERIS_DB` | `data/aeris.db` | SQLite file with users (bcrypt hashes), alerts, tasks and the append-only audit log. |
+| `AERIS_NO_MEDIAMTX` | `1` with `run.py` | `1` = no live drone video server. `0` downloads and starts MediaMTX for real drone streams. |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin` / empty | Optional admin login, created or reset at every start (bcrypt-hashed). |
+| `VIEWER_USERNAME` / `VIEWER_PASSWORD` | `viewer` / empty | Optional read-only viewer login, same rules. |
+| `ADMIN_PASSWORD_HASH` / `VIEWER_PASSWORD_HASH` | empty | Phase 1 compatibility: SHA-256 hex digest instead of a plain password (weaker). |
+| `MTX_AUTHINTERNALUSERS_1_PASS` | random, written by `init_env.py` | Password drones use to publish video to MediaMTX (user `drone`). |
+| `BACKEND_HOST` / `BACKEND_PORT` | `0.0.0.0` / `8000` | Where the server listens (all interfaces, so phones on the same Wi-Fi can reach it). `python run.py --port N` sets the port. |
+| `TRUSTED_PROXY_IPS` | `172.31.77.11` | Proxies whose `X-Real-IP` is trusted for per-client rate limits (the nginx container). |
+| `AERIS_SERVER` | `http://127.0.0.1:8000` | Server the vision worker posts counts and frames to (`--server`). |
+
+The other entries in `.env.example` belong to the Phase 1 drone portal (MediaMTX ports, stream sizes, counting workers) and are explained in comments there.
+
 ## Run the tests
+
+One command runs the whole suite with coverage:
 
 ```bash
 python -m playwright install chromium-headless-shell    # once, for the browser tests

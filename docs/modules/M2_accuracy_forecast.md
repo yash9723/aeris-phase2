@@ -2,7 +2,7 @@
 
 **What it does:** measures how accurate our counts are on a public benchmark, forecasts each zone's density 5 and 10 minutes ahead, raises an alert *before* density crosses the safe limit, and draws crowd-flow arrows.
 
-**Files:** `eval/shanghaitech_mae.py`, `eval/forecast_backtest.py`, `src/crowd_forecast.py`, `src/optical_flow.py`, `src/overlay.py`.
+**Files:** `eval/shanghaitech_mae.py`, `eval/forecast_backtest.py`, `src/zone_forecast.py` (per-zone 5/10 min forecast), `src/optical_flow.py` (flow arrows), `vision_worker.py`.
 
 **How it works:**
 - **MAE** = mean over images of |predicted count − true count|, on the full ShanghaiTech Part A (182 test images) and Part B (316) test sets. RMSE is reported too.

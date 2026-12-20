@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T04:53:33",
+  "generated_at": "2026-12-20T05:34:12",
   "passed": 25,
   "total": 25,
   "checks": [
@@ -40,7 +40,7 @@
     },
     {
       "id": "R2.2",
-      "title": "5-10 min forecast per zone beats 'no change'",
+      "title": "5 and 10 min forecast per zone; the 5 min forecast beats 'no change'",
       "passed": true,
       "measured": "SIMULATED: MAE vs persistence 5min 0.562 vs 0.596 (better), 10min 0.997 vs 0.971 (WORSE)",
       "evidence": "evidence/forecast_backtest.json"
@@ -89,7 +89,7 @@
     },
     {
       "id": "R4.1",
-      "title": "Four roles; wrong role gets 403 (route x role matrix)",
+      "title": "Roles (operator, supervisor, field staff, admin, viewer); wrong role gets 403 (route x role matrix)",
       "passed": true,
       "measured": "11/11 tests pass",
       "evidence": "tests/test_auth.py, tests/test_ops_flow.py, tests/test_rbac_matrix.py"

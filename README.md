@@ -1,16 +1,104 @@
 # AERIS: crowd-safety control room
 
 Team **HWA26-FGDS "Git Push Kar na Bhai"** · HackWithAditya Level 2 · CodeForge
+Code: [github.com/yash9723/aeris-phase2](https://github.com/yash9723/aeris-phase2/tree/phase2-final) (tag `phase2-final`) · Proof of every requirement: [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md)
 
-AERIS watches camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises alerts before a zone becomes unsafe. Faces are blurred and never identified. The user interface is the **AP Police Drone Monitoring Portal** (all **60 drone stations** on the dashboard and in the admin analytics) plus the Phase 2 control room and field app, in English, Telugu and Hindi.
+AERIS watches drone and camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises an alert before a zone becomes unsafe. A supervisor acknowledges the alert with a note and sends a task to a field volunteer's phone, which speaks it aloud. Faces are blurred and never identified. Every page works in English, Telugu and Hindi.
 
-> **UI restored.** The Phase 2 control room (`/ops`), field phone app (`/field`) and the English/Telugu/Hindi files are back, next to the Phase 1 portal (viewer `/`, admin `/admin`, `/login`), which now uses the current portal theme and has the same three languages. Pick a language with the Language menu on each page; the choice is kept in the browser.
+## What you get
 
-> **Logins.** Besides the fictional demo users, the same two logins as CCTV_MONITOR work: set `ADMIN_USERNAME`/`ADMIN_PASSWORD` and `VIEWER_USERNAME`/`VIEWER_PASSWORD` (or `*_PASSWORD_HASH`, an unsalted SHA-256 hex digest, weaker than the bcrypt hash a plain password gets) in `.env`. Admin opens `/admin`; the viewer is a read-only role that opens `/` (dashboard and live video only).
+| Page | Who | What it shows |
+|---|---|---|
+| `/login` | everyone | Sign-in, with a Language menu (English, తెలుగు, हिन्दी) |
+| `/` | operator, supervisor, viewer | AP Police Drone Monitoring Portal: all **60 drone stations**, live video when drones stream |
+| `/ops` | operator, supervisor | Control room: live tiles with zone density and flow arrows, alerts, acknowledge with a note, send a task, event report |
+| `/field` | field staff | Phone app (installable PWA): tasks arrive with voice and vibration; mark done |
+| `/admin` | admin | Feed manager, drone analytics for the 60 stations, recordings, audit log |
 
-Every claim below has a test or a measured file behind it. **[EVIDENCE.md](EVIDENCE.md)** lists every check with the number measured, and `/api/proof` (admin) returns the same data as JSON.
+Field staff land on `/field` after signing in, admins on `/admin`, everyone else on `/`.
 
-## Architecture
+## Set up and run
+
+These steps were run from a fresh clone of the tag on 20 Dec 2026 (Windows 11, Python 3.12, RTX 4060 laptop GPU): every demo user signed in and landed on the right page, and the worker ran three feeds at 17.6 fps each and raised a drill alert.
+
+**You need:** Python 3.12 and Git. An NVIDIA GPU is optional; without one the counting runs on CPU at a few fps.
+
+**1. Get the code and install**
+
+```bash
+git clone --branch phase2-final https://github.com/yash9723/aeris-phase2
+cd aeris-phase2
+python -m venv .venv
+.venv\Scripts\activate            # macOS / Linux: source .venv/bin/activate
+pip install -r requirements.txt
+# NVIDIA GPU only: replace the CPU build of PyTorch with the CUDA build we used
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+```
+
+**2. Create `.env`**
+
+```bash
+python scripts/init_env.py
+```
+
+This writes `.env` with fresh random secrets and prints the demo password once. Keep it; `.env` is gitignored and never leaves your machine. The demo users are fictional: `operator1`, `supervisor1`, `field1`, `field2` and `admin1`, all with that password.
+
+**3. Add the model weights** (86 MB, not in git)
+
+```bash
+mkdir dm_count\pretrained_models      # macOS / Linux: mkdir -p dm_count/pretrained_models
+```
+
+Put these two files in `dm_count/pretrained_models/`:
+
+| File | Model | Source | sha256 |
+|---|---|---|---|
+| `model_nwpu.pth` | DM-Count (VGG19, trained on NWPU-Crowd) | [cvlab-stonybrook/DM-Count](https://github.com/cvlab-stonybrook/DM-Count) release | `f2a0c92ac22b5c6aee08b59ad9f002561e75da07555b58c20dd699db8aac59b2` |
+| `face_yunet.onnx` | YuNet face detector | [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) | `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4` |
+
+**4. Start the server**
+
+```bash
+set AERIS_NO_MEDIAMTX=1           # macOS / Linux: export AERIS_NO_MEDIAMTX=1
+python lite_server.py             # http://localhost:8000
+```
+
+`AERIS_NO_MEDIAMTX=1` runs without the live drone video server. Leave it out only on a machine that should receive real drone streams: the server then downloads and starts [MediaMTX](https://github.com/bluenviron/mediamtx) on first start. Without it, every drone tile in the portal shows "Waiting for drone camera stream".
+
+**5. Start the vision worker** (second terminal, same venv)
+
+```bash
+python vision_worker.py                         # counts the 3 demo feeds in demo/feeds/
+python vision_worker.py --drill feed-B:B1       # same, plus a labelled synthetic surge on one zone
+```
+
+The drill makes the alert flow easy to show: Ghat steps (zone B1) climbs past its safe density, an alert appears on `/ops`, and you can acknowledge it and send a task to `field1` on `/field`. The drill is labelled on screen and in the API, so it is never mistaken for a real crowd. The worker uses the GPU when PyTorch sees one; `--device cpu` forces CPU.
+
+**With Docker instead** (same `.env` and weights as steps 2 and 3):
+
+```bash
+docker compose up --build                       # server on http://localhost:8000
+docker compose --profile gpu up --build         # + vision worker on an NVIDIA GPU
+docker compose --profile cpu up --build         # + vision worker on CPU (a few fps)
+```
+
+The compose file mounts `demo/`, `config/` and the weights into the workers. We checked the Docker files against the current code but did not re-run Docker after 19 Dec; the steps above are the tested path. The Phase 1 production stack (MediaMTX drone ingest, nginx with TLS) is `--profile live --profile prod`; see [docs/PHASE1_README.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/PHASE1_README.md).
+
+**Optional logins from `.env`.** Setting `ADMIN_USERNAME`/`ADMIN_PASSWORD` or `VIEWER_USERNAME`/`VIEWER_PASSWORD` creates (or resets) an admin or a read-only viewer at every start. A plain password is stored as a bcrypt hash. `*_PASSWORD_HASH` accepts an unsalted SHA-256 hex digest for compatibility with the Phase 1 deployment; it is weaker, so prefer the plain password.
+
+## Run the tests
+
+```bash
+python -m playwright install chromium-headless-shell    # once, for the browser tests
+python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/coverage.json
+python scripts/build_proof.py                            # rebuilds EVIDENCE.md from the run
+```
+
+The suite starts its own servers on free ports with a throwaway database and fixed test users, so it never uses your `.env` logins. The last full run: 285 passed, 2 skipped, 0 failed. Tests that prove a requirement are tagged `@pytest.mark.req("R3.2")`; `build_proof.py` combines their results with the measured files in `evidence/`, so [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md) is never written by hand.
+
+Other measurements: `python eval/load_test.py` (load test, ~4 min), `python scripts/lighthouse_audit.py` (accessibility at 360 px), `python eval/shanghaitech_mae.py` (needs the ShanghaiTech dataset in `data/`), `python vision_worker.py --perf --seconds 60` (fps), `python scripts/capture_screenshots.py` (screenshots).
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -41,83 +129,66 @@ flowchart LR
   GATE --> FC --> AE --> DB
   AE --> WS
   GATE --> AUD
-  GATE --> PORTAL["Phase 1 drone portal · / dashboard, 60 drone stations<br/>/admin · feed manager · drone analytics · recordings"]
+  GATE --> PORTAL["Drone portal · / 60 drone stations<br/>/admin · feed manager · drone analytics · recordings"]
   WS --> OPS["/ops control room · live tiles, alerts, ack + dispatch, event report"]
   WS --> FIELD["/field phone app (PWA) · tasks, voice + vibration"]
 ```
 
-The worker runs DM-Count on all three feeds in one fp16 batch and sums the density map inside each zone polygon. Dividing by the zone's area in m² gives people/m². Alert levels use Fruin's crowd-safety scale: each zone has a safe density (3.5 p/m² on steps, lower near water and on roads), and watch / warning / critical start at 0.7×, 1.0× and 1.4× that value. A forecast that will cross the safe level raises a *forecast* alert before the density itself does. Unacknowledged alerts repeat every 2 minutes until someone acknowledges them with a note.
+- **Counting.** The worker runs DM-Count on all three feeds in one fp16 batch and sums the density map inside each zone polygon (`config/feeds.json`). Dividing by the zone's area in m² gives people/m².
+- **Safe density.** Alert levels follow Fruin's crowd-safety scale: each zone has a safe density (3.5 p/m² on steps, lower near water and on roads); watch, warning and critical start at 0.7×, 1.0× and 1.4× that value.
+- **Forecast.** A damped-trend forecast per zone predicts 5 and 10 minutes ahead. A forecast that will cross the safe level raises a *forecast* alert before the density itself does.
+- **Alerts.** One open alert per zone (no floods). Unacknowledged alerts repeat every 2 minutes until someone acknowledges them with a note. A task sent from the alert reaches the phone over a WebSocket in under a second.
+- **Movement.** Optical flow gives a direction arrow per zone, after removing the drone's own drift.
 
-## Run it
-
-```bash
-python scripts/init_env.py          # writes .env with random secrets; prints the demo password once
-docker compose up --build           # http://localhost:8000/  (dashboard, 60 drone stations) · /admin
-docker compose --profile gpu up --build   # + live analysis of the 3 demo feeds on an NVIDIA GPU
-docker compose --profile cpu up --build   # same on CPU (slow, a few fps)
-```
-
-The demo users are fictional: `operator1`, `supervisor1`, `field1`, `field2` and `admin1`. They share the password `init_env.py` printed. Admins land on `/admin`, field staff on `/field`, everyone else on `/`; operators and supervisors open the control room at `/ops`.
-
-**Model weights** are not in git (86 MB). The workers need them in `dm_count/pretrained_models/`:
-- `model_nwpu.pth`: DM-Count VGG19 trained on NWPU-Crowd, from the authors' release ([cvlab-stonybrook/DM-Count](https://github.com/cvlab-stonybrook/DM-Count)). sha256 `f2a0c92ac22b5c6aee08b59ad9f002561e75da07555b58c20dd699db8aac59b2`
-- `face_yunet.onnx`: YuNet face detector ([opencv/opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)). sha256 `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`
-
-Without Docker, use Python 3.12 with `pip install -r requirements.txt`. Then run `python lite_server.py`, and `python vision_worker.py` in a second terminal. `python vision_worker.py --drill feed-B:B1` adds a **labelled** synthetic surge to one zone, so the alert flow can be demonstrated. The drill is marked on screen and in the API.
-
-## What we measured
+## Measured results
 
 | Requirement | Result | Judge |
 |---|---|---|
 | ≥3 feeds at ≥5 fps | 3 feeds at **17.0 fps each** (RTX 4060 laptop GPU) | `evidence/perf.csv` |
-| Counting accuracy | ShanghaiTech B MAE **11.97** (316 images), A MAE **73.5** (182 images), pretrained weights, not fine-tuned | `eval/shanghaitech_mae.py` → `evidence/mae.json` |
+| Counting accuracy | ShanghaiTech B MAE **11.97** (316 images), A MAE **73.5** (182 images); pretrained weights, not fine-tuned | `eval/shanghaitech_mae.py` → `evidence/mae.json` |
 | 5 / 10 min forecast | 5 min beats "no change" by 5.7 %; **10 min is 2.7 % worse**. Simulation with our real counting errors | `eval/forecast_backtest.py` |
-| Early warning | median **1.6 min** before the limit is crossed; **29 %** warned ≥2 min ahead (our target was ≥2 min, missed); **0/49** false alarms on steady crowds | same |
+| Early warning | median **1.6 min** before the limit is crossed; **29 %** warned ≥2 min ahead (our target was 2 min: missed); **0/49** false alarms on steady crowds | same |
 | Alert reaches control room | **< 1 s** in tests (spec 5 s); 0.09 s measured live | `tests/test_ops_flow.py` |
 | Task reaches field staff | **< 1 s** in tests (spec 10 s), including a real browser on a 360 px phone | `tests/test_ops_flow.py`, `tests/test_e2e_browser.py` |
 | All 60 drone stations | dashboard shows 60 tiles; admin analytics shows "60 PS Stations" and 60 rows, in a real browser | `tests/test_e2e_browser.py` |
-| Wrong role gets 403 | every route × every role, **155 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
+| Wrong role gets 403 | every route × every role, **187 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
+| Phone accessibility | Lighthouse accessibility **100** on login, `/ops` and `/field` at 360 px, in English, Telugu and Hindi (spec 90) | `scripts/lighthouse_audit.py` → `evidence/lighthouse/` |
 | Alerts under load | p95 **0.01 s** (3 feeds, 5 screens, 20 phones), **0.04 s** (10 feeds, 20 screens, 100 phones), **0.09 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
 | Test coverage | **71 %** of `src/` + `vision_worker.py` (spec 60 %) | `pytest --cov` |
 
-**Capacity limit.** One server worker keeps up fully with the demo setup (3 feeds at 16 updates/s). At 10 feeds and 20 control-room screens, the server is the limit: ingest drops to about 10 updates/s per feed and live tiles to about 1.5 frames/s, and an idle test client queues almost as long as the loaded ones. Alerts still arrive in under 0.1 s, because each update carries the full zone density and a separate, unloaded probe times them. A bigger event needs video through the Phase-1 MediaMTX path, not JPEG polling. At 20 feeds the run is **inconclusive** about the cause: the server and every load process sat near 80 % of a core on the same laptop, so the machine itself was full. A separate load machine would settle it. The pass/fail is on alerts alone.
-
-We report the forecast honestly. Even a perfect counter with an undamped trend warns only 62 % of surges 2 minutes early, and it pays for that with false alarms on half the steady crowds. So we chose zero false alarms on steady crowds over earlier warnings. The selection rule and its history are written in `eval/forecast_backtest.py`.
+**Limits we found.** One server worker keeps up fully with the demo setup (3 feeds at 16 updates/s). At 10 feeds and 20 control-room screens the server is the limit: ingest drops to about 10 updates/s per feed and live tiles to about 1.5 frames/s, though alerts still arrive in under 0.1 s. A bigger event needs video through the MediaMTX path, not JPEG polling. The forecast trades early warning for zero false alarms on steady crowds: even a perfect counter with an undamped trend warns only 62 % of surges 2 minutes early and raises false alarms on half the steady crowds. The selection rule is written in `eval/forecast_backtest.py`.
 
 ## Security and privacy
 
-- Five roles: operator, supervisor, field staff, admin and a read-only viewer (dashboard and live video only). Every route needs an explicit rule in `src/auth.POLICY`, and anything without one is denied.
+- Five roles: operator, supervisor, field staff, admin and a read-only viewer. Every route needs an explicit rule in `src/auth.POLICY`; anything without one is denied.
 - Passwords use bcrypt (cost 12). Sessions are HMAC-signed cookies.
-- Logins are limited to 5 attempts, then 429. The API is rate-limited too.
+- Sign-in is limited to 5 attempts a minute per client, then 429. The API is rate-limited too.
 - Input is validated by pydantic (bad input returns 422). Errors never leak internals.
 - CSV exports are protected against formula injection.
-- The admin-only audit log is enforced append-only by SQLite triggers.
-- Secrets live only in `.env`, which is gitignored and generated by `scripts/init_env.py`. A test fails if a live secret is ever committed.
-- Privacy: YuNet only *detects* faces so they can be blurred. There is no face recognition anywhere, and a test scans the code to prove it.
+- The audit log is admin-only and append-only, enforced by SQLite triggers.
+- Live video (`/hls`, `/webrtc`) is checked by nginx against the app's session; drones need a publish password.
+- Secrets live only in `.env`, generated by `scripts/init_env.py`. A test fails if a live secret is ever committed.
+- Privacy: YuNet only *detects* faces so they can be blurred. There is no face recognition anywhere, and a test scans the code to prove it. All demo users are fictional.
 
-## Tests
+## Project layout
 
-```bash
-python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/coverage.json
-python scripts/build_proof.py       # → evidence/proof.json (/api/proof) + EVIDENCE.md
-python eval/load_test.py            # 3 load stages, ~4 min → evidence/load_test.json
-python scripts/capture_screenshots.py  # portal pages from a real server run → screenshots/
-```
-
-`scripts/lighthouse_audit.py` drives the login, `/ops` and `/field` pages at 360 px in all three languages → `evidence/lighthouse/`.
-
-Tests that prove a requirement are tagged `@pytest.mark.req("R4.1")`. `build_proof.py` combines their results with the measured files, so the evidence table is never written by hand.
+| Path | What |
+|---|---|
+| `lite_server.py` | FastAPI server: portal, video proxy, sign-in, rate limits |
+| `src/ops_api.py`, `src/alerts.py`, `src/auth.py` | Control-room API and WebSocket, alert engine, roles and users |
+| `vision_worker.py` | Counting, zones, flow arrows and face blur on the GPU |
+| `config/feeds.json` | Demo feeds and their zones (polygon, area in m², safe density) |
+| `static/ops`, `static/field`, `static/i18n` | Control room, phone app, English/Telugu/Hindi strings |
+| `lite_dashboard.html`, `admin_dashboard.html`, `login.html` | Drone portal pages |
+| `eval/`, `evidence/` | Measurement scripts and their results |
+| `tests/` | 287 tests, including browser tests with Playwright |
 
 ## Team and modules
 
 | Module | Owner | Explainer |
 |---|---|---|
-| M1 Vision pipeline (R1) | Nyamatulla | [docs/modules/M1_vision.md](docs/modules/M1_vision.md) |
-| M2 Accuracy and forecast (R2) | Yash | [docs/modules/M2_accuracy_forecast.md](docs/modules/M2_accuracy_forecast.md) |
-| M3 Ops workflow (R3) | Abdul | [docs/modules/M3_ops_workflow.md](docs/modules/M3_ops_workflow.md) |
-| M4 Security (R4) | Bhavya | [docs/modules/M4_security.md](docs/modules/M4_security.md) |
-| M5 Access and language (R5) | Akanksha | [docs/modules/M5_access_language.md](docs/modules/M5_access_language.md) |
-
-M5 screens (languages, phone layout, onboarding) and the M3 phone app are in `static/ops`, `static/field` and `static/i18n`.
-
-Live drone video in the portal needs MediaMTX: see [docs/PHASE1_README.md](docs/PHASE1_README.md) and `docker compose --profile live --profile prod`.
+| M1 Vision pipeline (R1) | Nyamatulla | [M1_vision.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M1_vision.md) |
+| M2 Accuracy and forecast (R2) | Yash | [M2_accuracy_forecast.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M2_accuracy_forecast.md) |
+| M3 Ops workflow (R3) | Abdul | [M3_ops_workflow.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M3_ops_workflow.md) |
+| M4 Security (R4) | Bhavya | [M4_security.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M4_security.md) |
+| M5 Access and language (R5) | Akanksha | [M5_access_language.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M5_access_language.md) |

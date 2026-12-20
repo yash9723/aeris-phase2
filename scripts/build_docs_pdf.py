@@ -14,43 +14,20 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 EV = ROOT / "evidence"
 SHOTS = {  # file -> caption (the demo order)
-    "02_dashboard_60_drone_stations": "The dashboard lists all 60 drone stations (Rjy and Pushkaralu); each waits for its drone's live stream.",
-    "06_dashboard_in_telugu": "R5: the same dashboard in Telugu, chosen from the Language menu (English, Telugu, Hindi on every page).",
-    "07_control_room_density_alert": "R1-R3: Ghat steps at 5.2 people/m2, over the 3.5 safe limit, raises a critical alert that repeats every 2 min until acknowledged.",
-    "08_acknowledged_and_dispatched": "R3: acknowledged with a note and sent to a field volunteer; delivery time is logged.",
-    "09_field_phone_task_received": "R3: the task arrives on the volunteer's phone (360 px) with zone and place.",
-    "10_field_phone_in_hindi": "R5: the field app in Hindi.",
+    "07_control_room_3_live_feeds": "R1: the control room counts 3 drone feeds at once on the GPU (about 17 fps each): density map, zone polygons, people per m² and capacity per zone, faces blurred.",
+    "08_forecast_alert_before_limit": "R2: Ghat steps (B1) is forecast to pass its safe density of 3.5 people/m², so a forecast alert is raised before the limit is crossed.",
+    "09_alert_acknowledged_and_dispatched": "R3: the density alert is acknowledged with a note and a task is sent to a field volunteer. Zone B1 counts more people than the Ghat B tile because a labelled drill (DRILL tag) adds synthetic people to that zone only.",
+    "10_field_phone_task_received": "R3: the task arrives on the volunteer's phone (360 px) with voice and vibration.",
+    "11_field_phone_in_hindi": "R5: the field app in Hindi.",
+    "12_event_report_peaks_and_alert_times": "R3: event report with the peak count per zone and every alert's raise, acknowledge and resolve times (CSV and PDF download).",
+    "02_dashboard_60_drone_stations": "The drone portal lists all 60 drone stations (Rjy and Pushkaralu); each waits for its drone's live stream.",
+    "06_dashboard_in_telugu": "R5: the same portal in Telugu, chosen from the Language menu (English, Telugu, Hindi on every page).",
     "04_admin_drone_analytics_60_stations": "Admin drone analytics: 60 PS Stations, flying hours today and this week.",
     "05_admin_station_table_ends_at_60": "Drone-wise analytics, scrolled to the end: one row per station, DRONE 60 last.",
     "03_admin_feed_manager": "Admin feed manager for the same 60 stations.",
-    "01_login": "Sign-in page: viewer or admin; every route checks the role on the server.",
-    "11_operator_gets_403_on_audit_log": "R4: an operator asking for the audit log gets 403.",
+    "01_login": "Sign-in page; every route checks the role on the server.",
+    "13_operator_gets_403_on_audit_log": "R4: an operator asking for the audit log gets 403.",
 }
-
-
-def proof_section():
-    p = json.loads((EV / "proof.json").read_text(encoding="utf-8"))
-    rows = "".join(f"<tr><td><b>{c['id']}</b> {html.escape(c['title'])}</td><td class={'ok' if c['passed'] else 'bad'}>"
-                   f"{'PASS' if c['passed'] else 'FAIL'}</td><td>{html.escape(c['measured'])}</td>"
-                   f"<td><code>{html.escape(c['evidence'])}</code></td></tr>" for c in p["checks"])
-    return (f"<h1 class=pb>Evidence: every requirement, measured</h1><p>Generated {p['generated_at']} by "
-            f"<code>scripts/build_proof.py</code>: <b>{p['passed']}/{p['total']} checks pass</b>. Rows marked SIMULATED "
-            f"use a labelled simulation.</p><table><tr><th>Check</th><th></th><th>Measured</th><th>Evidence</th></tr>{rows}</table>")
-
-
-def load_section():
-    lt = json.loads((EV / "load_test.json").read_text(encoding="utf-8"))
-    rows = "".join(
-        f"<tr><td>{html.escape(name)}</td><td>{s['ingest_hz_per_feed']} Hz</td><td>{s['bound_by'] or 'full rate'}</td>"
-        f"<td>{s['cpu_percent_avg']['server']} %</td><td>{s['alert_s']['p50']} / {s['alert_s']['p95']} s</td>"
-        f"<td>{s['alert_s']['lost']}</td><td>{s['tile_fps_per_screen_tile']}</td></tr>"
-        for name, s in lt["stages"].items())
-    return ("<h2>Load test (one server worker, same laptop)</h2><table><tr><th>Stage</th><th>Ingest per feed (16 Hz sent)</th>"
-            "<th>Limited by</th><th>Server CPU</th><th>Alert p50 / p95</th><th>Alerts lost</th><th>Tile fps</th></tr>"
-            f"{rows}</table><p>Alerts, timed by a separate unloaded probe, stay far under 5 s in every stage, even when ingest "
-            "falls short of 16 Hz. 'Limited by' says which side capped ingest: <i>server</i> when an idle client queues as "
-            "long as the loaded ones, <i>client</i> when a load process is pegged, otherwise <i>inconclusive</i>. "
-            "<code>eval/load_test.py</code> → <code>evidence/load_test.json</code>.</p>")
 
 
 def shots_section():
@@ -60,12 +37,18 @@ def shots_section():
         if f.exists():
             figs.append(f"<figure class={'phone' if 'phone' in name else 'desk'}><img src='{f.as_uri()}'>"
                         f"<figcaption>{html.escape(cap)}</figcaption></figure>")
-    return "<h1 class=pb>Screenshots of the running portal</h1>" + "".join(figs)
+    return "<h1 class=pb>Screenshots from a real run</h1>" + "".join(figs)
 
 
 def main():
     nm = ROOT / "node_modules"
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    internal = ("Reviewed by owner", "**Be ready to explain")   # team checklist lines in the module explainers
+    docs = [(ROOT / "README.md").read_text(encoding="utf-8")]
+    docs += ["# How each requirement is met\n\nOne module per requirement group, each owned and presented by one team member.\n\n" +
+             "\n\n".join("\n".join(("#" + l) if l.startswith("# ") else l for l in f.read_text(encoding="utf-8").splitlines()
+                                    if not l.startswith(internal))
+                         for f in sorted((ROOT / "docs" / "modules").glob("M*.md")))]
+    docs += [(ROOT / "EVIDENCE.md").read_text(encoding="utf-8")]
     page_html = f"""<!doctype html><meta charset=utf-8><title>AERIS Phase 2 · HWA26-FGDS</title>
 <style>
  body {{ font: 10.5pt/1.45 system-ui, "Segoe UI", "Nirmala UI", sans-serif; color: #111; margin: 0; }}
@@ -86,16 +69,16 @@ def main():
 <section class=cover><h1>AERIS Phase 2</h1><p>Crowd-safety control room for 60 drone stations: live density, forecasts, alerts to field phones, in English, Telugu and Hindi</p>
  <p>HackWithAditya Level 2 · Team <b>Git Push Kar na Bhai</b> · HWA26-FGDS · Hall 2.2, seat 60</p>
  <p>Code: github.com/yash9723/aeris-phase2 (tag <code>phase2-final</code>)</p></section>
-<main class=pb id=readme></main>
-{proof_section()}{load_section()}{shots_section()}
+{"".join(f"<main class=pb id=doc{i}></main>" for i in range(len(docs)))}
+{shots_section()}
 <script src="{(nm / 'marked/lib/marked.umd.js').as_uri()}"></script>
 <script src="{(nm / 'mermaid/dist/mermaid.min.js').as_uri()}"></script>
 <script>
- const md = {json.dumps(readme)};
+ const docs = {json.dumps(docs)};
  const r = new marked.Renderer(), code = r.code.bind(r);
  r.code = t => t.lang === "mermaid"   // top-to-bottom: the README's left-to-right diagram is unreadable on A4
    ? `<pre class="mermaid">${{t.text.replace("flowchart LR", "flowchart TB")}}</pre>` : code(t);
- document.getElementById("readme").innerHTML = marked.parse(md, {{ renderer: r }});
+ docs.forEach((md, i) => {{ document.getElementById("doc" + i).innerHTML = marked.parse(md, {{ renderer: r }}); }});
  mermaid.initialize({{ startOnLoad: false, theme: "neutral" }});
  mermaid.run().then(() => {{ document.body.dataset.ready = 1; }});
 </script>"""

@@ -1,11 +1,14 @@
 """Submission screenshots of the drone portal, control room and field phone app from a real server run.
 
-    python scripts/capture_screenshots.py     # ~1 min; writes screenshots/NN_name.png
+    python scripts/capture_screenshots.py     # ~4 min; needs the model weights; writes screenshots/NN_name.png
 
 Throwaway server and database, fictional demo users; the demo password never appears on screen.
-Without MediaMTX and live drones every station shows "Waiting for drone camera stream", as it would on site."""
+The control-room shots come from the real GPU vision worker on the 3 demo feeds, plus a labelled drill that adds
+synthetic people to Ghat B steps (B1) only; it is marked DRILL on screen and in the API.
+Without MediaMTX and live drones every portal station shows "Waiting for drone camera stream", as it would on site."""
 import os
 import re
+import subprocess
 import sys
 import time
 
@@ -19,7 +22,19 @@ OUT = os.path.join(ROOT, "screenshots")
 DESK = {"width": 1440, "height": 900}
 PHONE = {"width": 360, "height": 780}
 STATIONS = 60
+LIVE = ("document.querySelectorAll('#tiles article img:not([hidden])').length >= 3 && "
+        "[...document.querySelectorAll('#tiles article img:not([hidden])')].every(i => i.naturalWidth > 0)")
 TILES = "[...document.querySelectorAll('*')].filter(e => /^DRONE \\d+$/.test((e.childNodes[0]?.textContent || '').trim())).length"
+
+
+def wait(cond, what, limit=300):
+    t = time.time()
+    while time.time() - t < limit:
+        v = cond()
+        if v:
+            return v
+        time.sleep(2)
+    raise TimeoutError(what)
 
 
 def main():
@@ -70,39 +85,50 @@ def main():
         te.wait_for_function("/[\\u0C00-\\u0C7F]/.test(document.body.innerText)")
         shot(te, "06_dashboard_in_telugu")
 
-        # Phase 2: a zone over its safe density raises an alert in the control room; it is acked and sent to a phone.
-        requests.post(url + "/api/vision/update", headers={"X-Worker-Token": token}, json={
-            "feed_id": "ghat-cam", "name": "Pushkar Ghat", "captured_at": time.time(), "fps": 16, "count": 520,
-            "frame_w": 960, "frame_h": 540, "blur": True,
-            "zones": [{"id": "B1", "name": "Ghat steps", "count": 520, "density": 5.2, "area_m2": 100, "safe": 3.5}]}).raise_for_status()
-        import cv2                                 # a still for the feed tile (the hero photo; no live camera here)
-        _, jpg = cv2.imencode(".jpg", cv2.resize(cv2.imread(os.path.join(ROOT, "static", "monitor", "img", "hero.webp")), (960, 540)))
-        requests.post(url + "/api/vision/frame/ghat-cam", data=jpg.tobytes(), headers={"X-Worker-Token": token}).raise_for_status()
-        ops = page("supervisor1")
-        ops.goto(url + "/ops")
-        card = ops.locator("article[id^='al-']").first
-        card.wait_for(timeout=10_000)
-        shot(ops, "07_control_room_density_alert")
-        field = page("field1", PHONE)
-        field.goto(url + "/field")
-        card.locator("form.ack textarea").fill("Holding gate 2")
-        card.locator("form.ack button").click()
-        ops.wait_for_function("document.querySelector(\"article[id^='al-'] .acked\")?.textContent.includes('Holding gate 2')")
-        card.locator("form.disp select").select_option("field1")
-        card.locator("form.disp input").fill("Open gate 4")
-        card.locator("form.disp button").click()
-        shot(ops, "08_acknowledged_and_dispatched")
-        field.locator("#tasks article", has_text="Open gate 4").wait_for(timeout=10_000)
-        shot(field, "09_field_phone_task_received")
-        hi = page("field1", PHONE, lang="hi")
-        hi.goto(url + "/field")
-        hi.locator("#tasks article").first.wait_for(timeout=10_000)
-        hi.wait_for_function("/[\\u0900-\\u097F]/.test(document.body.innerText)")
-        shot(hi, "10_field_phone_in_hindi")
+        # Phase 2 from a real run: the GPU worker counts the 3 demo feeds; a labelled drill pushes Ghat B steps over
+        # its safe density, so the forecast alert, the density alert, ack + dispatch and the report are all real.
+        worker = subprocess.Popen([sys.executable, "vision_worker.py", "--drill", "feed-B:B1", "--drill-minutes", "2.5"],
+                                  cwd=ROOT, env=dict(os.environ, AERIS_SERVER=url, WORKER_TOKEN=token),
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            api = requests.Session()
+            api.cookies.update(dict(jars.get("supervisor1") or login(url, "supervisor1", pw).cookies.items()))
+            alerts = lambda: api.get(url + "/api/alerts?open=1").json()
+            ops = page("supervisor1", {"width": 1440, "height": 1320})   # tall enough for all 3 feeds
+            ops.goto(url + "/ops")
+            ops.wait_for_function(LIVE, timeout=120_000)
+            shot(ops, "07_control_room_3_live_feeds")
+            wait(lambda: [a for a in alerts() if a.get("kind") == "forecast"], "forecast alert")
+            shot(ops, "08_forecast_alert_before_limit")
+            wait(lambda: [a for a in alerts() if a["level"] in ("warning", "critical") and a.get("kind") != "forecast"],
+                 "density alert")
+            field = page("field1", PHONE)
+            field.goto(url + "/field")
+            card = ops.locator("#alerts article").first
+            card.locator("form.ack textarea").fill("Holding pilgrims at gate 2, opening gate 4")
+            card.locator("form.ack button").click()
+            ops.wait_for_timeout(800)
+            card.locator("form.disp select").select_option("field1")
+            card.locator("form.disp input").fill("Open gate 4 and guide pilgrims to Ghat A")
+            card.locator("form.disp button").click()
+            field.locator("#tasks article").first.wait_for(timeout=10_000)
+            shot(ops, "09_alert_acknowledged_and_dispatched")
+            shot(field, "10_field_phone_task_received")
+            hi = page("field1", PHONE, lang="hi")
+            hi.goto(url + "/field")
+            hi.locator("#tasks article").first.wait_for(timeout=10_000)
+            hi.wait_for_function("/[\\u0900-\\u097F]/.test(document.body.innerText)")
+            shot(hi, "11_field_phone_in_hindi")
+            ops.goto(url + "/ops#report")
+            ops.wait_for_function("document.querySelector('#peaks table')")
+            shot(ops, "12_event_report_peaks_and_alert_times", full=True)
+        finally:
+            worker.terminate()
+            worker.wait(15)
 
         op = page("operator1", {"width": 720, "height": 90})
         op.goto(url + "/api/audit")
-        shot(op, "11_operator_gets_403_on_audit_log")
+        shot(op, "13_operator_gets_403_on_audit_log")
         b.close()
 
 

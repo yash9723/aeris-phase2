@@ -115,14 +115,14 @@ CHECKS = [
     ("R1.3", "At least 5 fps per feed", fps),
     ("R1.4", "Grid shows every feed with its zone counts; one column on a 360 px phone", lambda: tests_for("R1.4")),
     ("R2.1", "Counting accuracy (MAE) on ShanghaiTech", mae),
-    ("R2.2", "5-10 min forecast per zone beats 'no change'", forecast),
+    ("R2.2", "5 and 10 min forecast per zone; the 5 min forecast beats 'no change'", forecast),
     ("R2.3", "Forecast alert fires before the limit is crossed", lead),
     ("R2.4", "Flow arrows show movement, drone drift removed", lambda: tests_for("R2.4")),
     ("R3.1", "Acknowledge with note; repeat every 2 min until acked", lambda: tests_for("R3.1")),
     ("R3.2", "Field task reaches the phone in under 10 s", lambda: tests_for("R3.2")),
     ("R3.3", "Event report with peaks and alert times", lambda: tests_for("R3.3")),
     ("R3.4", "No face recognition; faces blurred", lambda: tests_for("R3.4")),
-    ("R4.1", "Four roles; wrong role gets 403 (route x role matrix)", lambda: tests_for("R4.1")),
+    ("R4.1", "Roles (operator, supervisor, field staff, admin, viewer); wrong role gets 403 (route x role matrix)", lambda: tests_for("R4.1")),
     ("R4.2", "Input validation (422) and rate limits (429)", lambda: tests_for("R4.2")),
     ("R4.3", "bcrypt passwords, secrets in .env, no leaks", lambda: tests_for("R4.3")),
     ("R4.4", "Append-only audit log, admin only", lambda: tests_for("R4.4")),
@@ -138,6 +138,91 @@ CHECKS = [
 ]
 
 
+REPO = "https://github.com/yash9723/aeris-phase2"
+TAG = "phase2-final"
+
+
+def link(path):
+    """Absolute link pinned to the release tag: EVIDENCE.md is also uploaded on its own, where relative links die."""
+    path, _, name = path.partition("::")
+    anchor = ""
+    if name and os.path.exists(os.path.join(ROOT, path)):
+        func = name.split("[")[0].split("::")[-1]
+        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+            for i, line in enumerate(fh, 1):
+                if line.lstrip().startswith(f"def {func}("):
+                    anchor = f"#L{i}"
+                    break
+    kind = "tree" if os.path.isdir(os.path.join(ROOT, path)) else "blob"
+    return f"[`{name or path}`]({REPO}/{kind}/{TAG}/{path}{anchor})"
+
+
+def evidence_md(out):
+    run = load("test_results.json") or {}
+    al = (load("forecast_backtest.json") or {}).get("test_alerts") or {}
+    fc = ((load("forecast_backtest.json") or {}).get("test_forecast_error") or {}).get("10min") or {}
+    by_id = {c["id"]: c for c in out["checks"]}
+    L = ["# AERIS Phase 2: evidence", "",
+         f"Team **HWA26-FGDS \"Git Push Kar na Bhai\"** · HackWithAditya Level 2 · code: [{REPO.split('//')[1]} (tag `{TAG}`)]({REPO}/tree/{TAG})", "",
+         f"Generated {out['generated_at']} by [`scripts/build_proof.py`]({REPO}/blob/{TAG}/scripts/build_proof.py) from the test run "
+         "and the measured files in `evidence/`. Nothing in the tables below is typed by hand.", "",
+         "## Summary", "",
+         f"- **{out['passed']}/{out['total']} checks pass.** Every check is judged by a test tagged `@pytest.mark.req(\"<id>\")` and/or a measured file.",
+         f"- **Test run** ({run.get('finished_at', '?')}, Python {run.get('python', '?')}, {run.get('os', '?')}): "
+         f"**{run.get('passed', '?')} passed, {run.get('skipped', '?')} skipped, {run.get('failed', '?')} failed** of {run.get('collected', '?')} collected. "
+         f"{len(run.get('tests', {}))} of them are tagged to a requirement and listed under each check below.",
+         "- **Where we missed our own targets** (the checks above still pass against the spec):"]
+    if fc:
+        L.append(f"  - The 10 min forecast is worse than \"no change\" (MAE {fc['mae_model']} vs {fc['mae_persistence']}); only the 5 min forecast beats it (R2.2).")
+    if al:
+        L.append(f"  - Early warning: median lead {al['lead_minutes_median']} min, and only {al['share_warned_2min_ahead']:.0%} of surges were "
+                 f"warned at least 2 min ahead (our target was 2 min). In exchange, {al['false_alarms_steady']} false alarms on steady crowds (R2.3).")
+    L += ["  - R2.2 and R2.3 are measured on a **simulation** driven by our real counting errors, and are labelled SIMULATED.",
+          "", "## Checks", "",
+          "| Req | Check | Result | Measured | Evidence |", "|---|---|---|---|---|"]
+    for c in out["checks"]:
+        ev = ", ".join(link(e.strip()) if not e.strip().startswith(("pytest", "python")) else f"`{e.strip()}`"
+                       for e in c["evidence"].split(","))
+        L.append(f"| {c['id']} | {c['title']} | {'PASS' if c['passed'] else '**FAIL**'} | {c['measured']} | {ev} |")
+    L += ["", "## Tests behind each check", "",
+          "Outcome and time of every tagged test in the run above (`evidence/test_results.json`).", ""]
+    for cid in by_id:
+        rows = sorted((k, v) for k, v in run.get("tests", {}).items() if cid in v["req"])
+        if rows:
+            L.append(f"**{cid}** {by_id[cid]['title']}")
+            L += [f"- {v['outcome']} · {v['seconds']} s · {link(k)} in `{k.split('::')[0]}`" for k, v in rows]
+            L.append("")
+    lt = load("load_test.json")
+    if lt:
+        L += ["## Load test (one server worker, same laptop)", "",
+              "| Stage | Ingest per feed (16 Hz sent) | Limited by | Server CPU | Alert p50 / p95 | Alerts lost | Tile fps |",
+              "|---|---|---|---|---|---|---|"]
+        L += [f"| {name} | {st['ingest_hz_per_feed']} Hz | {st['bound_by'] or 'full rate'} | {st['cpu_percent_avg']['server']} % | "
+              f"{st['alert_s']['p50']} / {st['alert_s']['p95']} s | {st['alert_s']['lost']} | {st['tile_fps_per_screen_tile']} |"
+              for name, st in lt["stages"].items()]
+        L += ["", "A separate, unloaded probe times the alerts. 'Limited by' says which side capped ingest: *server* when an idle "
+              "client queues as long as the loaded ones, *client* when a load process is pegged, otherwise *inconclusive* "
+              "(at 20 feeds the server and every load process shared one laptop, so the machine itself was full).", ""]
+    L += ["## Measured files", "",
+          f"- {link('evidence/perf.csv')}: fps per feed from `python vision_worker.py --perf` (GPU, fp16, 3 feeds batched).",
+          f"- {link('evidence/mae.json')} and {link('evidence/mae_per_image.csv')}: ShanghaiTech A and B test splits, every image.",
+          f"- {link('evidence/forecast_backtest.json')}: forecast error and alert lead time, from `eval/forecast_backtest.py`.",
+          f"- {link('evidence/rbac_matrix.md')}: every route × every role, requested for real.",
+          f"- {link('evidence/load_test.json')}: the load test above.",
+          f"- {link('evidence/lighthouse')}: Lighthouse at 360 px for login, `/ops` and `/field` in English, Telugu and Hindi.",
+          f"- {link('evidence/coverage.json')}: line coverage from `pytest --cov`.",
+          f"- {link('screenshots')}: the running system, captured by `python scripts/capture_screenshots.py`.",
+          "", "## Reproduce", "", "```bash",
+          "python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/coverage.json   # tests + coverage",
+          "python vision_worker.py --perf --seconds 60      # fps (needs the model weights, see README)",
+          "python eval/shanghaitech_mae.py                 # counting accuracy (needs ShanghaiTech in data/)",
+          "python eval/forecast_backtest.py                # forecast + early-warning simulation",
+          "python eval/load_test.py                        # load test, ~4 min",
+          "python scripts/lighthouse_audit.py              # accessibility at 360 px",
+          "python scripts/build_proof.py                   # -> evidence/proof.json + this file", "```", ""]
+    return "\n".join(L)
+
+
 def main():
     checks = []
     for cid, title, judge in CHECKS:
@@ -147,15 +232,8 @@ def main():
            "total": len(checks), "checks": checks}
     with open(os.path.join(EV, "proof.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
-    lines = ["# AERIS Phase 2: evidence", "",
-             f"Generated {out['generated_at']} by `scripts/build_proof.py` from test results and measured artefacts. "
-             f"**{out['passed']}/{out['total']} checks pass.** Rows marked SIMULATED use a labelled simulation.", "",
-             "| Req | Check | Result | Measured | Evidence |", "|---|---|---|---|---|"]
-    lines += [f"| {c['id']} | {c['title']} | {'PASS' if c['passed'] else '**FAIL**'} | {c['measured']} | `{c['evidence']}` |"
-              for c in checks]
-    lines += ["", "Screenshots of the running portal: `screenshots/` (`python scripts/capture_screenshots.py`).", ""]
     with open(os.path.join(ROOT, "EVIDENCE.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines))
+        fh.write(evidence_md(out))
     print(f"{out['passed']}/{out['total']} checks pass")
     for c in checks:
         print(("PASS " if c["passed"] else "FAIL ") + c["id"], c["measured"])

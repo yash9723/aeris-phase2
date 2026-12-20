@@ -86,6 +86,10 @@ def pytest_sessionfinish(session):
     full = not session.config.option.keyword and {a.rstrip("/\\") for a in session.config.args} <= {"tests"}
     if _REQ_RESULTS and full:          # a partial run (-k, single file) must not overwrite the evidence
         import json
+        import platform, time
+        stats = session.config.pluginmanager.get_plugin("terminalreporter").stats
+        n = {k: len([r for r in stats.get(k, []) if getattr(r, "when", "call") in ("call", "setup")]) for k in ("passed", "skipped")}
         with open(os.path.join(ROOT, "evidence", "test_results.json"), "w", encoding="utf-8") as fh:
-            json.dump({"tests": _REQ_RESULTS, "collected": session.testscollected,
-                       "failed": session.testsfailed}, fh, indent=1)
+            json.dump({"tests": _REQ_RESULTS, "collected": session.testscollected, "failed": session.testsfailed,
+                       "passed": n["passed"], "skipped": n["skipped"], "finished_at": time.strftime("%Y-%m-%d %H:%M"),
+                       "python": platform.python_version(), "os": f"{platform.system()} {platform.release()}"}, fh, indent=1)

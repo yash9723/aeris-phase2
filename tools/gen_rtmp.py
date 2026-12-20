@@ -58,7 +58,7 @@ def find_ffmpeg():
         return "ffmpeg"
     
     # 2. Check the specific winget path found on the user's PC
-    winget_path = r"C:\\Users\\abdul\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.1.1-full_build\\bin\\ffmpeg.exe"
+    winget_path = os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.1-full_build\bin\ffmpeg.exe")
     if os.path.exists(winget_path):
         return winget_path
         

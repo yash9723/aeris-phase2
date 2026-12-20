@@ -9,7 +9,7 @@ Two parts. Do them in order; they can be on different days.
 
 As in Stage A: do not run `git pull`, `git reset` or `git stash` on the server. Copy
 only the files listed. Commands marked *workstation* run in the
-`abdul-aleem-arshad@` terminal; everything else runs on the server (`drone@drone`).
+workstation terminal; everything else runs on the server (`drone@drone`).
 
 ---
 

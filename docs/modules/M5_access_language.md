@@ -1,4 +1,4 @@
-# M5 · Telugu, Hindi and accessibility (R5): owner Akanksha
+# M5 · Telugu, Hindi and accessibility (R5): owner HWA26-FGDS
 
 **What it does:** makes the dashboard and field app usable by venue staff who prefer Telugu or Hindi, or who use small phones.
 

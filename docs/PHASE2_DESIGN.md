@@ -1,6 +1,6 @@
 # AERIS Phase 2: design and task plan (MC-1)
 
-Team **Git Push Kar na Bhai** · HWA26-FGDS · Hall 2.2, seat 60
+Team **HWA26-FGDS** · Hall 2.2, seat 60
 
 > This is the plan we presented at MC-1 on 18 Dec, kept as written. Some file names in it were placeholders and changed while we built (for example the end-to-end test is `tests/test_e2e_browser.py`, and the proof page is `/api/proof`). What shipped, and the test behind each check, is in [EVIDENCE.md](../EVIDENCE.md).
 
@@ -56,23 +56,23 @@ flowchart LR
 ## 3. Requirements → owner → how we prove it
 | # | Check (Done when) | Owner | Our target (spec) | Proof anyone can rerun |
 |---|---|---|---|---|
-| R1.1 | ≥3 feeds, count + density map each | M1 Nyamatulla | 3 feeds | `scripts/perf_fps.py` + grid screenshot |
+| R1.1 | ≥3 feeds, count + density map each | M1 HWA26-FGDS | 3 feeds | `scripts/perf_fps.py` + grid screenshot |
 | R1.2 | Zones per camera with capacity | M1 | Capacity from zone area × Fruin density band | `config/zones.json`, `test_zones.py` |
 | R1.3 | ≥5 fps per feed | M1 | **≥15 fps** × 3 on RTX 4060 (CPU fallback reported) | `evidence/perf.csv` |
 | R1.4 | Grid with count + alert level per tile | M1 | Live tiles | Playwright screenshot |
-| R2.1 | MAE on ShanghaiTech / own frames | M2 Yash | Full SHA and SHB test splits | `eval/shanghaitech_mae.py` → `evidence/mae.json` |
+| R2.1 | MAE on ShanghaiTech / own frames | M2 HWA26-FGDS | Full SHA and SHB test splits | `eval/shanghaitech_mae.py` → `evidence/mae.json` |
 | R2.2 | 5–10 min forecast per zone | M2 | Must beat the "no change" baseline | `eval/forecast_backtest.py` |
 | R2.3 | Alert when forecast crosses safe density | M2 + M3 | Lead time ≥ 2 min in replay | `test_forecast_alert.py` |
 | R2.4 | Flow direction arrows per feed | M2 | Arrows on every tile | Overlay test + screenshot |
-| R3.1 | Ack + notes; repeat after 2 min | M3 Abdul | ISA-18.2 style lifecycle | `test_alerts.py` (clock-controlled) |
+| R3.1 | Ack + notes; repeat after 2 min | M3 HWA26-FGDS | ISA-18.2 style lifecycle | `test_alerts.py` (clock-controlled) |
 | R3.2 | Field task on mobile < 10 s | M3 | **p95 < 1 s** | Playwright e2e timing |
 | R3.3 | Report: peak per zone + alert times | M3 | PDF + CSV | `test_report.py` |
 | R3.4 | No face recognition; privacy blur | M3 | Blur on by default | `test_blur.py` |
-| R4.1 | 4 roles; 403 on wrong role | M4 Bhavya | Every route × every role | `test_rbac_matrix.py` (built from the route table) |
+| R4.1 | 4 roles; 403 on wrong role | M4 HWA26-FGDS | Every route × every role | `test_rbac_matrix.py` (built from the route table) |
 | R4.2 | Validation; 429; never crashes | M4 | Fuzzed inputs | `test_validation.py`, `test_ratelimit.py` |
 | R4.3 | bcrypt, secrets in .env, no leaks | M4 | Scan of responses and logs for secret fields | `test_no_secret_leak.py` |
 | R4.4 | Audit log viewable by admin | M4 | Append-only | `test_audit.py` |
-| R5.1 | en/te/hi, no hard-coded English | M5 Akanksha | 0 missing keys | `test_i18n_keys.py` |
+| R5.1 | en/te/hi, no hard-coded English | M5 HWA26-FGDS | 0 missing keys | `test_i18n_keys.py` |
 | R5.2 | Icons, colours, buzzer/voice | M5 | te-IN / hi-IN speech | Manual + screenshot |
 | R5.3 | 360 px, Lighthouse ≥ 90 | M5 | **≥ 95** in all 3 languages | `evidence/lighthouse-*.json` |
 | R5.4 | ≤5-step replayable onboarding | M5 | 4 steps | Playwright |

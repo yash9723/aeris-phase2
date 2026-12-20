@@ -28,7 +28,7 @@ FINAL = os.path.join(ROOT, "dist", "HWA26-FGDS_demo.mp4")
 W, H = 1280, 720
 PHONE = {"width": 360, "height": 780}
 ZOOM = "document.body.style.zoom = '0.6'"   # all 3 feeds on one 720p screen
-INTRO_CUTS = [(0.0, 19.1), (20.5, 25.0), (28.2, 36.6)]   # cold open (Pushkar Ghat 2015), presenter intro
+INTRO_CUTS = [(0.0, 19.1), (20.5, 25.0)]   # cold open (Pushkar Ghat 2015); no names on screen
 
 # part: (narration, [(fraction of the part, caption), ...])
 PARTS = {

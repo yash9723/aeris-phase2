@@ -1,4 +1,4 @@
-# M2 · Accuracy and surge forecasting (R2): owner Yash
+# M2 · Accuracy and surge forecasting (R2): owner HWA26-FGDS
 
 **What it does:** measures how accurate our counts are on a public benchmark, forecasts each zone's density 5 and 10 minutes ahead, raises an alert *before* density crosses the safe limit, and draws crowd-flow arrows.
 

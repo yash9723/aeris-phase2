@@ -44,7 +44,7 @@ def main():
     nm = ROOT / "node_modules"
     internal = ("Reviewed by owner", "**Be ready to explain")   # team checklist lines in the module explainers
     docs = [(ROOT / "README.md").read_text(encoding="utf-8")]
-    docs += ["# How each requirement is met\n\nOne module per requirement group, each owned and presented by one team member.\n\n" +
+    docs += ["# How each requirement is met\n\nOne module per requirement group, built by team HWA26-FGDS.\n\n" +
              "\n\n".join("\n".join(("#" + l) if l.startswith("# ") else l for l in f.read_text(encoding="utf-8").splitlines()
                                     if not l.startswith(internal))
                          for f in sorted((ROOT / "docs" / "modules").glob("M*.md")))]
@@ -67,7 +67,7 @@ def main():
  .cover h1 {{ font-size: 34pt; }} .cover p {{ font-size: 13pt; margin: 4px 0; }}
 </style>
 <section class=cover><h1>AERIS Phase 2</h1><p>Crowd-safety control room for 60 drone stations: live density, forecasts, alerts to field phones, in English, Telugu and Hindi</p>
- <p>HackWithAditya Level 2 · Team <b>Git Push Kar na Bhai</b> · HWA26-FGDS · Hall 2.2, seat 60</p>
+ <p>HackWithAditya Level 2 · Team <b>HWA26-FGDS</b> · Hall 2.2, seat 60</p>
  <p>Code: github.com/yash9723/aeris-phase2 (tag <code>phase2-final</code>)</p></section>
 {"".join(f"<main class=pb id=doc{i}></main>" for i in range(len(docs)))}
 {shots_section()}

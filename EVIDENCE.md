@@ -1,8 +1,8 @@
 # AERIS Phase 2: evidence
 
-Team **HWA26-FGDS "Git Push Kar na Bhai"** · HackWithAditya Level 2 · code: [github.com/yash9723/aeris-phase2 (tag `phase2-final`)](https://github.com/yash9723/aeris-phase2/tree/phase2-final)
+Team **HWA26-FGDS** · HackWithAditya Level 2 · code: [github.com/yash9723/aeris-phase2 (tag `phase2-final`)](https://github.com/yash9723/aeris-phase2/tree/phase2-final)
 
-Generated 2026-12-20T11:48:27 by [`scripts/build_proof.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/build_proof.py) from the test run and the measured files in `evidence/`. Nothing in the tables below is typed by hand.
+Generated 2026-12-20T13:12:09 by [`scripts/build_proof.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/build_proof.py) from the test run and the measured files in `evidence/`. Nothing in the tables below is typed by hand.
 
 ## Summary
 

@@ -174,7 +174,7 @@ def evidence_md(out):
     fc = ((load("forecast_backtest.json") or {}).get("test_forecast_error") or {}).get("10min") or {}
     by_id = {c["id"]: c for c in out["checks"]}
     L = ["# AERIS Phase 2: evidence", "",
-         f"Team **HWA26-FGDS \"Git Push Kar na Bhai\"** · HackWithAditya Level 2 · code: [{REPO.split('//')[1]} (tag `{TAG}`)]({REPO}/tree/{TAG})", "",
+         f"Team **HWA26-FGDS** · HackWithAditya Level 2 · code: [{REPO.split('//')[1]} (tag `{TAG}`)]({REPO}/tree/{TAG})", "",
          f"Generated {out['generated_at']} by [`scripts/build_proof.py`]({REPO}/blob/{TAG}/scripts/build_proof.py) from the test run "
          "and the measured files in `evidence/`. Nothing in the tables below is typed by hand.", "",
          "## Summary", "",

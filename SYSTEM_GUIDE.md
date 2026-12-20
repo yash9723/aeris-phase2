@@ -192,6 +192,6 @@ python tools/train_lstm_forecast.py outputs/crowd_history.csv outputs/video_coun
 ```
 
 ### Key Configuration Files
-- [`config.py`](file:///c:/Users/abdul/OneDrive/Desktop/CCTV_MONITOR/config.py): Primary configuration for thresholds, RTSP presets, GPU settings, and Telegram API credentials.
-- [`lite_server.py`](file:///c:/Users/abdul/OneDrive/Desktop/CCTV_MONITOR/lite_server.py): FastAPI web portal routing, camera indexing, and process execution manager.
-- [`SYSTEM_GUIDE.md`](file:///c:/Users/abdul/OneDrive/Desktop/CCTV_MONITOR/SYSTEM_GUIDE.md): System guide document.
+- [`config.py`](config.py): Primary configuration for thresholds, RTSP presets, GPU settings, and Telegram API credentials.
+- [`lite_server.py`](lite_server.py): FastAPI web portal routing, camera indexing, and process execution manager.
+- [`SYSTEM_GUIDE.md`](SYSTEM_GUIDE.md): System guide document.

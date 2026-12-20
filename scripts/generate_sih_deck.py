@@ -336,13 +336,7 @@ for shape in slide1.shapes:
                 "• Category: Software / Hardware Hybrid",
                 "• Team ID: Sentinel-AI-2026 | Team Name: Sentinel Swarm AI",
                 "",
-                "TEAM MEMBERS & ROLES:",
-                "1. Abdul Aleem Arshad — System Architect & Overall Lead",
-                "2. Charan — Core Developer (Frontend/Backend & Streaming)",
-                "3. Nikhil — Developer & PPT Lead (Technical Content & Deck Creation)",
-                "4. Sarvesh — Operations & Registration Co-Lead (Documentation & SIH Ops)",
-                "5. Yashav Kurumella — Presenter & QA Lead (Live Demo, Testing & QA)",
-                "6. Bhavya — Research & Domain Lead (Problem Analytics & User Requirements)"
+                "TEAM MEMBERS: HWA26-FGDS"
             ]
             for d in details:
                 p2 = tf.add_paragraph()

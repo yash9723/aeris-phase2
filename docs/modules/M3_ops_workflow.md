@@ -1,4 +1,4 @@
-# M3 · Operator workflow and reports (R3): owner Abdul
+# M3 · Operator workflow and reports (R3): owner HWA26-FGDS
 
 **What it does:** turns detections into action. Operators acknowledge alerts with notes. Unacknowledged alerts repeat every 2 minutes. Tasks are dispatched to field staff's phones in under a second. Event reports are produced, and faces are blurred.
 

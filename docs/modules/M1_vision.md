@@ -1,4 +1,4 @@
-# M1 · Vision pipeline (R1): owner Nyamatulla (lead)
+# M1 · Vision pipeline (R1): owner HWA26-FGDS
 
 **What it does:** reads at least 3 video feeds, runs DM-Count on the GPU, and outputs per feed a count, a density map and per-zone counts/density in persons/m².
 

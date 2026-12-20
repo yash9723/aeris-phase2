@@ -1,6 +1,6 @@
 # AERIS Phase 2: design and task plan (MC-1)
 
-Team **HWA26-FGDS** · Hall 2.2, seat 60
+Team **HWA26-FGDS**
 
 > This is the plan we presented at MC-1 on 18 Dec, kept as written. Some file names in it were placeholders and changed while we built (for example the end-to-end test is `tests/test_e2e_browser.py`, and the proof page is `/api/proof`). What shipped, and the test behind each check, is in [EVIDENCE.md](../EVIDENCE.md).
 

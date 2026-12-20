@@ -153,6 +153,20 @@ REPO = "https://github.com/yash9723/aeris-phase2"
 TAG = "phase2-final"
 
 
+# where each check is seen: screenshot in screenshots/ and time in HWA26-FGDS_demo.mp4 (2:30 cut)
+DEMO = {"R1.1": ("07_control_room_3_live_feeds", "0:24"), "R1.2": ("07_control_room_3_live_feeds", "0:32"),
+        "R1.3": ("07_control_room_3_live_feeds", "0:37"), "R1.4": ("07_control_room_3_live_feeds", "0:37"),
+        "R2.1": ("", "0:44"), "R2.2": ("08_forecast_alert_before_limit", "1:00"),
+        "R2.3": ("08_forecast_alert_before_limit", "1:00"), "R2.4": ("07_control_room_3_live_feeds", "0:32"),
+        "R3.1": ("09_alert_acknowledged_and_dispatched", "1:03"), "R3.2": ("10_field_phone_task_received", "1:10"),
+        "R3.3": ("12_event_report_peaks_and_alert_times", "1:17"), "R3.4": ("07_control_room_3_live_feeds", "1:24"),
+        "R4.1": ("13_operator_gets_403_on_audit_log", "1:27"), "R4.2": ("15_login_flood_gets_429", "1:33"),
+        "R4.3": ("", "1:33"), "R4.4": ("14_admin_audit_log_shows_ack", "1:38"),
+        "R5.1": ("06_dashboard_in_telugu", "1:46"), "R5.2": ("10_field_phone_task_received", "2:01"),
+        "R5.3": ("11_field_phone_in_hindi", "1:55"), "R5.3b": ("", "1:55"), "R5.4": ("16_onboarding_replay", "2:01"),
+        "NFR.1": ("", "2:07"), "NFR.1b": ("", "2:07"), "NFR.2": ("", "2:07"), "NFR.3": ("", "2:07"), "NFR.4": ("", "2:07")}
+
+
 def link(path):
     """Absolute link pinned to the release tag: EVIDENCE.md is also uploaded on its own, where relative links die."""
     path, _, name = path.partition("::")
@@ -190,11 +204,13 @@ def evidence_md(out):
                  f"warned at least 2 min ahead (our target was 2 min). In exchange, {al['false_alarms_steady']} false alarms on steady crowds (R2.3).")
     L += ["  - R2.2 and R2.3 are measured on a **simulation** driven by our real counting errors, and are labelled SIMULATED.",
           "", "## Checks", "",
-          "| Req | Check | Result | Measured | Evidence |", "|---|---|---|---|---|"]
+          "| Req | Check | Result | Measured | Evidence | Screenshot / video time |", "|---|---|---|---|---|---|"]
     for c in out["checks"]:
         ev = ", ".join(link(e.strip()) if not e.strip().startswith(("pytest", "python")) else f"`{e.strip()}`"
                        for e in c["evidence"].split(","))
-        L.append(f"| {c['id']} | {c['title']} | {'PASS' if c['passed'] else '**FAIL**'} | {c['measured']} | {ev} |")
+        shot, t = DEMO.get(c["id"], ("", ""))
+        seen = " · ".join(x for x in (f"`screenshots/{shot}.png`" if shot else "", f"video {t}" if t else "") if x)
+        L.append(f"| {c['id']} | {c['title']} | {'PASS' if c['passed'] else '**FAIL**'} | {c['measured']} | {ev} | {seen} |")
     L += ["", "## Tests behind each check", "",
           "Outcome and time of every tagged test in the run above (`evidence/test_results.json`).", ""]
     for cid in by_id:

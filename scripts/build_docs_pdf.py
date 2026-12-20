@@ -67,7 +67,7 @@ def main():
  .cover h1 {{ font-size: 34pt; }} .cover p {{ font-size: 13pt; margin: 4px 0; }}
 </style>
 <section class=cover><h1>AERIS Phase 2</h1><p>Crowd-safety control room for 60 drone stations: live density, forecasts, alerts to field phones, in English, Telugu and Hindi</p>
- <p>HackWithAditya Level 2 · Team <b>HWA26-FGDS</b> · Hall 2.2, seat 60</p>
+ <p>HackWithAditya Level 2 · Team <b>HWA26-FGDS</b></p>
  <p>Code: github.com/yash9723/aeris-phase2 (tag <code>phase2-final</code>)</p></section>
 {"".join(f"<main class=pb id=doc{i}></main>" for i in range(len(docs)))}
 {shots_section()}

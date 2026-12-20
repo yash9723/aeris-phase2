@@ -4,7 +4,7 @@ Code: [github.com/yash9723/aeris-phase2](https://github.com/yash9723/aeris-phase
 
 AERIS watches drone and camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises an alert before a zone becomes unsafe. A supervisor acknowledges the alert with a note and sends a task to a field volunteer's phone, which speaks it aloud. Faces are blurred and never identified. Every page works in English, Telugu and Hindi.
 
-**Demo video** (under 3 minutes, on the submission portal): a short opening, then the real system with each part captioned by requirement: R1 three live feeds, R2 MAE and a forecast alert, R3 acknowledge and dispatch to a phone, R4 403, audit log and 429, R5 Telugu, Hindi, 360 px and onboarding replay, NFR one-command setup and test results. Recorded by [`scripts/record_demo.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/record_demo.py).
+**Demo video** (`HWA26-FGDS_demo.mp4`, 2:30, on the submission portal; times per requirement are in [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md)): a short opening, then the real system with each part captioned by requirement: R1 three live feeds, R2 MAE and a forecast alert, R3 acknowledge and dispatch to a phone, R4 403, audit log and 429, R5 Telugu, Hindi, 360 px and onboarding replay, NFR one-command setup and test results. Recorded by [`scripts/record_demo.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/record_demo.py).
 
 ## What you get
 

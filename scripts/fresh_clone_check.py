@@ -59,7 +59,7 @@ def main():
     runs = [start_and_probe("python run.py --port 8011", ["--port", "8011"], clone, 8011, 1800,
                             os.path.join(tmp, "run_py.log"))]
     if not a.no_docker:
-        runs.append(start_and_probe("python run.py --docker  (docker compose up --build)", ["--docker"], clone, 8000, 2400,
+        runs.append(start_and_probe("python run.py --docker --port 8012  (docker compose up --build)", ["--docker", "--port", "8012"], clone, 8012, 2400,
                                     os.path.join(tmp, "docker.log")))
         subprocess.call(["docker", "compose", "down"], cwd=clone, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     out = {"pass": all(r["status"] == 200 for r in runs), "commit": commit, "date": time.strftime("%Y-%m-%dT%H:%M:%S"),

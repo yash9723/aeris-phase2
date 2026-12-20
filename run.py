@@ -74,8 +74,8 @@ def main(argv=None):
              "(README, step 3)")
     if a.docker:
         cmd = ["docker", "compose"] + (["--profile", "gpu"] if a.worker else []) + ["up", "--build"]
-        step(" ".join(cmd))
-        return subprocess.call(cmd, cwd=ROOT)
+        step(" ".join(cmd) + f"  -> http://localhost:{a.port}/login")
+        return subprocess.call(cmd, cwd=ROOT, env={**os.environ, "AERIS_HTTP_PORT": str(a.port)})
 
     install()
     env = {**os.environ, "BACKEND_PORT": str(a.port)}

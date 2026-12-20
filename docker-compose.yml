@@ -33,7 +33,7 @@ services:
       AERIS_DB: /app/data/aeris.db
       AERIS_NO_MEDIAMTX: "1"
     ports:
-      - "8000:8000"
+      - "${AERIS_HTTP_PORT:-8000}:8000"   # host port; python run.py --docker --port N sets it
     volumes:
       - ./data:/app/data
     healthcheck:

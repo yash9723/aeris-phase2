@@ -113,6 +113,7 @@ The compose file mounts `demo/`, `config/` and the weights into the workers. `do
 | `MTX_AUTHINTERNALUSERS_1_PASS` | random, written by `init_env.py` | Password drones use to publish video to MediaMTX (user `drone`). |
 | `BACKEND_HOST` / `BACKEND_PORT` | `0.0.0.0` / `8000` | Where the server listens (all interfaces, so phones on the same Wi-Fi can reach it). `python run.py --port N` sets the port. |
 | `TRUSTED_PROXY_IPS` | `172.31.77.11` | Proxies whose `X-Real-IP` is trusted for per-client rate limits (the nginx container). |
+| `AERIS_HTTP_PORT` | `8000` | Docker only: host port of the server container (`python run.py --docker --port N` sets it). |
 | `AERIS_SERVER` | `http://127.0.0.1:8000` | Server the vision worker posts counts and frames to (`--server`). |
 
 The other entries in `.env.example` belong to the Phase 1 drone portal (MediaMTX ports, stream sizes, counting workers) and are explained in comments there.

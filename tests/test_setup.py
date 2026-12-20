@@ -36,4 +36,4 @@ def test_run_py_and_compose_are_the_one_command():
     out = subprocess.run([sys.executable, "run.py", "--help"], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert out.returncode == 0 and "--docker" in out.stdout and "--worker" in out.stdout
     compose = open(os.path.join(ROOT, "docker-compose.yml"), encoding="utf-8").read()
-    assert re.search(r"^  app:\n(?:    .*\n)*?    env_file: \.env\n(?:    .*\n)*?    ports:\n      - \"8000:8000\"", compose, re.M)
+    assert re.search(r"^  app:\n(?:    .*\n)*?    env_file: \.env\n(?:    .*\n)*?    ports:\n      - \"\$\{AERIS_HTTP_PORT:-8000\}:8000\"", compose, re.M)

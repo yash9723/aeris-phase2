@@ -1,0 +1,22 @@
+{
+  "pass": true,
+  "commit": "3325a8a75a104cb2bcfdd109810c9bd1558cc279",
+  "date": "2026-12-20T06:27:15",
+  "os": "Windows 11",
+  "python": "3.12.10",
+  "clone": "git clone of the committed code into an empty temp folder; weights copied in (README step 3)",
+  "runs": [
+    {
+      "command": "python run.py --port 8011",
+      "status": 200,
+      "seconds": 434.2,
+      "log": "run_py.log"
+    },
+    {
+      "command": "python run.py --docker --port 8012  (docker compose up --build)",
+      "status": 200,
+      "seconds": 40.7,
+      "log": "docker.log"
+    }
+  ]
+}

@@ -81,6 +81,7 @@ def test_nginx_checks_login_before_hls_and_webrtc_in_both_server_blocks():
 
 def test_media_ports_are_not_published_and_app_nginx_have_fixed_ips():
     compose = _read("docker-compose.yml")
+    compose = compose.replace("${AERIS_HTTP_PORT:-8000}", "8000")   # optional host port, 8000 by default
     published = set(re.findall(r'^\s+- "(\d+):\d+(?:/udp)?"', compose, re.M))
     assert published == {"8000", "1935", "8189", "80", "443"}
     assert "ipv4_address: 172.31.77.10" in compose and "ipv4_address: 172.31.77.11" in compose

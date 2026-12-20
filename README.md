@@ -128,7 +128,7 @@ python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/covera
 python scripts/build_proof.py                            # rebuilds EVIDENCE.md from the run
 ```
 
-The suite starts its own servers on free ports with a throwaway database and fixed test users, so it never uses your `.env` logins. The last full run: 285 passed, 2 skipped, 0 failed. Tests that prove a requirement are tagged `@pytest.mark.req("R3.2")`; `build_proof.py` combines their results with the measured files in `evidence/`, so [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md) is never written by hand.
+The suite starts its own servers on free ports with a throwaway database and fixed test users, so it never uses your `.env` logins. The last full run: 288 passed, 2 skipped, 0 failed. Tests that prove a requirement are tagged `@pytest.mark.req("R3.2")`; `build_proof.py` combines their results with the measured files in `evidence/`, so [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md) is never written by hand.
 
 Other measurements: `python eval/load_test.py` (load test, ~4 min), `python scripts/lighthouse_audit.py` (accessibility at 360 px), `python eval/shanghaitech_mae.py` (needs the ShanghaiTech dataset in `data/`), `python vision_worker.py --perf --seconds 60` (fps), `python scripts/capture_screenshots.py` (screenshots).
 
@@ -188,6 +188,7 @@ flowchart LR
 | Wrong role gets 403 | every route × every role, **187 denied cells requested for real** | `tests/test_rbac_matrix.py` → `evidence/rbac_matrix.md` |
 | Phone accessibility | Lighthouse accessibility **100** on login, `/ops` and `/field` at 360 px, in English, Telugu and Hindi (spec 90) | `scripts/lighthouse_audit.py` → `evidence/lighthouse/` |
 | Alerts under load | p95 **0.01 s** (3 feeds, 5 screens, 20 phones), **0.04 s** (10 feeds, 20 screens, 100 phones), **0.09 s** (20 feeds, 50 screens, 200 phones); none lost | `eval/load_test.py` → `evidence/load_test.json` |
+| One-command setup | `python run.py` and `python run.py --docker` from a fresh clone both serve `/login` (200) | `scripts/fresh_clone_check.py` → `evidence/setup_check.json` |
 | Test coverage | **71 %** of `src/` + `vision_worker.py` (spec 60 %) | `pytest --cov` |
 
 **Limits we found.** One server worker keeps up fully with the demo setup (3 feeds at 16 updates/s). At 10 feeds and 20 control-room screens the server is the limit: ingest drops to about 10 updates/s per feed and live tiles to about 1.5 frames/s, though alerts still arrive in under 0.1 s. A bigger event needs video through the MediaMTX path, not JPEG polling. The forecast trades early warning for zero false alarms on steady crowds: even a perfect counter with an undamped trend warns only 62 % of surges 2 minutes early and raises false alarms on half the steady crowds. The selection rule is written in `eval/forecast_backtest.py`.
@@ -215,7 +216,7 @@ flowchart LR
 | `static/ops`, `static/field`, `static/i18n` | Control room, phone app, English/Telugu/Hindi strings |
 | `lite_dashboard.html`, `admin_dashboard.html`, `login.html` | Drone portal pages |
 | `eval/`, `evidence/` | Measurement scripts and their results |
-| `tests/` | 287 tests, including browser tests with Playwright |
+| `tests/` | 290 tests, including browser tests with Playwright |
 
 ## Team and modules
 

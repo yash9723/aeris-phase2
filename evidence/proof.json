@@ -1,182 +1,189 @@
 {
-  "generated_at": "2026-12-20T05:34:12",
-  "passed": 25,
-  "total": 25,
+  "generated_at": "2026-12-20T06:34:48",
+  "passed": 26,
+  "total": 26,
   "checks": [
     {
       "id": "R1.1",
-      "title": "At least 3 camera feeds processed at once",
+      "title": "At least 3 video feeds processed; count and density map per feed.",
       "passed": true,
-      "measured": "3 feeds processed simultaneously",
-      "evidence": "evidence/perf.csv, config/feeds.json"
+      "measured": "3 feeds processed simultaneously · density map: 1/1 tests pass",
+      "evidence": "tests/test_pipeline_units.py, evidence/perf.csv, config/feeds.json"
     },
     {
       "id": "R1.2",
-      "title": "Zones with capacity and live density",
+      "title": "Zones drawn per camera with capacity.",
       "passed": true,
       "measured": "2/2 tests pass",
       "evidence": "tests/test_ops_flow.py, tests/test_pipeline_units.py"
     },
     {
       "id": "R1.3",
-      "title": "At least 5 fps per feed",
+      "title": "Runs >= 5 fps per feed on laptop GPU/CPU.",
       "passed": true,
       "measured": "3 feeds, min 17.0 fps on NVIDIA GeForce RTX 4060 Laptop GPU (target 15)",
       "evidence": "evidence/perf.csv"
     },
     {
       "id": "R1.4",
-      "title": "Grid shows every feed with its zone counts; one column on a 360 px phone",
+      "title": "Operators see all feeds in a grid view with the count and alert level on each tile.",
       "passed": true,
       "measured": "1/1 tests pass",
       "evidence": "tests/test_e2e_browser.py"
     },
     {
       "id": "R2.1",
-      "title": "Counting accuracy (MAE) on ShanghaiTech",
+      "title": "Count MAE reported on ShanghaiTech/own labelled frames.",
       "passed": true,
       "measured": "ShanghaiTech B MAE 11.97 (316 imgs, target <=12) · A MAE 73.52 (182 imgs, target <=90)",
       "evidence": "evidence/mae.json"
     },
     {
       "id": "R2.2",
-      "title": "5 and 10 min forecast per zone; the 5 min forecast beats 'no change'",
+      "title": "Short-term forecast (5-10 min) of density per zone.",
       "passed": true,
       "measured": "SIMULATED: MAE vs persistence 5min 0.562 vs 0.596 (better), 10min 0.997 vs 0.971 (WORSE)",
       "evidence": "evidence/forecast_backtest.json"
     },
     {
       "id": "R2.3",
-      "title": "Forecast alert fires before the limit is crossed",
+      "title": "Alerts when forecast crosses safe density.",
       "passed": true,
       "measured": "2/2 tests pass · SIMULATED: median lead 1.63 min, 29% warned >=2 min ahead, steady false alarms 0/49",
       "evidence": "tests/test_alerts.py, tests/test_ops_flow.py, evidence/forecast_backtest.json"
     },
     {
       "id": "R2.4",
-      "title": "Flow arrows show movement, drone drift removed",
+      "title": "Crowd flow direction is estimated with optical flow and shown as arrows on each feed.",
       "passed": true,
       "measured": "1/1 tests pass",
       "evidence": "tests/test_flow.py"
     },
     {
       "id": "R3.1",
-      "title": "Acknowledge with note; repeat every 2 min until acked",
+      "title": "Operators acknowledge each alert and add action notes; unacknowledged alerts repeat after 2 minutes.",
       "passed": true,
       "measured": "8/8 tests pass",
       "evidence": "tests/test_alerts.py, tests/test_ops_edges.py, tests/test_ops_flow.py"
     },
     {
       "id": "R3.2",
-      "title": "Field task reaches the phone in under 10 s",
+      "title": "Field staff receive dispatched tasks on a mobile app within 10 seconds.",
       "passed": true,
       "measured": "4/4 tests pass",
       "evidence": "tests/test_alerts.py, tests/test_e2e_browser.py, tests/test_ops_edges.py, tests/test_ops_flow.py"
     },
     {
       "id": "R3.3",
-      "title": "Event report with peaks and alert times",
+      "title": "An event report shows peak counts per zone and the time of each alert.",
       "passed": true,
       "measured": "2/2 tests pass",
       "evidence": "tests/test_alerts.py, tests/test_ops_flow.py"
     },
     {
       "id": "R3.4",
-      "title": "No face recognition; faces blurred",
+      "title": "No face recognition; privacy blur option.",
       "passed": true,
       "measured": "1/1 tests pass",
       "evidence": "tests/test_ops_flow.py"
     },
     {
       "id": "R4.1",
-      "title": "Roles (operator, supervisor, field staff, admin, viewer); wrong role gets 403 (route x role matrix)",
+      "title": "Login with at least these roles: operator, supervisor, field staff, admin; each API/action checks the role and returns 403 for a wrong role.",
       "passed": true,
       "measured": "11/11 tests pass",
       "evidence": "tests/test_auth.py, tests/test_ops_flow.py, tests/test_rbac_matrix.py"
     },
     {
       "id": "R4.2",
-      "title": "Input validation (422) and rate limits (429)",
+      "title": "All inputs are validated and the main endpoints are rate-limited (return 429 when exceeded); errors never crash the app.",
       "passed": true,
       "measured": "8/8 tests pass",
       "evidence": "tests/test_auth.py"
     },
     {
       "id": "R4.3",
-      "title": "bcrypt passwords, secrets in .env, no leaks",
+      "title": "Video feeds are protected: passwords hashed, secrets only in .env, sensitive fields not exposed in API responses or logs.",
       "passed": true,
       "measured": "6/6 tests pass",
       "evidence": "tests/test_auth.py"
     },
     {
       "id": "R4.4",
-      "title": "Append-only audit log, admin only",
+      "title": "Critical actions are written to an audit log with user, time and action, viewable by the admin role.",
       "passed": true,
       "measured": "3/3 tests pass",
       "evidence": "tests/test_auth.py"
     },
     {
       "id": "R5.1",
-      "title": "English, Telugu, Hindi complete",
+      "title": "All dashboard screens are available in English, Telugu and Hindi with a language switch; no hard-coded English on the main screens.",
       "passed": true,
       "measured": "3/3 tests pass",
       "evidence": "tests/test_i18n.py"
     },
     {
       "id": "R5.2",
-      "title": "Alerts use icon + colour + voice",
+      "title": "Alerts are clear without reading: icons, colours and a buzzer/voice cue for event and venue staff.",
       "passed": true,
       "measured": "2/2 tests pass",
       "evidence": "tests/test_e2e_browser.py, tests/test_i18n.py"
     },
     {
       "id": "R5.3",
-      "title": "Usable on a 360 px phone screen (no sideways scrolling)",
+      "title": "The dashboard works on a 360 px wide phone screen without horizontal scrolling",
       "passed": true,
       "measured": "1/1 tests pass",
       "evidence": "tests/test_e2e_browser.py"
     },
     {
       "id": "R5.3b",
-      "title": "Lighthouse accessibility at least 90 on a 360 px phone, every page and language",
+      "title": "... and passes a Lighthouse/Accessibility Scanner check (score >= 90 or no critical issues).",
       "passed": true,
       "measured": "9 runs (login, ops, field x en/te/hi) at 360 px with live content: lowest accessibility 100, best practices 96, performance 96, SEO 91",
       "evidence": "evidence/lighthouse/summary.json"
     },
     {
       "id": "R5.4",
-      "title": "Onboarding in 5 steps or fewer, replayable",
+      "title": "A first-run onboarding of at most 5 steps explains the main flow and can be replayed.",
       "passed": true,
       "measured": "1/1 tests pass",
       "evidence": "tests/test_i18n.py"
     },
     {
       "id": "NFR.1",
-      "title": "Alert reaches the control room in under 5 s (target 1 s)",
+      "title": "Alert within 5 seconds of crossing threshold.",
       "passed": true,
       "measured": "4/4 tests pass",
       "evidence": "tests/test_ops_edges.py, tests/test_ops_flow.py, tests/test_store_threads.py"
     },
     {
       "id": "NFR.1b",
-      "title": "Alerts stay under 5 s with the server under load (one uvicorn worker)",
+      "title": "Alert within 5 seconds of crossing threshold, also with the server under load (eval/load_test.py).",
       "passed": true,
       "measured": "demo (3 feeds, 5 screens, 20 phones; full rate): alert p95 0.0121 s, 0 lost; event day (10 feeds, 20 screens, 100 phones; ingest 9.5 Hz/feed, limited by server): alert p95 0.0367 s, 0 lost; stress (20 feeds, 50 screens, 200 phones; ingest 3.0 Hz/feed, cause unclear): alert p95 0.0869 s, 0 lost",
       "evidence": "evidence/load_test.json, eval/load_test.py"
     },
     {
       "id": "NFR.2",
-      "title": "Test coverage at least 60%",
+      "title": "Automated tests cover the new Phase-2 code (coverage >= 60% of the main backend/logic) and run with one command.",
       "passed": true,
       "measured": "71.3% line coverage of src/ + vision_worker (spec 60, target 70)",
       "evidence": "evidence/coverage.json"
     },
     {
       "id": "NFR.3",
-      "title": "End-to-end in a real browser: alert -> ack -> dispatch -> phone",
+      "title": "At least one end-to-end or integration test walks through the main user flow.",
       "passed": true,
       "measured": "1/1 tests pass",
       "evidence": "tests/test_e2e_browser.py"
+    },
+    {
+      "id": "NFR.4",
+      "title": "One-command setup (docker compose up or a start script) and a README with run steps, environment variables and test commands.",
+      "passed": true,
+      "measured": "2/2 tests pass · fresh clone of commit 3325a8a, 2026-12-20: `python run.py --port 8011` -> /login 200 in 434.2 s; `python run.py --docker --port 8012  (docker compose up --build)` -> /login 200 in 40.7 s",
+      "evidence": "tests/test_setup.py, evidence/setup_check.json"
     }
   ]
 }

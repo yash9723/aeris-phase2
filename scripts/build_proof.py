@@ -56,7 +56,7 @@ def setup():
     if not sc:
         return False, measured + " · fresh-clone run missing", ev + ", scripts/fresh_clone_check.py"
     runs = "; ".join(f"`{r['command']}` -> /login {r['status']} in {r['seconds']} s" for r in sc["runs"])
-    return ok and sc["pass"], f"{measured} · fresh clone of the tag: {runs}", ev + ", evidence/setup_check.json"
+    return ok and sc["pass"], f"{measured} · fresh clone of commit {sc['commit'][:7]}, {sc['date'][:10]}: {runs}", ev + ", evidence/setup_check.json"
 
 
 def mae():

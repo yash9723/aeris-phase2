@@ -1,7 +1,7 @@
 {
   "pass": true,
-  "commit": "3325a8a75a104cb2bcfdd109810c9bd1558cc279",
-  "date": "2026-12-20T06:27:15",
+  "commit": "841287f503e314784a5d0712b926929048a1e0ca",
+  "date": "2026-12-20T11:19:05",
   "os": "Windows 11",
   "python": "3.12.10",
   "clone": "git clone of the committed code into an empty temp folder; weights copied in (README step 3)",
@@ -9,14 +9,20 @@
     {
       "command": "python run.py --port 8011",
       "status": 200,
-      "seconds": 434.2,
+      "seconds": 243.9,
       "log": "run_py.log"
     },
     {
       "command": "python run.py --docker --port 8012  (docker compose up --build)",
       "status": 200,
-      "seconds": 40.7,
+      "seconds": 14.8,
       "log": "docker.log"
+    },
+    {
+      "command": "AERIS_PORT=8013 python scripts/setup.py --no-worker  (weights sha256 checked, docker compose up --build)",
+      "status": 200,
+      "seconds": 4.8,
+      "log": "setup_py.log"
     }
   ]
 }

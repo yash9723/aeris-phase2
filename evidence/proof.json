@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T06:34:48",
+  "generated_at": "2026-12-20T11:23:16",
   "passed": 26,
   "total": 26,
   "checks": [
@@ -182,7 +182,7 @@
       "id": "NFR.4",
       "title": "One-command setup (docker compose up or a start script) and a README with run steps, environment variables and test commands.",
       "passed": true,
-      "measured": "2/2 tests pass · fresh clone of commit 3325a8a, 2026-12-20: `python run.py --port 8011` -> /login 200 in 434.2 s; `python run.py --docker --port 8012  (docker compose up --build)` -> /login 200 in 40.7 s",
+      "measured": "4/4 tests pass · fresh clone of commit 841287f, 2026-12-20: `python run.py --port 8011` -> /login 200 in 243.9 s; `python run.py --docker --port 8012  (docker compose up --build)` -> /login 200 in 14.8 s; `AERIS_PORT=8013 python scripts/setup.py --no-worker  (weights sha256 checked, docker compose up --build)` -> /login 200 in 4.8 s",
       "evidence": "tests/test_setup.py, evidence/setup_check.json"
     }
   ]

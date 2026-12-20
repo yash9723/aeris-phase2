@@ -5,7 +5,7 @@
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.003
+   "seconds": 0.001
   },
   "tests/test_alerts.py::test_unacked_repeats_after_two_minutes": {
    "req": [
@@ -19,7 +19,7 @@
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.002
+   "seconds": 0.001
   },
   "tests/test_alerts.py::test_escalation_rearms_ack": {
    "req": [
@@ -33,14 +33,14 @@
     "R2.3"
    ],
    "outcome": "passed",
-   "seconds": 0.001
+   "seconds": 0.0
   },
   "tests/test_alerts.py::test_dispatch_and_task_ownership": {
    "req": [
     "R3.2"
    ],
    "outcome": "passed",
-   "seconds": 0.003
+   "seconds": 0.001
   },
   "tests/test_alerts.py::test_report_has_peaks_and_alert_times": {
    "req": [
@@ -54,161 +54,161 @@
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.469
+   "seconds": 0.226
   },
   "tests/test_auth.py::test_each_role_logs_in_to_its_home[supervisor1-supervisor-/]": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.46
+   "seconds": 0.229
   },
   "tests/test_auth.py::test_each_role_logs_in_to_its_home[field1-field_staff-/field]": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.462
+   "seconds": 0.23
   },
   "tests/test_auth.py::test_each_role_logs_in_to_its_home[admin1-admin-/admin]": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.451
+   "seconds": 0.222
   },
   "tests/test_auth.py::test_redirect_param_cannot_escalate": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.868
+   "seconds": 0.426
   },
   "tests/test_auth.py::test_unauthenticated_html_goes_to_login_api_gets_401": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.018
+   "seconds": 0.01
   },
   "tests/test_auth.py::test_passwords_are_bcrypt_never_plain": {
    "req": [
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.001
+   "seconds": 0.0
   },
   "tests/test_auth.py::test_tampered_or_forged_session_is_rejected": {
    "req": [
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.473
+   "seconds": 0.236
   },
   "tests/test_auth.py::test_failed_login_is_audited_without_the_password": {
    "req": [
     "R4.4"
    ],
    "outcome": "passed",
-   "seconds": 0.348
+   "seconds": 0.22
   },
   "tests/test_auth.py::test_login_brute_force_gets_429_with_retry_after": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 1.925
+   "seconds": 1.086
   },
   "tests/test_auth.py::test_api_flood_gets_429": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 3.631
+   "seconds": 2.111
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/ack-body0]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.394
+   "seconds": 0.232
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/ack-body1]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.395
+   "seconds": 0.235
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/ack-body2]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.426
+   "seconds": 0.233
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/dispatch-body3]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.42
+   "seconds": 0.234
   },
   "tests/test_auth.py::test_bad_input_is_422_not_500[/api/alerts/x1/dispatch-body4]": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.416
+   "seconds": 0.23
   },
   "tests/test_auth.py::test_user_create_validates": {
    "req": [
     "R4.2"
    ],
    "outcome": "passed",
-   "seconds": 0.787
+   "seconds": 0.474
   },
   "tests/test_auth.py::test_no_secret_or_hash_leaks_in_responses": {
    "req": [
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.421
+   "seconds": 0.275
   },
   "tests/test_auth.py::test_unhandled_errors_are_generic": {
    "req": [
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.005
+   "seconds": 0.004
   },
   "tests/test_auth.py::test_env_file_is_ignored_and_no_secret_is_committed": {
    "req": [
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.17
+   "seconds": 0.095
   },
   "tests/test_auth.py::test_audit_log_is_append_only": {
    "req": [
     "R4.4"
    ],
    "outcome": "passed",
-   "seconds": 0.084
+   "seconds": 0.028
   },
   "tests/test_auth.py::test_admin_sees_audit_others_do_not": {
    "req": [
     "R4.4"
    ],
    "outcome": "passed",
-   "seconds": 1.634
+   "seconds": 0.948
   },
   "tests/test_auth.py::test_init_env_generates_fresh_secrets_and_never_overwrites": {
    "req": [
     "R4.3"
    ],
    "outcome": "passed",
-   "seconds": 0.041
+   "seconds": 0.032
   },
   "tests/test_e2e_browser.py::test_alert_ack_dispatch_reaches_phone_in_browser": {
    "req": [
@@ -217,105 +217,105 @@
     "R3.2"
    ],
    "outcome": "passed",
-   "seconds": 3.456
+   "seconds": 1.964
   },
   "tests/test_e2e_browser.py::test_alarm_waiting_at_page_load_plays_on_first_tap": {
    "req": [
     "R5.2"
    ],
    "outcome": "passed",
-   "seconds": 2.286
+   "seconds": 1.461
   },
   "tests/test_e2e_browser.py::test_control_room_shows_feeds_as_a_grid": {
    "req": [
     "R1.4"
    ],
    "outcome": "passed",
-   "seconds": 3.938
+   "seconds": 3.671
   },
   "tests/test_flow.py::test_arrows_follow_the_moving_group_and_ignore_camera_drift": {
    "req": [
     "R2.4"
    ],
    "outcome": "passed",
-   "seconds": 0.034
+   "seconds": 0.018
   },
   "tests/test_i18n.py::test_same_keys_same_placeholders_real_script[te]": {
    "req": [
     "R5.1"
    ],
    "outcome": "passed",
-   "seconds": 0.005
+   "seconds": 0.003
   },
   "tests/test_i18n.py::test_same_keys_same_placeholders_real_script[hi]": {
    "req": [
     "R5.1"
    ],
    "outcome": "passed",
-   "seconds": 0.004
+   "seconds": 0.002
   },
   "tests/test_i18n.py::test_every_key_the_ui_uses_exists": {
    "req": [
     "R5.1"
    ],
    "outcome": "passed",
-   "seconds": 0.021
+   "seconds": 0.01
   },
   "tests/test_i18n.py::test_onboarding_has_at_most_five_steps_and_is_replayable": {
    "req": [
     "R5.4"
    ],
    "outcome": "passed",
-   "seconds": 0.004
+   "seconds": 0.002
   },
   "tests/test_i18n.py::test_alerts_use_icon_colour_and_voice": {
    "req": [
     "R5.2"
    ],
    "outcome": "passed",
-   "seconds": 0.003
+   "seconds": 0.002
   },
   "tests/test_ops_edges.py::test_ack_resolve_lifecycle_and_error_codes": {
    "req": [
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.595
+   "seconds": 0.31
   },
   "tests/test_ops_edges.py::test_renotify_loop_repeats_unacked_alerts": {
    "req": [
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.529
+   "seconds": 0.311
   },
   "tests/test_ops_edges.py::test_field_phone_gets_open_tasks_again_after_reconnect": {
    "req": [
     "R3.2"
    ],
    "outcome": "passed",
-   "seconds": 1.447
+   "seconds": 0.779
   },
   "tests/test_ops_edges.py::test_proof_shows_live_alert_latency": {
    "req": [
     "NFR.1"
    ],
    "outcome": "passed",
-   "seconds": 0.461
+   "seconds": 0.25
   },
   "tests/test_ops_flow.py::test_zones_carry_capacity_and_density": {
    "req": [
     "R1.2"
    ],
    "outcome": "passed",
-   "seconds": 0.464
+   "seconds": 0.249
   },
   "tests/test_ops_flow.py::test_vision_ingest_rejects_callers_without_token": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.018
+   "seconds": 0.008
   },
   "tests/test_ops_flow.py::test_alert_reaches_control_room_under_one_second_and_needs_a_note": {
    "req": [
@@ -323,119 +323,133 @@
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.552
+   "seconds": 0.295
   },
   "tests/test_ops_flow.py::test_one_alert_per_zone_no_flood": {
    "req": [
     "R3.1"
    ],
    "outcome": "passed",
-   "seconds": 0.743
+   "seconds": 0.47
   },
   "tests/test_ops_flow.py::test_dispatch_reaches_field_phone_under_one_second": {
    "req": [
     "R3.2"
    ],
    "outcome": "passed",
-   "seconds": 1.489
+   "seconds": 0.895
   },
   "tests/test_ops_flow.py::test_forecast_alert_fires_before_the_limit_is_crossed": {
    "req": [
     "R2.3"
    ],
    "outcome": "passed",
-   "seconds": 1.517
+   "seconds": 0.948
   },
   "tests/test_ops_flow.py::test_event_report_has_peaks_and_alert_times": {
    "req": [
     "R3.3"
    ],
    "outcome": "passed",
-   "seconds": 1.903
+   "seconds": 1.584
   },
   "tests/test_ops_flow.py::test_privacy_detection_only_no_face_recognition": {
    "req": [
     "R3.4"
    ],
    "outcome": "passed",
-   "seconds": 0.031
+   "seconds": 0.018
   },
   "tests/test_ops_flow.py::test_websocket_rejects_anonymous": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.011
+   "seconds": 0.008
   },
   "tests/test_ops_flow.py::test_feed_updates_to_screens_are_capped_but_level_changes_and_alerts_go_at_once": {
    "req": [
     "NFR.1"
    ],
    "outcome": "passed",
-   "seconds": 0.524
+   "seconds": 0.333
   },
   "tests/test_pipeline_units.py::test_publish_sends_zone_density_and_annotated_frame": {
    "req": [
     "R1.2"
    ],
    "outcome": "passed",
-   "seconds": 0.007
+   "seconds": 0.005
   },
   "tests/test_pipeline_units.py::test_each_feed_frame_carries_its_density_map": {
    "req": [
     "R1.1"
    ],
    "outcome": "passed",
-   "seconds": 0.01
+   "seconds": 0.004
   },
   "tests/test_rbac_matrix.py::test_every_route_has_an_explicit_policy": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.002
+   "seconds": 0.001
   },
   "tests/test_rbac_matrix.py::test_denied_cells_return_403_and_matrix_is_written": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 4.694
+   "seconds": 2.595
   },
   "tests/test_rbac_matrix.py::test_internal_routes_need_worker_token_off_host": {
    "req": [
     "R4.1"
    ],
    "outcome": "passed",
-   "seconds": 0.001
+   "seconds": 0.0
   },
   "tests/test_setup.py::test_readme_has_one_command_run_steps_env_vars_and_test_command": {
    "req": [
     "NFR.4"
    ],
    "outcome": "passed",
-   "seconds": 0.011
+   "seconds": 0.009
   },
   "tests/test_setup.py::test_run_py_and_compose_are_the_one_command": {
    "req": [
     "NFR.4"
    ],
    "outcome": "passed",
-   "seconds": 0.456
+   "seconds": 0.324
+  },
+  "tests/test_setup.py::test_setup_py_downloads_missing_weights_and_rejects_a_bad_sha256": {
+   "req": [
+    "NFR.4"
+   ],
+   "outcome": "passed",
+   "seconds": 0.083
+  },
+  "tests/test_setup.py::test_setup_py_check_prints_the_docker_command_with_port_and_profile": {
+   "req": [
+    "NFR.4"
+   ],
+   "outcome": "passed",
+   "seconds": 0.412
   },
   "tests/test_store_threads.py::test_stores_survive_concurrent_reads_and_writes": {
    "req": [
     "NFR.1"
    ],
    "outcome": "passed",
-   "seconds": 4.531
+   "seconds": 4.33
   }
  },
- "collected": 290,
+ "collected": 292,
  "failed": 0,
- "passed": 288,
+ "passed": 290,
  "skipped": 2,
- "finished_at": "2026-12-20 06:34",
+ "finished_at": "2026-12-20 11:23",
  "python": "3.12.10",
  "os": "Windows 11"
 }

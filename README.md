@@ -131,7 +131,7 @@ python -m pytest --cov=src --cov=vision_worker --cov-report=json:evidence/covera
 python scripts/build_proof.py                            # rebuilds EVIDENCE.md from the run
 ```
 
-The suite starts its own servers on free ports with a throwaway database and fixed test users, so it never uses your `.env` logins. The last full run: 288 passed, 2 skipped, 0 failed. Tests that prove a requirement are tagged `@pytest.mark.req("R3.2")`; `build_proof.py` combines their results with the measured files in `evidence/`, so [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md) is never written by hand.
+The suite starts its own servers on free ports with a throwaway database and fixed test users, so it never uses your `.env` logins. The last full run: 290 passed, 2 skipped, 0 failed. Tests that prove a requirement are tagged `@pytest.mark.req("R3.2")`; `build_proof.py` combines their results with the measured files in `evidence/`, so [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md) is never written by hand.
 
 Other measurements: `python eval/load_test.py` (load test, ~4 min), `python scripts/lighthouse_audit.py` (accessibility at 360 px), `python eval/shanghaitech_mae.py` (needs the ShanghaiTech dataset in `data/`), `python vision_worker.py --perf --seconds 60` (fps), `python scripts/capture_screenshots.py` (screenshots).
 
@@ -219,7 +219,7 @@ flowchart LR
 | `static/ops`, `static/field`, `static/i18n` | Control room, phone app, English/Telugu/Hindi strings |
 | `lite_dashboard.html`, `admin_dashboard.html`, `login.html` | Drone portal pages |
 | `eval/`, `evidence/` | Measurement scripts and their results |
-| `tests/` | 290 tests, including browser tests with Playwright |
+| `tests/` | 292 tests, including browser tests with Playwright |
 
 ## Team and modules
 

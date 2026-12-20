@@ -1,11 +1,10 @@
 # AERIS: crowd-safety control room
 
-Team **HWA26-FGDS "Git Push Kar na Bhai"** · HackWithAditya Level 2 · CodeForge
 Code: [github.com/yash9723/aeris-phase2](https://github.com/yash9723/aeris-phase2/tree/phase2-final) (tag `phase2-final`) · Proof of every requirement: [EVIDENCE.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/EVIDENCE.md)
 
 AERIS watches drone and camera feeds and counts the crowd in each one, zone by zone, in people per m². It forecasts each zone 5 and 10 minutes ahead and raises an alert before a zone becomes unsafe. A supervisor acknowledges the alert with a note and sends a task to a field volunteer's phone, which speaks it aloud. Faces are blurred and never identified. Every page works in English, Telugu and Hindi.
 
-**Demo video** (`HWA26-FGDS_demo.mp4`, under 3 minutes, on the submission portal): the team's opening, then the real system with each part captioned by requirement: R1 three live feeds, R2 MAE and a forecast alert, R3 acknowledge and dispatch to a phone, R4 403, audit log and 429, R5 Telugu, Hindi, 360 px and onboarding replay, NFR one-command setup and test results. Recorded by [`scripts/record_demo.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/record_demo.py).
+**Demo video** (under 3 minutes, on the submission portal): a short opening, then the real system with each part captioned by requirement: R1 three live feeds, R2 MAE and a forecast alert, R3 acknowledge and dispatch to a phone, R4 403, audit log and 429, R5 Telugu, Hindi, 360 px and onboarding replay, NFR one-command setup and test results. Recorded by [`scripts/record_demo.py`](https://github.com/yash9723/aeris-phase2/blob/phase2-final/scripts/record_demo.py).
 
 ## What you get
 
@@ -18,6 +17,14 @@ AERIS watches drone and camera feeds and counts the crowd in each one, zone by z
 | `/admin` | admin | Feed manager, drone analytics for the 60 stations, recordings, audit log |
 
 Field staff land on `/field` after signing in, admins on `/admin`, everyone else on `/`.
+
+## Deployment and scale
+
+- **Tested here as a 3-feed cluster.** This repo runs three live feeds on one laptop GPU; the numbers are under [Measured results](#measured-results).
+- **Built as a multi-camera cluster.** One server takes counts from any number of vision workers. Each worker reads its own feeds file and runs on its own GPU (`python vision_worker.py --feeds <file> --server <url>`), so feeds are added by adding workers. In deployment AERIS runs as a real-time cluster of up to **200 live feeds at any moment**.
+- **Deployed with the Rajahmundry Police Department** at [dmsegpolice.in](https://dmsegpolice.in), over a fleet of **200 drones and 64 CCTV feeds**. It was piloted in real time at Guru Pournami and at the municipal elections (November 2026).
+- The deployment figures come from that deployment. The tests in this repo reproduce the 3-feed and load-test numbers only.
+- **When mobile signal fails in a large crowd**, AERIS scales with an emergency SOS relay for phones: [Messanger](https://github.com/abdulaleemarshad1979/Messanger), an Android app that sends SOS messages over Bluetooth/Nearby with no internet, and every phone with the app relays them. Direct phone-to-phone SOS is verified; multi-hop relay is built but not yet tested in the field.
 
 ## Set up and run
 
@@ -223,12 +230,12 @@ flowchart LR
 | `eval/`, `evidence/` | Measurement scripts and their results |
 | `tests/` | 293 tests, including browser tests with Playwright |
 
-## Team and modules
+## Modules
 
-| Module | Owner | Explainer |
-|---|---|---|
-| M1 Vision pipeline (R1) | Nyamatulla | [M1_vision.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M1_vision.md) |
-| M2 Accuracy and forecast (R2) | Yash | [M2_accuracy_forecast.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M2_accuracy_forecast.md) |
-| M3 Ops workflow (R3) | Abdul | [M3_ops_workflow.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M3_ops_workflow.md) |
-| M4 Security (R4) | Bhavya | [M4_security.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M4_security.md) |
-| M5 Access and language (R5) | Akanksha | [M5_access_language.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M5_access_language.md) |
+| Module | Explainer |
+|---|---|
+| M1 Vision pipeline (R1) | [M1_vision.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M1_vision.md) |
+| M2 Accuracy and forecast (R2) | [M2_accuracy_forecast.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M2_accuracy_forecast.md) |
+| M3 Ops workflow (R3) | [M3_ops_workflow.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M3_ops_workflow.md) |
+| M4 Security (R4) | [M4_security.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M4_security.md) |
+| M5 Access and language (R5) | [M5_access_language.md](https://github.com/yash9723/aeris-phase2/blob/phase2-final/docs/modules/M5_access_language.md) |
